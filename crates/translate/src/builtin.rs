@@ -16,13 +16,29 @@
 //! the noun were unknown — worse than leaving the article in the source.
 
 /// One direction's words: source language, target language, and the pairs.
-pub type Builtin = (&'static str, &'static str, &'static [(&'static str, &'static str)]);
+pub type Builtin = (
+    &'static str,
+    &'static str,
+    &'static [(&'static str, &'static str)],
+);
 
 /// Every direction the built-in translator speaks.
 pub const WORDS: &[Builtin] = &[
-    ("en", "es", &[("house", "casa"), ("big", "grande"), ("be", "ser")]),
-    ("es", "en", &[("casa", "house"), ("grande", "big"), ("ser", "be")]),
-    ("en", "de", &[("house", "Haus"), ("big", "groß"), ("be", "sein")]),
+    (
+        "en",
+        "es",
+        &[("house", "casa"), ("big", "grande"), ("be", "ser")],
+    ),
+    (
+        "es",
+        "en",
+        &[("casa", "house"), ("grande", "big"), ("ser", "be")],
+    ),
+    (
+        "en",
+        "de",
+        &[("house", "Haus"), ("big", "groß"), ("be", "sein")],
+    ),
     ("de", "en", &[("Haus", "house"), ("groß", "big")]),
     ("en", "ja", &[("house", "家"), ("big", "大きい")]),
     ("ja", "en", &[("家", "house"), ("大きい", "big")]),

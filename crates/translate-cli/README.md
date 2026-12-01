@@ -8,6 +8,7 @@ the structure of the file exactly as it was.
 translate [OPTIONS] [PATH]…
 
 --lang <TAG>        destination language; defaults to the locale
+--source <TAG>      source to use only when uast's detector says `und`
 -o, --output PATH   write here instead of beside the input
 --in-place          rewrite the input files
 --dry-run           report what would change; write nothing
@@ -20,6 +21,17 @@ With no path, standard input is read and standard output written:
 ```sh
 cat notes.txt | translate --lang de > notes.de.txt
 ```
+
+For ambiguous Cyrillic, the source can be stated explicitly rather than
+guessed. uast 0.1.1 registers a Russian profile, but the pasted company name
+alone remains `und` because its script is shared with other languages:
+
+```sh
+translate --source ru --lang es Руководство.docx > translated.docx
+```
+
+`--source` identifies the language; actual word changes still require phrase
+table entries for those words. Unknown words remain unchanged.
 
 ### Nothing is translated silently
 

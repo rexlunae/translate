@@ -100,6 +100,12 @@ does not build yet, so articles are not agreed and word order is not changed.
 Detection is uast's, and only uast's. `NaturalLanguageParser` decides from its
 own lexicon and script evidence; this crate never ranks languages itself.
 
+uast 0.1.1 adds Russian to its language catalog and profile, so callers can
+seal Russian words and use the profile with the word layer. Script evidence
+alone does **not** settle every Cyrillic text: the example
+`Общество с ограниченной ответственностью «ИБС Экспертиза»` remains `und`
+
+share that script. Without a separate signal, the detector correctly refuses
 Two consequences worth knowing before relying on it:
 
 - uast's built-in lexicon is small (13 headwords). Prose made of those words is
@@ -108,6 +114,21 @@ Two consequences worth knowing before relying on it:
 - A run the detector leaves `und` is translated only where the **file's** own
   profile is a decision, never where it is a default. When nothing decides, the
   run is left as it was and the report says so.
+
+uast 0.1.1 registers Russian and provides a Russian language profile and seed
+lexicon. Script evidence alone still cannot distinguish Russian from other
+Cyrillic languages: the sample
+`Общество с ограниченной ответственностью «ИБС Экспертиза»` remains `und`.
+When you know the source language, pass `--source ru`; this is an explicit
+assertion, not an automatic guess:
+
+```sh
+translate --source ru --lang es document.docx > translated.docx
+```
+
+The word layer still needs phrase-table entries for words it is to translate.
+An explicit source profile tells it which language's rules and word table to
+use; it does not invent translations.
 
 The destination language is the user's configured language by default —
 `LC_ALL`, then `LC_CTYPE`, then `LANG` (`es_ES.UTF-8` → `es-ES`; `C` and `POSIX`

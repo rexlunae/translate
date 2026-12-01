@@ -10,9 +10,12 @@
 //! - the **prose** inside the structure is translated;
 //! - prose that cannot be translated is **left as it was**.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use translate::{Language, Outcome, ProseReader, Translator, Walk, ancestry::Seal, detect::Detected};
+use translate::{
+    Language, Outcome, ProseReader, Translator, Walk, ancestry::Seal, detect::Detected,
+};
+use uast_grammar::LanguageBearing;
 
 const ENGLISH: &str = "The colour is big.";
 
@@ -47,7 +50,6 @@ fn reader() -> ProseReader {
     ProseReader::new()
 }
 
-
 // --- the unit: a prose tree becomes a prose tree -----------------------------
 
 #[test]
@@ -64,6 +66,42 @@ fn a_detected_sentence_translates_into_the_target_language() {
 }
 
 #[test]
+fn the_russian_profile_is_available_from_uast_011() {
+    let russian: Language = "ru".parse().expect("Russian is a registered language");
+    let english: Language = "en".parse().expect("English is a registered language");
+    let translator = Translator::builtin().seal(Seal::of(
+        russian.clone(),
+        english.clone(),
+        [("дом", "house"), ("большой", "big")],
+    ));
+
+    assert_eq!(
+        translator.translate("дом", &russian, &english).as_deref(),
+        Some("house")
+    );
+    assert!(translate::profiles::of(&russian).is_some());
+}
+
+#[test]
+fn an_explicit_russian_source_translates_the_cyrillic_word_in_a_run() {
+    let (reader, spanish) = (reader(), spanish());
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let translator = Translator::builtin().seal(Seal::of(
+        russian.clone(),
+        spanish.clone(),
+        [("дом", "casa")],
+    ));
+    let text = "Дом.";
+    let tree = reader.read(text, &russian).expect("the Russian run reads");
+    let mut walk = Walk::new(&reader, &translator, &spanish, &russian);
+    let out = walk.render_decided(&tree, text, &russian, false);
+
+    assert_eq!(out.text, "Casa.");
+    assert_eq!(out.label[0].from, russian);
+    assert!(!out.label[0].detected, "the caller supplied the language");
+}
+
+#[test]
 fn a_tree_whose_language_is_und_is_not_translated() {
     // uast leaves a text it cannot place `und`, and a run of prose with no
     // position in a file cannot be placed either. Nothing is guessed at: the
@@ -75,7 +113,25 @@ fn a_tree_whose_language_is_und_is_not_translated() {
 
     assert_eq!(out.text, "Hello world.");
     assert_eq!(out.rewritten, 0);
-    assert!(out.label.is_empty(), "nothing is claimed about an undecided run");
+    assert!(
+        out.label.is_empty(),
+        "nothing is claimed about an undecided run"
+    );
+}
+
+#[test]
+fn the_user_cyrillic_sample_remains_undetermined_without_a_signal() {
+    let reader = reader();
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    let tree = reader.read_detected(source).expect("the text parses");
+
+    assert_eq!(
+        tree.natural_language()
+            .expect("the root has a language")
+            .map(|tag| tag.as_str().to_string()),
+        Some("und".to_string()),
+        "0.1.1 offers competing Cyrillic script candidates, but no evidence to choose Russian"
+    );
 }
 
 #[test]
@@ -118,11 +174,16 @@ fn the_configured_language_comes_from_the_locale_environment() {
         ("LC_ALL", "C", None),
         ("LC_ALL", "", None),
     ] {
-        let detected = Detected::from_lookup(["LC_ALL", "LC_CTYPE", "LANG"].into_iter().map(|key| {
-            let value = if key == name { value.to_string() } else { String::new() };
-            (key.to_string(), value)
-        }))
-        .expect("no error");
+        let detected =
+            Detected::from_lookup(["LC_ALL", "LC_CTYPE", "LANG"].into_iter().map(|key| {
+                let value = if key == name {
+                    value.to_string()
+                } else {
+                    String::new()
+                };
+                (key.to_string(), value)
+            }))
+            .expect("no error");
         assert_eq!(
             detected.map(|detected| detected.language().as_str().to_string()),
             expected.map(String::from),
@@ -138,8 +199,14 @@ fn a_dialect_tag_keeps_its_region_and_matches_a_bare_language() {
     let bare: Language = "pt".parse().expect("a tag");
     assert!(bare.covers(&configured), "pt covers pt-BR");
     assert!(!configured.covers(&bare), "pt-BR does not cover pt");
-    assert!(bare.covers(&"pt-PT".parse::<Language>().expect("a tag")), "pt covers pt-PT");
-    assert!(!configured.covers(&"pt-PT".parse::<Language>().expect("a tag")), "pt-BR is not pt-PT");
+    assert!(
+        bare.covers(&"pt-PT".parse::<Language>().expect("a tag")),
+        "pt covers pt-PT"
+    );
+    assert!(
+        !configured.covers(&"pt-PT".parse::<Language>().expect("a tag")),
+        "pt-BR is not pt-PT"
+    );
 }
 
 // --- formats, through a file on disk ----------------------------------------
@@ -161,8 +228,14 @@ fn a_rust_file_has_its_comments_and_strings_translated_and_its_code_kept() {
          fn main() {{\n    // {SPANISH}.\n    let s = \"{SPANISH}\";\n    print(s);\n}}\n"
     );
     let text = text_of(&out);
-    assert_eq!(text, expected, "the code is byte-identical around the prose");
-    assert!(parses_and_reconstructs(text, "main.rs"), "the output is still a Rust file");
+    assert_eq!(
+        text, expected,
+        "the code is byte-identical around the prose"
+    );
+    assert!(
+        parses_and_reconstructs(text, "main.rs"),
+        "the output is still a Rust file"
+    );
 }
 
 #[test]
@@ -185,7 +258,9 @@ fn an_xml_file_has_its_text_translated_and_its_tags_kept() {
 
 /// An XML document whose title is prose and whose id is not.
 fn xml(title: &str) -> String {
-    format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<doc>\n  <title>{title}</title>\n  <id>synthetic-nonprose</id>\n</doc>\n")
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<doc>\n  <title>{title}</title>\n  <id>synthetic-nonprose</id>\n</doc>\n"
+    )
 }
 
 #[test]
@@ -216,7 +291,10 @@ fn a_directory_is_walked_and_each_file_reports_its_result() {
     assert!(names[0].ends_with("a.txt"), "{names:?}");
     assert!(names[1].ends_with("b.txt"), "{names:?}");
     assert!(names[2].ends_with("c.rs"), "{names:?}");
-    assert!(out.iter().all(|outcome| !text_of(outcome).contains(ENGLISH)));
+    assert!(
+        out.iter()
+            .all(|outcome| !text_of(outcome).contains(ENGLISH))
+    );
 }
 
 // --- archives ----------------------------------------------------------------
@@ -237,7 +315,11 @@ fn a_zip_archive_is_translated_without_being_extracted() {
             .map(|(_, body)| body.clone())
             .unwrap_or_else(|| panic!("{name} is in the archive: {read:?}"))
     };
-    assert!(member("word/document.xml").contains(SPANISH), "{}", member("word/document.xml"));
+    assert!(
+        member("word/document.xml").contains(SPANISH),
+        "{}",
+        member("word/document.xml")
+    );
     assert!(member("src/main.rs").contains(SPANISH));
     assert_eq!(member("media/pixel.bin"), "\u{0}\u{1}\u{2}PNG");
 }
@@ -257,7 +339,6 @@ fn an_archive_inside_an_archive_is_translated_too() {
     let deepest = unzip(&inner_body);
     assert_eq!(deepest[0].1, format!("{SPANISH}\n"));
 }
-
 
 // --- helpers -----------------------------------------------------------------
 
@@ -353,8 +434,7 @@ fn zip_bytes(members: &[(&str, String)]) -> Vec<u8> {
 
 fn unzip(bytes: &[u8]) -> Vec<(String, String)> {
     use std::io::Read as _;
-    let mut archive =
-        zip::ZipArchive::new(std::io::Cursor::new(bytes.to_vec())).expect("a zip");
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes.to_vec())).expect("a zip");
     let mut out = Vec::new();
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index).expect("an entry");

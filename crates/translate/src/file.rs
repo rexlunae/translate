@@ -35,9 +35,22 @@ impl File {
         translator: &Translator,
         target: &Language,
     ) -> Result<Outcome, Error> {
+        Self::translate_with_source(path, reader, translator, None, target)
+    }
+
+    /// `path`, translated into `target`. If uast cannot decide the source for
+    /// a prose run, `source` is the caller's explicit assertion about its
+    /// language. Without one, the run is left untouched rather than guessed.
+    pub fn translate_with_source(
+        path: impl AsRef<Path>,
+        reader: &ProseReader,
+        translator: &Translator,
+        source: Option<&Language>,
+        target: &Language,
+    ) -> Result<Outcome, Error> {
         let path = path.as_ref();
         let bytes = std::fs::read(path).map_err(|error| Error::file(path, error))?;
-        File::translate_bytes(path, &bytes, reader, translator, target)
+        File::translate_bytes_with_source(path, &bytes, reader, translator, source, target)
     }
 
     /// `bytes`, which came from `path`, translated into `target`.
@@ -53,9 +66,23 @@ impl File {
         translator: &Translator,
         target: &Language,
     ) -> Result<Outcome, Error> {
+        Self::translate_bytes_with_source(path, bytes, reader, translator, None, target)
+    }
+
+    /// `bytes` from `path`, translated into `target`, with an optional source
+    /// language the caller explicitly supplied for uast-undecided prose.
+    pub fn translate_bytes_with_source(
+        path: impl AsRef<Path>,
+        bytes: &[u8],
+        reader: &ProseReader,
+        translator: &Translator,
+        explicit_source: Option<&Language>,
+        target: &Language,
+    ) -> Result<Outcome, Error> {
         let path = path.as_ref().to_path_buf();
         let name = path.to_string_lossy().into_owned();
-        let (output, runs, verdict) = translate_bytes(&name, bytes, reader, translator, target)?;
+        let (output, runs, verdict) =
+            translate_bytes(&name, bytes, reader, translator, explicit_source, target)?;
         Ok(Outcome {
             path,
             output,
@@ -75,6 +102,7 @@ pub fn translate_bytes(
     bytes: &[u8],
     reader: &ProseReader,
     translator: &Translator,
+    explicit_source: Option<&Language>,
     target: &Language,
 ) -> Result<(Vec<u8>, Vec<Run>, Verdict), Error> {
     // The shape first: a container nobody reads is answered before anything
@@ -87,7 +115,9 @@ pub fn translate_bytes(
         Shape::Binary => return Ok((bytes.to_vec(), Vec::new(), Verdict::Binary)),
         _ => {}
     }
-    let source = profile(name, bytes, reader);
+    let source = explicit_source
+        .cloned()
+        .unwrap_or_else(|| profile(&name, bytes, reader));
     let mut walk = Walk::new(reader, translator, target, &source);
     translate_file(name, bytes, &mut walk)
 }
@@ -216,16 +246,30 @@ pub fn tree(
     translator: &Translator,
     target: &Language,
 ) -> Result<Vec<Outcome>, Error> {
+    tree_with_source(path, reader, translator, None, target)
+}
+
+/// `path` translated, following it if it is a directory, using `source` only
+/// for runs uast's detector leaves undecided. The source is an explicit caller
+/// assertion, never an inferred language.
+pub fn tree_with_source(
+    path: impl AsRef<Path>,
+    reader: &ProseReader,
+    translator: &Translator,
+    source: Option<&Language>,
+    target: &Language,
+) -> Result<Vec<Outcome>, Error> {
     let path = path.as_ref();
     if path.is_file() {
-        return File::translate(path, reader, translator, target).map(|outcome| vec![outcome]);
+        return File::translate_with_source(path, reader, translator, source, target)
+            .map(|outcome| vec![outcome]);
     }
     let mut files = Vec::new();
     collect(path, &mut files)?;
     files.sort();
     files
         .into_iter()
-        .map(|file| File::translate(&file, reader, translator, target))
+        .map(|file| File::translate_with_source(&file, reader, translator, source, target))
         .collect()
 }
 

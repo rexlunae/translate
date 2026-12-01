@@ -152,5 +152,3 @@ fn case_of(written: &str, source: &str) -> String {
     };
     first.to_uppercase().collect::<String>() + characters.as_str()
 }
-
-

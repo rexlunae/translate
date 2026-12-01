@@ -17,6 +17,12 @@ pub struct Arguments {
     #[arg(long, value_name = "TAG")]
     pub lang: Option<Language>,
 
+    /// Source language to use when uast's detector returns `und`. This is an
+    /// explicit assertion by the caller; without it, ambiguous script evidence
+    /// is never promoted to a language guess.
+    #[arg(long, value_name = "TAG")]
+    pub source: Option<Language>,
+
     /// Write the result here instead of beside the input. Only for one PATH
     /// that is a file.
     #[arg(short, long, value_name = "PATH")]

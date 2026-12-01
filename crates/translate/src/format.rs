@@ -58,7 +58,10 @@ impl Unsupported {
 /// The signatures of the containers nobody reads, longest first so a shorter
 /// one never shadows a longer one.
 const UNSUPPORTED: &[(&[u8], Unsupported)] = &[
-    (&[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1], Unsupported::CompoundFile),
+    (
+        &[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1],
+        Unsupported::CompoundFile,
+    ),
     (&[0x0d, 0x44, 0x4f, 0x43], Unsupported::OleDocument),
 ];
 
@@ -107,7 +110,11 @@ pub fn shape(name: &str, bytes: &[u8]) -> Shape {
     if is_binary(bytes) || is_binary_name(name) {
         // A container whose own bytes look binary is still a container: a zip
         // of images is a zip first.
-        return if container { Shape::Container } else { Shape::Binary };
+        return if container {
+            Shape::Container
+        } else {
+            Shape::Binary
+        };
     }
     if container && !has_extension(name, &["json", "xml"]) {
         return Shape::Container;
@@ -190,11 +197,61 @@ pub fn is_binary(bytes: &[u8]) -> bool {
 /// Whether a name says the file is not text, whatever its bytes look like.
 fn is_binary_name(name: &str) -> bool {
     const BINARY: &[&str] = &[
-        "png", "jpg", "jpeg", "gif", "webp", "tiff", "tif", "bmp", "ico", "avif", "heic", "pdf",
-        "zip", "gz", "bz2", "xz", "zst", "7z", "rar", "tar", "jar", "war", "class", "so", "dylib",
-        "dll", "exe", "o", "a", "lib", "wasm", "mp3", "mp4", "m4a", "wav", "flac", "ogg", "webm",
-        "avi", "mov", "woff", "woff2", "ttf", "otf", "eot", "pyc", "pyd", "gguf", "safetensors",
-        "bin", "dat", "db", "sqlite", "parquet", "lock",
+        "png",
+        "jpg",
+        "jpeg",
+        "gif",
+        "webp",
+        "tiff",
+        "tif",
+        "bmp",
+        "ico",
+        "avif",
+        "heic",
+        "pdf",
+        "zip",
+        "gz",
+        "bz2",
+        "xz",
+        "zst",
+        "7z",
+        "rar",
+        "tar",
+        "jar",
+        "war",
+        "class",
+        "so",
+        "dylib",
+        "dll",
+        "exe",
+        "o",
+        "a",
+        "lib",
+        "wasm",
+        "mp3",
+        "mp4",
+        "m4a",
+        "wav",
+        "flac",
+        "ogg",
+        "webm",
+        "avi",
+        "mov",
+        "woff",
+        "woff2",
+        "ttf",
+        "otf",
+        "eot",
+        "pyc",
+        "pyd",
+        "gguf",
+        "safetensors",
+        "bin",
+        "dat",
+        "db",
+        "sqlite",
+        "parquet",
+        "lock",
     ];
     has_extension(name, BINARY)
 }
@@ -221,8 +278,14 @@ mod tests {
 
     #[test]
     fn json_and_xml_are_markup() {
-        assert_eq!(shape("a.json", b"{}"), Shape::Text(Format::Markup(Markup::Json)));
-        assert_eq!(shape("a.xml", b"<a/>"), Shape::Text(Format::Markup(Markup::Xml)));
+        assert_eq!(
+            shape("a.json", b"{}"),
+            Shape::Text(Format::Markup(Markup::Json))
+        );
+        assert_eq!(
+            shape("a.xml", b"<a/>"),
+            Shape::Text(Format::Markup(Markup::Xml))
+        );
     }
 
     #[test]
@@ -235,7 +298,11 @@ mod tests {
     fn a_binary_is_binary_by_its_bytes_or_its_name() {
         assert_eq!(shape("x.dat", b"\x89PNG"), Shape::Binary, "by extension");
         assert_eq!(shape("x", b"a\0b"), Shape::Binary, "by a NUL byte");
-        assert_eq!(shape("x", &[0xff, 0xfe, 0x41]), Shape::Binary, "invalid UTF-8");
+        assert_eq!(
+            shape("x", &[0xff, 0xfe, 0x41]),
+            Shape::Binary,
+            "invalid UTF-8"
+        );
     }
 
     #[test]
@@ -250,7 +317,10 @@ mod tests {
             shape("Руководство_пользователя.doc", &doc),
             Shape::Unsupported(Unsupported::CompoundFile),
         );
-        assert!(!super::is_binary(&doc), "the NULs are the header's, not the file's");
+        assert!(
+            !super::is_binary(&doc),
+            "the NULs are the header's, not the file's"
+        );
     }
 
     #[test]

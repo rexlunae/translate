@@ -9,8 +9,8 @@
 
 use uast_grammar::{DiscourseParser, Tree};
 
-use crate::Language;
 use crate::Error;
+use crate::Language;
 
 /// Reads prose the way uast does.
 ///

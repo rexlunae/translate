@@ -333,5 +333,3 @@ fn xml_text(raw: &str) -> String {
         .replace("\r\n", "\n")
         .replace('\r', "\n")
 }
-
-

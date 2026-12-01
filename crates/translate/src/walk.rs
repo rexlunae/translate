@@ -14,12 +14,11 @@
 //! [`DiscourseParser`]: uast_grammar::DiscourseParser
 
 use uast_grammar::{
-    AttributeValue, LanguageBearing, NaturalLanguageParser, NodeId, NodeType, TokenKind,
-    Tree,
+    AttributeValue, LanguageBearing, NaturalLanguageParser, NodeId, NodeType, TokenKind, Tree,
 };
 
-use crate::reader::ProseReader;
 use crate::Language;
+use crate::reader::ProseReader;
 use crate::translator::Translator;
 
 /// One run of prose that was translated, and the languages it crossed.
@@ -168,7 +167,8 @@ impl<'a> Walk<'a> {
         // body.
         let body = crate::walk::first(tree, NodeType::DISCOURSE).unwrap_or(tree.root());
         let mut run = tree.clone();
-        if tree.node(body).span.start != tree.node(body).span.end && tree.node(body).span.start != 0 {
+        if tree.node(body).span.start != tree.node(body).span.end && tree.node(body).span.start != 0
+        {
             run = crate::text::subtree(tree, body);
         }
         self.render_words(&run, text, &from, detected)
@@ -324,7 +324,9 @@ pub fn detected_language(text: &str) -> Option<Language> {
     if !analysis.is_decided() {
         return None;
     }
-    analysis.best().map(|best| Language::from(best.tag().clone()))
+    analysis
+        .best()
+        .map(|best| Language::from(best.tag().clone()))
 }
 
 /// The language uast's detector decides for `text`, given the words a file

@@ -144,8 +144,41 @@ mod probe {
     #[test]
     fn detection_of_a_lexicon_word() {
         let analysis = uast_grammar::NaturalLanguageParser::parse("The colour was learnt quickly.");
-        println!("decided={} best={:?} hypotheses={}", analysis.is_decided(), analysis.best().map(|b| b.tag().to_string()), analysis.hypotheses.len());
+        println!(
+            "decided={} best={:?} hypotheses={}",
+            analysis.is_decided(),
+            analysis.best().map(|b| b.tag().to_string()),
+            analysis.hypotheses.len()
+        );
         let analysis = uast_grammar::NaturalLanguageParser::parse("The house is big.");
-        println!("house: decided={} best={:?}", analysis.is_decided(), analysis.best().map(|b| b.tag().to_string()));
+        println!(
+            "house: decided={} best={:?}",
+            analysis.is_decided(),
+            analysis.best().map(|b| b.tag().to_string())
+        );
+    }
+}
+
+#[cfg(test)]
+mod russian_release_tests {
+    #[test]
+    fn the_cyrillic_company_name_stays_und_when_script_evidence_is_ambiguous() {
+        let reader = crate::ProseReader::new();
+        let text = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+        let detected = reader.detect(text);
+        assert_eq!(detected, None);
+    }
+
+    #[test]
+    fn russian_is_a_registered_language_with_a_uast_profile() {
+        let russian: crate::Language = "ru".parse().expect("Russian is registered");
+        assert!(crate::profiles::of(&russian).is_some());
+        assert!(
+            uast_grammar::Catalog::builtin()
+                .languages
+                .iter()
+                .any(|language| language.code == *russian.tag())
+        );
+        assert!(!uast_grammar::Catalog::seed_russian().lexicon.is_empty());
     }
 }

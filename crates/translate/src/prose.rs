@@ -3,8 +3,8 @@
 
 use uast_grammar::{AttributeValue, LanguageBearing, LanguageTag, Tree};
 
-use crate::Language;
 use crate::Error;
+use crate::Language;
 
 /// The language a detector that decided nothing names.
 pub(crate) fn undetermined() -> Language {
@@ -61,8 +61,8 @@ pub(crate) fn relabel(tree: &Tree, text: &str, language: &Language) -> Result<Tr
 #[cfg(test)]
 mod tests {
     use super::relabel;
-    use crate::ProseReader;
     use crate::Language;
+    use crate::ProseReader;
     use uast_grammar::LanguageBearing;
 
     #[test]
@@ -72,16 +72,26 @@ mod tests {
             .read_detected(text)
             .expect("the text reads");
         assert_eq!(
-            tree.natural_language().ok().flatten().map(|tag| tag.to_string()),
+            tree.natural_language()
+                .ok()
+                .flatten()
+                .map(|tag| tag.to_string()),
             Some("und".to_string()),
             "the detector decides nothing about this text"
         );
         let spanish: Language = "es".parse().expect("a tag");
         let tree = relabel(&tree, text, &spanish).expect("relabelled");
         assert_eq!(
-            tree.natural_language().ok().flatten().map(|tag| tag.to_string()),
+            tree.natural_language()
+                .ok()
+                .flatten()
+                .map(|tag| tag.to_string()),
             Some("es".to_string())
         );
-        assert_eq!(uast_grammar::leaf_text(&tree, text), text, "every byte is kept");
+        assert_eq!(
+            uast_grammar::leaf_text(&tree, text),
+            text,
+            "every byte is kept"
+        );
     }
 }

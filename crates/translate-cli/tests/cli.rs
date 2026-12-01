@@ -5,7 +5,6 @@
 //! translated file, and the language comes from `--lang` when it is given and
 //! from the locale when it is not.
 
-
 use assert_cmd::Command;
 use predicates::prelude::*;
 use tempfile::TempDir;
@@ -52,8 +51,15 @@ fn a_file_path_writes_the_translated_file() {
         .assert()
         .success();
 
-    assert_eq!(std::fs::read_to_string(&output).expect("the output"), SPANISH);
-    assert_eq!(std::fs::read_to_string(&input).expect("the input"), ENGLISH, "the input is untouched");
+    assert_eq!(
+        std::fs::read_to_string(&output).expect("the output"),
+        SPANISH
+    );
+    assert_eq!(
+        std::fs::read_to_string(&input).expect("the input"),
+        ENGLISH,
+        "the input is untouched"
+    );
 }
 
 #[test]
@@ -100,6 +106,38 @@ fn no_locale_at_all_is_a_clear_error() {
         .assert()
         .failure()
         .stderr(predicate::str::contains("language"));
+}
+
+#[test]
+fn an_undetermined_russian_run_says_so_instead_of_guessing() {
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .write_stdin(source)
+        .assert()
+        .failure()
+        .code(3)
+        .stdout(source)
+        .stderr(predicate::str::contains("no prose in this file"));
+}
+
+#[test]
+fn an_explicit_source_accepts_the_russian_run_without_claiming_detection() {
+    // The built-in table need not know every Russian word to know the source;
+    // words without a phrase-table entry pass through, but the run is no
+    // longer silently treated as an undetected language.
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--source")
+        .arg("ru")
+        .arg("--allow-unchanged")
+        .write_stdin(source)
+        .assert()
+        .success()
+        .stdout(source);
 }
 
 #[test]

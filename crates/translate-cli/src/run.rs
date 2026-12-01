@@ -66,7 +66,14 @@ fn stream(
     if let Err(io_error) = input.read_to_end(&mut bytes) {
         return report(error, &format!("standard input: {io_error}"));
     }
-    let named = File::translate_bytes(std::path::Path::new("stdin"), &bytes, reader, translator, target);
+    let named = File::translate_bytes_with_source(
+        std::path::Path::new("stdin"),
+        &bytes,
+        reader,
+        translator,
+        arguments.source.as_ref(),
+        target,
+    );
     let outcome = match named {
         Ok(outcome) => outcome,
         Err(failure) => return report(error, &failure.to_string()),
@@ -124,12 +131,16 @@ fn one(
     translator: &Translator,
 ) -> u8 {
     if !path.exists() {
-        return report(error, &format!("{}: no such file or directory", path.display()));
+        return report(
+            error,
+            &format!("{}: no such file or directory", path.display()),
+        );
     }
     let outcomes = if path.is_dir() {
-        translate::tree(path, reader, translator, target)
+        translate::tree_with_source(path, reader, translator, arguments.source.as_ref(), target)
     } else {
-        File::translate(path, reader, translator, target).map(|outcome| vec![outcome])
+        File::translate_with_source(path, reader, translator, arguments.source.as_ref(), target)
+            .map(|outcome| vec![outcome])
     };
     let outcomes = match outcomes {
         Ok(outcomes) => outcomes,
@@ -158,7 +169,6 @@ fn one(
         Ok(()) => code,
     }
 }
-
 
 /// Writes each outcome where it belongs without `--in-place`:
 ///
@@ -209,11 +219,7 @@ fn in_place(outcomes: &[Outcome], error: &mut dyn Write) -> Result<(), u8> {
 /// explanation is a note, and without it the file is a failure, because a
 /// pipeline that passes an untranslated file through without saying so is the
 /// one outcome a translator must never produce.
-fn report_runs(
-    error: &mut dyn Write,
-    arguments: &Arguments,
-    outcome: &Outcome,
-) -> Result<(), u8> {
+fn report_runs(error: &mut dyn Write, arguments: &Arguments, outcome: &Outcome) -> Result<(), u8> {
     let name = outcome.name().display();
     let changed = outcome.runs.iter().filter(|run| run.rewrote).count();
     match outcome.verdict.reason() {
