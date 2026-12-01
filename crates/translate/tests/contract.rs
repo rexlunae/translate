@@ -530,6 +530,43 @@ fn archive_comments_and_symlinks_survive_zip_translation() {
 }
 
 #[test]
+fn a_zip_member_does_not_preallocate_its_untrusted_declared_length() {
+    use std::io::{Cursor, Write as _};
+
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer
+        .start_file(
+            "notes.txt",
+            zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored),
+        )
+        .expect("the text member");
+    writer
+        .write_all(ENGLISH.as_bytes())
+        .expect("the member content");
+    let mut bytes = writer.finish().expect("the archive").into_inner();
+
+    let local = bytes
+        .windows(4)
+        .position(|window| window == b"PK\x03\x04")
+        .expect("local file header");
+    bytes[local + 22..local + 26].copy_from_slice(&u32::MAX.to_le_bytes());
+    let central = bytes
+        .windows(4)
+        .position(|window| window == b"PK\x01\x02")
+        .expect("central directory entry");
+    bytes[central + 24..central + 28].copy_from_slice(&u32::MAX.to_le_bytes());
+
+    let (reader, translator, target) = (reader(), translator(), spanish());
+    let source = english();
+    let mut walk = Walk::new(&reader, &translator, &target, &source);
+    let result = translate::container::translate_zip(&bytes, &mut walk)
+        .expect("reading a small member must not reserve its declared size");
+    assert_eq!(result.translated_members, 1);
+    assert_eq!(unzip(&result.bytes)[0].1, SPANISH);
+}
+
+#[test]
 fn repacking_a_zip_fails_instead_of_corrupting_non_utf8_symlink_targets() {
     use std::io::{Cursor, Write as _};
 

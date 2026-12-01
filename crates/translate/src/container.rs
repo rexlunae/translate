@@ -94,7 +94,9 @@ fn translate_zip_at(
                 .map_err(|error| Error::container("archive", error))?;
             continue;
         }
-        let mut member = Vec::with_capacity(usize::try_from(entry.size()).unwrap_or(0));
+        // The size in an untrusted ZIP header is attacker-controlled; do not
+        // reserve from it before we have read and validated the member.
+        let mut member = Vec::new();
         entry
             .read_to_end(&mut member)
             .map_err(|error| Error::container(&name, error))?;
