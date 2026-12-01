@@ -398,6 +398,69 @@ fn an_in_place_run_rewrites_the_file() {
 }
 
 #[test]
+fn a_failed_archive_does_not_stop_in_place_directory_translation() {
+    use std::io::{Cursor, Write as _};
+
+    let dir = TempDir::new().expect("a directory");
+    let before = dir.path().join("a.txt");
+    let archive_path = dir.path().join("b.zip");
+    let after = dir.path().join("c.txt");
+    let unchanged = dir.path().join("d.png");
+    std::fs::write(&before, ENGLISH).expect("the first file");
+    std::fs::write(&after, ENGLISH).expect("the last file");
+    std::fs::write(&unchanged, b"\x89PNG\0").expect("the binary file");
+
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer
+        .add_symlink("link", "target", zip::write::SimpleFileOptions::default())
+        .expect("the link");
+    writer
+        .start_file("notes.txt", zip::write::SimpleFileOptions::default())
+        .expect("the archive text");
+    writer.write_all(ENGLISH.as_bytes()).expect("the content");
+    let mut archive = writer.finish().expect("the archive").into_inner();
+    let name_length = u16::from_le_bytes([archive[26], archive[27]]) as usize;
+    let extra_length = u16::from_le_bytes([archive[28], archive[29]]) as usize;
+    let data = 30 + name_length + extra_length;
+    archive[data + 5] = 0xe9;
+    let mut crc = !0u32;
+    for &byte in &archive[data..data + 6] {
+        crc ^= u32::from(byte);
+        for _ in 0..8 {
+            crc = (crc >> 1) ^ (0xedb8_8320 & 0u32.wrapping_sub(crc & 1));
+        }
+    }
+    let crc = (!crc).to_le_bytes();
+    archive[14..18].copy_from_slice(&crc);
+    let central = archive
+        .windows(4)
+        .position(|window| window == b"PK\x01\x02")
+        .expect("central directory");
+    archive[central + 16..central + 20].copy_from_slice(&crc);
+    std::fs::write(&archive_path, &archive).expect("the archive");
+
+    translate()
+        .args(["--lang", "es", "--in-place"])
+        .arg(dir.path())
+        .assert()
+        .failure()
+        .code(1)
+        .stderr(predicate::str::contains("b.zip"))
+        .stderr(predicate::str::contains("symlink"));
+
+    assert_eq!(
+        std::fs::read_to_string(before).expect("first file"),
+        SPANISH
+    );
+    assert_eq!(std::fs::read_to_string(after).expect("last file"), SPANISH);
+    assert_eq!(
+        std::fs::read(archive_path).expect("original archive"),
+        archive
+    );
+    assert_eq!(std::fs::read(unchanged).expect("binary file"), b"\x89PNG\0");
+}
+
+#[test]
 fn standard_input_is_read_to_its_end_not_sampled() {
     // The whole pipe is read before anything is written: a stream shorter
     // than a buffer must still arrive complete.

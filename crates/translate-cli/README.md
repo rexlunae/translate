@@ -52,6 +52,8 @@ $ echo $?
 
 Exit codes: `0` translated, `1` unreadable input or write failure, `2` unusable
 command line, `3` nothing translated.
+For a directory, individual file failures are reported without preventing
+other successfully translated files from being written with `--in-place`.
 
 Everything it does is a call into the `translate` library, which is where the
 documentation lives: <https://github.com/rexlunae/translate>.

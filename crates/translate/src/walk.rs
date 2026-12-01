@@ -196,9 +196,8 @@ impl<'a> Walk<'a> {
     /// The run's own words come first: uast's detector is asked about them,
     /// exactly as it would be for a text on its own, and a run it decides is
     /// translated from what it decided. A run it leaves undecided is
-    /// translated from the file's profile — which is what a comment of three
-    /// words in a well-known file needs — but only where the profile is a
-    /// decision and not a default.
+    /// read from a language tagged on the tree, then from an explicit source
+    /// fallback if it is untagged, or otherwise from the file's profile.
     ///
     /// `tree`'s spans address `text` from its own first byte, so both a bare
     /// run and a subtree moved out of a file can be passed here.
@@ -214,6 +213,11 @@ impl<'a> Walk<'a> {
     ) -> Rendered {
         match self.reader.detect(text) {
             Some(from) => self.render_observed(tree, text, &from, true),
+            None if matches!(tree.natural_language(), Ok(Some(ref tag)) if !tag.is_undetermined()) =>
+            {
+                let (from, detected) = self.language_of(tree);
+                self.render_observed(tree, text, &from, detected)
+            }
             None if explicit_source => {
                 let source = self.source.clone();
                 self.render_with_explicit_source(tree, text, &source)

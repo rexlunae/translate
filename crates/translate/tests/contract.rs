@@ -91,6 +91,44 @@ fn a_decided_run_uses_uast_language_even_when_walk_source_differs() {
 }
 
 #[test]
+fn an_explicitly_tagged_tree_precedes_an_explicit_source_fallback() {
+    let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let text = "house";
+    assert!(reader.detect(text).is_none());
+    let tree = reader.read(text, &english).expect("the tagged text reads");
+    let mut walk = Walk::new(&reader, &translator, &spanish, &russian).with_explicit_source();
+
+    let output = walk.render_run(&tree, text);
+    assert_eq!(output.text, "casa");
+    assert_eq!(output.label[0].from, english);
+}
+
+#[test]
+fn an_undetermined_plain_text_uses_the_explicit_source() {
+    let (reader, spanish) = (reader(), spanish());
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let translator = Translator::builtin().seal(Seal::of(
+        russian.clone(),
+        spanish.clone(),
+        [("дом", "casa")],
+    ));
+    let text = "Дом.";
+    assert!(reader.detect(text).is_none());
+    let output = translate::File::translate_named_bytes(
+        "notes.txt",
+        text.as_bytes(),
+        &reader,
+        &translator,
+        Some(&russian),
+        &spanish,
+    )
+    .expect("the text reads");
+    assert_eq!(output.bytes(), b"Casa.");
+    assert_eq!(output.runs[0].crossed, Some((russian, spanish)));
+}
+
+#[test]
 fn the_russian_profile_is_available_from_uast_011() {
     let russian: Language = "ru".parse().expect("Russian is a registered language");
     let english: Language = "en".parse().expect("English is a registered language");

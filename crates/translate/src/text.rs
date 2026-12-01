@@ -70,8 +70,7 @@ fn prose(text: &str, walk: &mut Walk<'_>, explicit_source: bool) -> Rendered {
     if text.trim().is_empty() {
         return unchanged(text);
     }
-    let source = walk.source().clone();
-    let Ok(tree) = walk.reader().read(text, &source) else {
+    let Ok(tree) = walk.reader().read_detected(text) else {
         return unchanged(text);
     };
     walk.render_run_with_source_fallback(&tree, text, explicit_source)

@@ -59,7 +59,7 @@ mod translator;
 mod walk;
 
 pub use error::Error;
-pub use file::{File, profile, translate_bytes, tree, tree_with_source};
+pub use file::{File, profile, translate_bytes, tree, tree_results_with_source, tree_with_source};
 pub use language::Language;
 pub use outcome::{Outcome, Run, Verdict};
 pub use reader::ProseReader;

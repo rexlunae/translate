@@ -110,9 +110,8 @@ fn paths(
     let mut code = 0;
     for path in &arguments.paths {
         let this = one(path, arguments, target, out, error, reader, translator);
-        // The first failure is the exit code, and every path is still tried:
-        // one unreadable file does not stop a directory.
-        if this != 0 && code == 0 {
+        // Every path is tried; an I/O failure outranks an unchanged result.
+        if this == FAILED || (this != 0 && code == 0) {
             code = this;
         }
     }
@@ -136,17 +135,46 @@ fn one(
             &format!("{}: no such file or directory", path.display()),
         );
     }
-    let outcomes = if path.is_dir() {
-        translate::tree_with_source(path, reader, translator, arguments.source.as_ref(), target)
+    let results = if path.is_dir() {
+        translate::tree_results_with_source(
+            path,
+            reader,
+            translator,
+            arguments.source.as_ref(),
+            target,
+        )
     } else {
-        File::translate_with_source(path, reader, translator, arguments.source.as_ref(), target)
-            .map(|outcome| vec![outcome])
+        Ok(vec![(
+            path.to_path_buf(),
+            File::translate_with_source(
+                path,
+                reader,
+                translator,
+                arguments.source.as_ref(),
+                target,
+            ),
+        )])
     };
-    let outcomes = match outcomes {
-        Ok(outcomes) => outcomes,
+    let results = match results {
+        Ok(results) => results,
         Err(failure) => return report(error, &failure.to_string()),
     };
     let mut code = 0;
+    let mut outcomes = Vec::new();
+    for (file, result) in results {
+        match result {
+            Ok(outcome) => outcomes.push(outcome),
+            Err(failure) => {
+                let message = if matches!(failure, translate::Error::File { .. }) {
+                    failure.to_string()
+                } else {
+                    format!("{}: {failure}", file.display())
+                };
+                report(error, &message);
+                code = FAILED;
+            }
+        }
+    }
     for outcome in &outcomes {
         if let Err(this) = report_runs(error, arguments, outcome)
             && code == 0

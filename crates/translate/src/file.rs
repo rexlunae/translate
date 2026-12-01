@@ -269,9 +269,9 @@ fn sample(_name: &str, text: &str) -> String {
 
 /// `path` translated, following it if it is a directory.
 ///
-/// Every file a directory holds is translated, whatever its depth. A file
-/// that cannot be read is reported rather than ending the walk, so one
-/// unreadable file in a tree does not stop the rest.
+/// Every file a directory holds is translated, whatever its depth. Returns an
+/// error if any file cannot be processed; use [`tree_results_with_source`] to
+/// retain successful outcomes when individual files fail.
 pub fn tree(
     path: impl AsRef<Path>,
     reader: &ProseReader,
@@ -291,18 +291,38 @@ pub fn tree_with_source(
     source: Option<&Language>,
     target: &Language,
 ) -> Result<Vec<Outcome>, Error> {
-    let path = path.as_ref();
-    if path.is_file() {
-        return File::translate_with_source(path, reader, translator, source, target)
-            .map(|outcome| vec![outcome]);
-    }
-    let mut files = Vec::new();
-    collect(path, &mut files)?;
-    files.sort();
-    files
+    tree_results_with_source(path, reader, translator, source, target)?
         .into_iter()
-        .map(|file| File::translate_with_source(&file, reader, translator, source, target))
+        .map(|(_, result)| result)
         .collect()
+}
+
+/// Translate every file, retaining each path and its individual result.
+///
+/// Errors while enumerating the directory are returned directly. File errors
+/// are included alongside successful outcomes in the returned vector.
+pub fn tree_results_with_source(
+    path: impl AsRef<Path>,
+    reader: &ProseReader,
+    translator: &Translator,
+    source: Option<&Language>,
+    target: &Language,
+) -> Result<Vec<(PathBuf, Result<Outcome, Error>)>, Error> {
+    let path = path.as_ref();
+    let mut files = Vec::new();
+    if path.is_file() {
+        files.push(path.to_path_buf());
+    } else {
+        collect(path, &mut files)?;
+    }
+    files.sort();
+    Ok(files
+        .into_iter()
+        .map(|file| {
+            let result = File::translate_with_source(&file, reader, translator, source, target);
+            (file, result)
+        })
+        .collect())
 }
 
 /// Every file under `path`, in order.
