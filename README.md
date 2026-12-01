@@ -58,6 +58,12 @@ format uast learns is a format this tool handles.
 | Plain text | `DiscourseParser` | the whole file |
 | zip (`.zip`, `.docx`, `.xlsx`, `.pptx`, ODF) | `zip` | each member, recursively |
 
+Containers are recognised by signature **before** a file is called binary. A
+Compound File (`d0cf11e0` — Word 97-2003, Excel 97-2003, PowerPoint 97-2003,
+`.msi`, OLE documents) is recognised and *named*, and reported as a format uast
+does not read yet ([rexlunae/uast#384](https://github.com/rexlunae/uast/issues/384));
+it is not mistaken for a binary.
+
 ## The word layer
 
 There is **no model and no service**. Words come from uast's phrase-table
@@ -120,8 +126,29 @@ translate [OPTIONS] [PATH]…
 | `--in-place` | rewrite the input files |
 | `--dry-run` | report what would change; write nothing |
 | `-v, --verbose` | report each run and the languages it crossed |
+| `--allow-unchanged` | succeed even when a file translated nothing |
 
 With no `PATH`, standard input is read and standard output written.
+
+### Nothing is translated silently
+
+A file that comes back byte for byte says why on standard error, and the
+command exits with **status 3** unless `--allow-unchanged` is given. The bytes
+are still written, so a pipe is never truncated — but a script can tell "this
+file needed no translation" from "this file was translated":
+
+```text
+$ translate --lang es Руководство.doc > out.doc
+Руководство.doc: unsupported format: legacy Office (Compound File Binary) is not
+read by uast yet (see https://github.com/rexlunae/uast/issues/384)
+$ echo $?
+3
+```
+
+The reasons are distinct, because they mean different things: `binary file`,
+`no prose in this file`, `unsupported format: …`, `the reader rejected this
+file`. Exit codes: `0` translated, `1` unreadable input or write failure,
+`2` unusable command line, `3` nothing translated.
 
 ## Using it as a library
 

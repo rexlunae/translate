@@ -19,6 +19,11 @@ use crate::cli::Arguments;
 pub const USAGE: u8 = 2;
 /// Exit code for an input that could not be read or written.
 pub const FAILED: u8 = 1;
+/// Exit code for a file that was read and translated nothing: binary, a
+/// format uast does not read, or no prose. Distinct from `FAILED` because the
+/// file is not broken — the user's input simply has nothing this tool can
+/// translate, and a script may want to tell the two apart.
+pub const UNCHANGED: u8 = 3;
 
 /// The command, with its inputs passed in.
 pub fn main(
@@ -61,18 +66,21 @@ fn stream(
     if let Err(io_error) = input.read_to_end(&mut bytes) {
         return report(error, &format!("standard input: {io_error}"));
     }
-    let outcome = match File::translate_bytes("stdin", &bytes, reader, translator, target) {
+    let named = File::translate_bytes(std::path::Path::new("stdin"), &bytes, reader, translator, target);
+    let outcome = match named {
         Ok(outcome) => outcome,
         Err(failure) => return report(error, &failure.to_string()),
     };
-    report_runs(error, arguments, &outcome);
+    let reported = report_runs(error, arguments, &outcome);
     if arguments.dry_run {
-        return 0;
+        return reported.err().unwrap_or(0);
     }
-    match out.write_all(outcome.bytes()) {
-        Ok(()) => 0,
-        Err(io_error) => report(error, &format!("standard output: {io_error}")),
-    }
+    // The bytes are written even when the run is reported as a failure, so a
+    // pipe never truncates: an untranslated file still comes out whole.
+    let written = out
+        .write_all(outcome.bytes())
+        .map_err(|io_error| report(error, &format!("standard output: {io_error}")));
+    reported.and(written).err().unwrap_or(0)
 }
 
 /// Every path, followed into directories; each file translated.
@@ -127,20 +135,27 @@ fn one(
         Ok(outcomes) => outcomes,
         Err(failure) => return report(error, &failure.to_string()),
     };
+    let mut code = 0;
     for outcome in &outcomes {
-        report_runs(error, arguments, outcome);
+        if let Err(this) = report_runs(error, arguments, outcome)
+            && code == 0
+        {
+            code = this;
+        }
     }
     if arguments.dry_run {
-        return 0;
+        return code;
     }
     let write = if arguments.in_place {
         in_place(&outcomes, error)
     } else {
         emit(&outcomes, arguments, out, error)
     };
+    // A write failure outranks a "nothing translated" report: the file did not
+    // get wherever it was meant to go.
     match write {
-        Ok(()) => 0,
-        Err(code) => code,
+        Err(failure) => failure,
+        Ok(()) => code,
     }
 }
 
@@ -187,40 +202,51 @@ fn in_place(outcomes: &[Outcome], error: &mut dyn Write) -> Result<(), u8> {
     code
 }
 
-/// What `--dry-run` and `--verbose` say about one file.
+/// What the run says about one file, and whether it counts as a translation.
 ///
-/// Silence is the default for a file that translated cleanly; a run that was
-/// left alone is worth a word when something was asked for, because it is the
-/// difference between "translated" and "not written in a language the words
-/// know".
-fn report_runs(error: &mut dyn Write, arguments: &Arguments, outcome: &Outcome) {
-    if !(arguments.dry_run || arguments.verbose) {
-        return;
-    }
+/// This is where "nothing happened" stops being silent. A file that came back
+/// byte for byte is always explained on stderr; with `--allow-unchanged` that
+/// explanation is a note, and without it the file is a failure, because a
+/// pipeline that passes an untranslated file through without saying so is the
+/// one outcome a translator must never produce.
+fn report_runs(
+    error: &mut dyn Write,
+    arguments: &Arguments,
+    outcome: &Outcome,
+) -> Result<(), u8> {
+    let name = outcome.name().display();
     let changed = outcome.runs.iter().filter(|run| run.rewrote).count();
-    if arguments.verbose {
-        if outcome.runs.is_empty() {
-            let _ = writeln!(error, "{}: no prose", outcome.name().display());
-        }
-        for run in &outcome.runs {
-            let crossed = run
-                .crossed
-                .as_ref()
-                .map_or_else(|| "-".to_string(), |(from, into)| format!("{from} -> {into}"));
-            let verb = if run.rewrote {
-                "translated"
+    match outcome.verdict.reason() {
+        Some(reason) => {
+            let _ = writeln!(error, "{name}: {reason}");
+            if arguments.allow_unchanged || arguments.dry_run {
+                Ok(())
             } else {
-                "left as it was"
-            };
-            let _ = writeln!(error, "{}: {verb} {crossed}", run.at);
+                Err(UNCHANGED)
+            }
         }
-    } else {
-        let _ = writeln!(
-            error,
-            "{}: would translate {changed} of {} prose run(s)",
-            outcome.name().display(),
-            outcome.runs.len()
-        );
+        None => {
+            if arguments.verbose || arguments.dry_run {
+                for run in &outcome.runs {
+                    let crossed = run.crossed.as_ref().map_or_else(
+                        || "-".to_string(),
+                        |(from, into)| format!("{from} -> {into}"),
+                    );
+                    let verb = if run.rewrote {
+                        "translated"
+                    } else {
+                        "left as it was"
+                    };
+                    let _ = writeln!(error, "{}: {verb} {crossed}", run.at);
+                }
+                let _ = writeln!(
+                    error,
+                    "{name}: translated {changed} of {} prose run(s)",
+                    outcome.runs.len()
+                );
+            }
+            Ok(())
+        }
     }
 }
 

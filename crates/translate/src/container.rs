@@ -60,7 +60,7 @@ fn translate_zip_at(bytes: &[u8], walk: &mut Walk<'_>, depth: usize) -> Result<V
                 .map_err(|error| Error::container("archive", error))?;
             continue;
         }
-        let mut member = Vec::with_capacity(entry.size() as usize);
+        let mut member = Vec::with_capacity(usize::try_from(entry.size()).unwrap_or(0));
         entry
             .read_to_end(&mut member)
             .map_err(|error| Error::container(&name, error))?;
@@ -86,7 +86,7 @@ fn translate_member(
     depth: usize,
 ) -> Result<Vec<u8>, Error> {
     match shape(name, bytes) {
-        Shape::Binary => Ok(bytes.to_vec()),
+        Shape::Binary | Shape::Unsupported(_) => Ok(bytes.to_vec()),
         Shape::Container => translate_zip_at(bytes, walk, depth + 1),
         Shape::Text(format) => {
             let Ok(text) = std::str::from_utf8(bytes) else {

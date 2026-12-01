@@ -26,6 +26,13 @@ pub struct Arguments {
     #[arg(long, conflicts_with = "output")]
     pub in_place: bool,
 
+    /// Succeed even when a file translated nothing (a binary, a format uast
+    /// does not read, a file with no prose). Without it, such a file is
+    /// reported and the command exits with status 3, so a pipeline never
+    /// silently passes an untranslated file through.
+    #[arg(long)]
+    pub allow_unchanged: bool,
+
     /// Report what would be translated, and write nothing.
     #[arg(long)]
     pub dry_run: bool,

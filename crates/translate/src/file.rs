@@ -15,7 +15,7 @@ use crate::Language;
 use crate::ProseReader;
 use crate::Translator;
 use crate::format::{Shape, shape};
-use crate::outcome::{Outcome, Run};
+use crate::outcome::{Outcome, Run, Verdict};
 use crate::text::translate_text;
 use crate::walk::Walk;
 
@@ -55,25 +55,56 @@ impl File {
     ) -> Result<Outcome, Error> {
         let path = path.as_ref().to_path_buf();
         let name = path.to_string_lossy().into_owned();
-        let source = profile(&name, bytes, reader);
-        let mut walk = Walk::new(reader, translator, target, &source);
-        let (output, runs) = translate_file(&name, bytes, &mut walk)?;
+        let (output, runs, verdict) = translate_bytes(&name, bytes, reader, translator, target)?;
         Ok(Outcome {
             path,
             output,
             runs,
+            verdict,
         })
     }
 }
 
-/// `bytes` from `name`, translated with `walk`; the bytes and the runs.
+/// `bytes`, named `name`, translated into `target`; the bytes, the runs, and
+/// the verdict.
+///
+/// This is the one implementation: a path is a name and its bytes, and
+/// standard input is a name and its bytes, so both go through here.
+pub fn translate_bytes(
+    name: &str,
+    bytes: &[u8],
+    reader: &ProseReader,
+    translator: &Translator,
+    target: &Language,
+) -> Result<(Vec<u8>, Vec<Run>, Verdict), Error> {
+    // The shape first: a container nobody reads is answered before anything
+    // reads its bytes as text, and before its own header's zeros make it look
+    // like a binary.
+    match shape(name, bytes) {
+        Shape::Unsupported(format) => {
+            return Ok((bytes.to_vec(), Vec::new(), Verdict::Unsupported(format)));
+        }
+        Shape::Binary => return Ok((bytes.to_vec(), Vec::new(), Verdict::Binary)),
+        _ => {}
+    }
+    let source = profile(name, bytes, reader);
+    let mut walk = Walk::new(reader, translator, target, &source);
+    translate_file(name, bytes, &mut walk)
+}
+
+/// `bytes` from `name`, translated with `walk`: the bytes, the runs, and the
+/// verdict.
 fn translate_file(
     name: &str,
     bytes: &[u8],
     walk: &mut Walk<'_>,
-) -> Result<(Vec<u8>, Vec<Run>), Error> {
+) -> Result<(Vec<u8>, Vec<Run>, Verdict), Error> {
     match shape(name, bytes) {
-        Shape::Binary => Ok((bytes.to_vec(), Vec::new())),
+        // Both were answered before a walk was made.
+        Shape::Unsupported(format) => {
+            Ok((bytes.to_vec(), Vec::new(), Verdict::Unsupported(format)))
+        }
+        Shape::Binary => Ok((bytes.to_vec(), Vec::new(), Verdict::Binary)),
         Shape::Container => {
             #[cfg(feature = "zip")]
             {
@@ -88,7 +119,12 @@ fn translate_file(
                 } else {
                     Vec::new()
                 };
-                Ok((output, runs))
+                let verdict = if changed {
+                    Verdict::Translated
+                } else {
+                    Verdict::NoProse
+                };
+                Ok((output, runs, verdict))
             }
             #[cfg(not(feature = "zip"))]
             {
@@ -98,10 +134,10 @@ fn translate_file(
         }
         Shape::Text(format) => {
             let Ok(text) = std::str::from_utf8(bytes) else {
-                return Ok((bytes.to_vec(), Vec::new()));
+                return Ok((bytes.to_vec(), Vec::new(), Verdict::Binary));
             };
             let rendered = translate_text(text, format, walk);
-            let runs = rendered
+            let runs: Vec<Run> = rendered
                 .label
                 .iter()
                 .map(|label| Run {
@@ -110,7 +146,15 @@ fn translate_file(
                     rewrote: rendered.rewritten > 0,
                 })
                 .collect();
-            Ok((rendered.text.into_bytes(), runs))
+            let rewritten = runs.iter().filter(|run| run.rewrote).count();
+            let verdict = if rewritten == 0 {
+                Verdict::NoProse
+            } else if rewritten == runs.len() {
+                Verdict::Translated
+            } else {
+                Verdict::Partly
+            };
+            Ok((rendered.text.into_bytes(), runs, verdict))
         }
     }
 }

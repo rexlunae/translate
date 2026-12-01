@@ -80,10 +80,13 @@ fn lc_all_wins_over_lang() {
 
 #[test]
 fn the_lang_flag_overrides_the_locale() {
+    // The locale says Spanish, `--lang en` says English: the text is already
+    // English, so nothing is translated and the run says so.
     translate()
         .env("LANG", "es_ES.UTF-8")
         .arg("--lang")
         .arg("en")
+        .arg("--allow-unchanged")
         .write_stdin(ENGLISH)
         .assert()
         .success()
@@ -120,14 +123,82 @@ fn a_dry_run_reports_what_would_change_and_writes_nothing() {
 
 #[test]
 fn a_binary_on_standard_input_passes_through_unchanged() {
+    // The bytes come out whole — and the run says it translated nothing, so
+    // the same md5 twice is explained rather than silent.
     let binary: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR";
     translate()
         .arg("--lang")
         .arg("es")
         .write_stdin(binary.to_vec())
         .assert()
-        .success()
-        .stdout(predicate::eq(binary));
+        .failure()
+        .code(3)
+        .stdout(predicate::eq(binary))
+        .stderr(predicate::str::contains("binary file"));
+}
+
+#[test]
+fn a_file_that_translated_nothing_says_why_and_fails() {
+    // The bug this protects against: `translate x > y` where nothing was
+    // translated used to exit 0 and produce `md5(x) == md5(y)`, silently.
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("logo.png");
+    let binary = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR";
+    std::fs::write(&input, binary).expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg(&input)
+        .assert()
+        .failure()
+        .code(3)
+        .stderr(predicate::str::contains("binary file"));
+
+    // The bytes still come out, so a pipe is never truncated.
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg(&input)
+        .assert()
+        .stdout(predicate::eq(&binary[..]));
+}
+
+#[test]
+fn allow_unchanged_makes_an_untranslatable_file_succeed() {
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("logo.png");
+    std::fs::write(&input, b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--allow-unchanged")
+        .arg(&input)
+        .assert()
+        .success();
+}
+
+#[test]
+fn a_legacy_word_document_names_the_format_it_cannot_read() {
+    // The file from a real report: a Word 97-2003 document is a Compound
+    // File, its header is mostly zeros, and saying "no prose" about it was
+    // misleading. It must say which format it is and point at the request.
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("Руководство.doc");
+    let mut doc = vec![0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+    doc.extend([0u8; 504]);
+    std::fs::write(&input, &doc).expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg(&input)
+        .assert()
+        .failure()
+        .code(3)
+        .stderr(predicate::str::contains("legacy Office"))
+        .stderr(predicate::str::contains("uast/issues/384"));
 }
 
 #[test]
