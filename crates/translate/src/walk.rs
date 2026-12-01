@@ -14,7 +14,7 @@
 //! [`DiscourseParser`]: uast_grammar::DiscourseParser
 
 use uast_grammar::{
-    AttributeValue, LanguageBearing, LanguageTag, NaturalLanguageParser, NodeId, NodeType, TokenKind,
+    AttributeValue, LanguageBearing, NaturalLanguageParser, NodeId, NodeType, TokenKind,
     Tree,
 };
 
@@ -311,14 +311,6 @@ pub(crate) fn span_text<'t>(text: &'t str, span: uast_grammar::Span) -> Option<&
     let start = usize::try_from(span.start).ok()?;
     let end = usize::try_from(span.end).ok()?;
     text.get(start..end)
-}
-
-/// The tag a natural-language tree carries, or `und`.
-pub(crate) fn tree_tag(tree: &Tree) -> LanguageTag {
-    tree.natural_language()
-        .ok()
-        .flatten()
-        .unwrap_or_else(LanguageTag::undetermined)
 }
 
 /// The language uast's detector decides, and nothing else.

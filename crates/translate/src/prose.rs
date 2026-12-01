@@ -1,7 +1,7 @@
 //! Reading a run of prose, restating the language it was read as, and
 //! splicing a translated run back into the text it came from.
 
-use uast_grammar::{AttributeValue, DiscourseParser, LanguageBearing, LanguageTag, Tree};
+use uast_grammar::{AttributeValue, LanguageBearing, LanguageTag, Tree};
 
 use crate::Language;
 use crate::Error;
@@ -9,15 +9,6 @@ use crate::Error;
 /// The language a detector that decided nothing names.
 pub(crate) fn undetermined() -> Language {
     Language::from(LanguageTag::undetermined())
-}
-
-/// `text` read into uast's discourse tree, in the language uast's detector
-/// names for it, or as `und` when it names none.
-pub(crate) fn discourse(text: &str) -> Result<Tree, Error> {
-    let language = crate::walk::detected_language(text).unwrap_or_else(undetermined);
-    let tree = DiscourseParser::parse(text, language.tag())
-        .map_err(|error| Error::unreadable("text", error))?;
-    relabel(&tree, text, &language)
 }
 
 /// `tree`, read from `text`, with its `Root` restated as `language`.
@@ -69,14 +60,17 @@ pub(crate) fn relabel(tree: &Tree, text: &str, language: &Language) -> Result<Tr
 
 #[cfg(test)]
 mod tests {
-    use super::{discourse, relabel};
+    use super::relabel;
+    use crate::ProseReader;
     use crate::Language;
     use uast_grammar::LanguageBearing;
 
     #[test]
     fn a_relabelled_tree_says_what_it_was_told() {
         let text = "Hello world.";
-        let tree = discourse(text).expect("reads");
+        let tree = ProseReader::new()
+            .read_detected(text)
+            .expect("the text reads");
         assert_eq!(
             tree.natural_language().ok().flatten().map(|tag| tag.to_string()),
             Some("und".to_string()),

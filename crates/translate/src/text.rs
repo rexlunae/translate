@@ -8,11 +8,10 @@
 //! a file costs nothing more than an untranslated run.
 
 use uast_grammar::{
-    ContentParser, DiscourseParser, JsonParser, LanguageBearing, NodeType, RustKindMapper,
-    SourceLanguage, Tree, Uast, XmlParser, YamlKindMapper, yaml_language,
+    ContentParser, JsonParser, NodeType, RustKindMapper, SourceLanguage, Tree, Uast, XmlParser,
+    YamlKindMapper, yaml_language,
 };
 
-use crate::Language;
 use crate::format::{Format, Markup, Source};
 use crate::walk::{Rendered, Walk, span_text};
 

@@ -65,3 +65,9 @@ pub use reader::ProseReader;
 pub use translator::Translator;
 pub use walk::{Label, Rendered, Walk, detected_language};
 pub use outcome::{Outcome, Run};
+
+// The README's examples are compiled and run as doctests, as in uast itself:
+// a claim in the README that stops being true fails the build.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+mod readme {}

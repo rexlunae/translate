@@ -126,9 +126,8 @@ pub fn profile(name: &str, bytes: &[u8], reader: &ProseReader) -> Language {
     let Ok(text) = std::str::from_utf8(bytes) else {
         return crate::prose::undetermined();
     };
-    let sample = crate::file::words(text);
     reader
-        .detect(&sample)
+        .detect(&words(&sample(name, text)))
         .unwrap_or_else(crate::prose::undetermined)
 }
 
@@ -154,8 +153,11 @@ pub(crate) fn words(text: &str) -> String {
 
 /// A sample of a text's prose: the start of the file, which in a source file
 /// is its doc comments and in a document its first words.
-fn sample(name: &str, text: &str) -> String {
-    let _ = name;
+///
+/// The name is not part of the sample: a file's extension says its format,
+/// and its prose says its language. It stays in the signature because the
+/// callers have one and a future sample may weigh it.
+fn sample(_name: &str, text: &str) -> String {
     text.chars().take(4000).collect()
 }
 

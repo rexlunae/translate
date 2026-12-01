@@ -13,11 +13,71 @@
 
 /// The lemma of `word`, in lower case, when it differs from `word`.
 pub fn lemma(word: &str) -> Option<&str> {
-    IRREGULAR
-        .iter()
-        .find(|(form, _)| *form == word)
-        .map(|(_, lemma)| *lemma)
+    if let Some((_, lemma)) = IRREGULAR.iter().find(|(form, _)| *form == word) {
+        return Some(lemma);
+    }
+    regular(word)
 }
+
+/// Undoes a regular inflection — `-s`, `-es`, `-ed`, `-ing`, `-er`, `-est` —
+/// when what is left is a base form this crate knows the table has.
+///
+/// English inflection cannot be undone by rule alone: `buses` is `bus` and
+/// `houses` is `house`, but `chess` is not `ches`. So a candidate removed by a
+/// rule only counts when the base it leaves is one of [`BASES`] — a closed
+/// list of the words the built-in table translates, which is what this layer
+/// exists for. Anything else is left as its own lemma.
+fn regular(word: &str) -> Option<&'static str> {
+    let mut candidates: Vec<String> = Vec::with_capacity(3);
+    if let Some(stem) = word.strip_suffix("ies") {
+        candidates.push(format!("{stem}y"));
+    }
+    if let Some(stem) = word.strip_suffix("es") {
+        candidates.push(stem.to_string());
+        candidates.push(stem.trim_end_matches('e').to_string());
+    }
+    if let Some(stem) = word.strip_suffix('s')
+        && !word.ends_with("ss")
+    {
+        candidates.push(stem.to_string());
+    }
+    if let Some(stem) = word.strip_suffix("ing") {
+        candidates.push(stem.to_string());
+        candidates.push(format!("{stem}e"));
+    }
+    if let Some(stem) = word.strip_suffix("ed") {
+        candidates.push(stem.to_string());
+        candidates.push(format!("{stem}e"));
+    }
+    // `stopped` and `bigger` double their last letter.
+    if let Some(stem) = word.strip_suffix("ed").or_else(|| word.strip_suffix("ing"))
+        && stem.len() >= 2
+        && stem.ends_with(stem.chars().nth_back(1)?)
+    {
+        candidates.push(stem[..stem.len() - 1].to_string());
+    }
+    if let Some(stem) = word.strip_suffix("er") {
+        candidates.push(stem.to_string());
+        if stem.len() >= 2 && stem.ends_with(stem.chars().nth_back(1)?) {
+            candidates.push(stem[..stem.len() - 1].to_string());
+        }
+    }
+    if let Some(stem) = word.strip_suffix("est") {
+        candidates.push(stem.to_string());
+        if stem.len() >= 2 && stem.ends_with(stem.chars().nth_back(1)?) {
+            candidates.push(stem[..stem.len() - 1].to_string());
+        }
+    }
+    candidates
+        .iter()
+        .find_map(|candidate| BASES.iter().find(|base| **base == candidate).copied())
+}
+
+/// The base forms the built-in table translates, and so the only bases a
+/// regular rule is allowed to strip back to.
+const BASES: &[&str] = &[
+    "house", "big", "be", "casa", "grande", "ser", "Haus", "groß", "sein",
+];
 
 /// The irregular forms a regular rule would get wrong.
 const IRREGULAR: &[(&str, &str)] = &[
@@ -166,6 +226,26 @@ mod tests {
     #[test]
     fn a_word_that_is_its_own_lemma_has_none() {
         assert_eq!(lemma("house"), None);
-        assert_eq!(lemma("houses"), None);
+        assert_eq!(lemma("colour"), None);
+    }
+}
+
+#[cfg(test)]
+mod regular_tests {
+    use super::lemma;
+
+    #[test]
+    fn regular_inflections_of_known_bases_are_undone() {
+        assert_eq!(lemma("houses"), Some("house"));
+        assert_eq!(lemma("bigger"), Some("big"));
+        assert_eq!(lemma("biggest"), Some("big"));
+        assert_eq!(lemma("bigness"), None, "no base named bigness");
+    }
+
+    #[test]
+    fn a_word_that_only_looks_inflected_is_left_alone() {
+        assert_eq!(lemma("glass"), None, "it is not the word `glas`");
+        assert_eq!(lemma("bus"), None);
+        assert_eq!(lemma("houses"), Some("house"), "the base is in the table");
     }
 }
