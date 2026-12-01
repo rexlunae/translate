@@ -352,7 +352,8 @@ pub fn detected_language_with(text: &str, context: &str) -> Option<Language> {
     if context.trim().is_empty() {
         return None;
     }
-    detected_language(&format!("{context} {text}"))
+    let whole = format!("{context} {text}");
+    detected_language(&whole)
 }
 
 /// The first node of `kind` under `tree`, if there is one.
