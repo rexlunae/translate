@@ -56,7 +56,13 @@ format uast learns is a format this tool handles.
 | JSON | `JsonParser` | string values (keys are left alone) |
 | XML / SVG | `XmlParser` | element text and `CDATA` |
 | Plain text | `DiscourseParser` | the whole file |
-| zip (`.zip`, `.docx`, `.xlsx`, `.pptx`, ODF) | `zip` | each member, recursively |
+| zip (`.zip`, `.docx`, `.xlsx`, `.pptx`, ODF) | `zip` | each member |
+
+Containers are recognised by signature **before** a file is called binary. A
+Compound File (`d0cf11e0` — Word 97-2003, Excel 97-2003, PowerPoint 97-2003,
+`.msi`, OLE documents) is recognised and *named*, and reported as a format uast
+does not read yet ([rexlunae/uast#384](https://github.com/rexlunae/uast/issues/384));
+it is not mistaken for a binary.
 
 ## The word layer
 
@@ -94,6 +100,12 @@ does not build yet, so articles are not agreed and word order is not changed.
 Detection is uast's, and only uast's. `NaturalLanguageParser` decides from its
 own lexicon and script evidence; this crate never ranks languages itself.
 
+uast 0.1.1 adds Russian to its language catalog and profile, so callers can
+seal Russian words and use the profile with the word layer. Script evidence
+alone does **not** settle every Cyrillic text: the example
+`Общество с ограниченной ответственностью «ИБС Экспертиза»` remains `und`
+
+share that script. Without a separate signal, the detector correctly refuses
 Two consequences worth knowing before relying on it:
 
 - uast's built-in lexicon is small (13 headwords). Prose made of those words is
@@ -102,6 +114,24 @@ Two consequences worth knowing before relying on it:
 - A run the detector leaves `und` is translated only where the **file's** own
   profile is a decision, never where it is a default. When nothing decides, the
   run is left as it was and the report says so.
+
+uast 0.1.1 registers Russian and provides a Russian language profile and seed
+lexicon. Script evidence alone still cannot distinguish Russian from other
+Cyrillic languages: the sample
+`Общество с ограниченной ответственностью «ИБС Экспертиза»` remains `und`.
+When you know the source language, pass `--source ru`; this is an explicit
+assertion, not an automatic guess:
+
+```sh
+translate --source ru --lang es --allow-unchanged document.docx > translated.docx
+```
+
+The built-in command currently has no Russian-to-Spanish phrase table, so
+`--source ru` makes the source explicit but **does not translate Russian
+words**: unknown words remain unchanged and, unless `--allow-unchanged` is
+passed, the command reports that no words were translated. Library callers can
+provide their own vocabulary with `Translator::seal`; the CLI does not yet
+load a user dictionary.
 
 The destination language is the user's configured language by default —
 `LC_ALL`, then `LC_CTYPE`, then `LANG` (`es_ES.UTF-8` → `es-ES`; `C` and `POSIX`
@@ -120,8 +150,29 @@ translate [OPTIONS] [PATH]…
 | `--in-place` | rewrite the input files |
 | `--dry-run` | report what would change; write nothing |
 | `-v, --verbose` | report each run and the languages it crossed |
+| `--allow-unchanged` | succeed even when a file translated nothing |
 
 With no `PATH`, standard input is read and standard output written.
+
+### Nothing is translated silently
+
+A file that comes back byte for byte says why on standard error, and the
+command exits with **status 3** unless `--allow-unchanged` is given. The bytes
+are still written, so a pipe is never truncated — but a script can tell "this
+file needed no translation" from "this file was translated":
+
+```text
+$ translate --lang es Руководство.doc > out.doc
+Руководство.doc: unsupported format: legacy Office (Compound File Binary) is not
+read by uast yet (see https://github.com/rexlunae/uast/issues/384)
+$ echo $?
+3
+```
+
+The reasons are distinct, because they mean different things: `binary file`,
+`no prose in this file`, `unsupported format: …`, `the reader rejected this
+file`. Exit codes: `0` translated, `1` unreadable input or write failure,
+`2` unusable command line, `3` nothing translated.
 
 ## Using it as a library
 
@@ -150,7 +201,7 @@ Early, and honest about it:
 
 - ✅ locale detection, `Language` matching (`pt` covers `pt-BR`, `pt-PT` does
   not), `und` handling, binary passthrough, CRLF preservation
-- ✅ JSON values, plain text, zip and nested zip, directory walks
+- ✅ JSON values, plain text, ZIP metadata preservation, directory walks
 - ⚠️ Rust comments and string literals, and XML text nodes, are wired and their
   tests are written, but those fixtures are `und`: they contain no word from
   uast's lexicon, so the runs are correctly left alone

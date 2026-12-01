@@ -17,6 +17,12 @@ pub struct Arguments {
     #[arg(long, value_name = "TAG")]
     pub lang: Option<Language>,
 
+    /// Source language to use when uast's detector returns `und`. This is an
+    /// explicit assertion by the caller; without it, ambiguous script evidence
+    /// is never promoted to a language guess.
+    #[arg(long, value_name = "TAG")]
+    pub source: Option<Language>,
+
     /// Write the result here instead of beside the input. Only for one PATH
     /// that is a file.
     #[arg(short, long, value_name = "PATH")]
@@ -25,6 +31,13 @@ pub struct Arguments {
     /// Rewrite the files in place.
     #[arg(long, conflicts_with = "output")]
     pub in_place: bool,
+
+    /// Succeed even when a file translated nothing (a binary, a format uast
+    /// does not read, a file with no prose). Without it, such a file is
+    /// reported and the command exits with status 3, so a pipeline never
+    /// silently passes an untranslated file through.
+    #[arg(long)]
+    pub allow_unchanged: bool,
 
     /// Report what would be translated, and write nothing.
     #[arg(long)]

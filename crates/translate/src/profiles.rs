@@ -23,6 +23,7 @@ pub fn of(language: &Language) -> Option<LanguageProfile> {
         "id" => LanguageProfile::indonesian(),
         "sw" => LanguageProfile::swahili(),
         "ar" => LanguageProfile::arabic(),
+        "ru" => LanguageProfile::russian(),
         _ => return None,
     })
 }
@@ -36,7 +37,7 @@ pub fn number_format(language: &Language) -> NumberFormat {
 
 /// The languages uast has a profile for, for a help message or a report.
 pub fn languages() -> Vec<Language> {
-    ["en", "es", "de", "ja", "zh", "ko", "id", "sw", "ar"]
+    ["en", "es", "de", "ja", "zh", "ko", "id", "sw", "ar", "ru"]
         .into_iter()
         .filter_map(|tag| tag.parse().ok())
         .collect()
@@ -52,7 +53,10 @@ mod tests {
 
     #[test]
     fn a_dialect_reads_as_its_bare_language() {
-        assert_eq!(number_format(&language("es-ES")), number_format(&language("es")));
+        assert_eq!(
+            number_format(&language("es-ES")),
+            number_format(&language("es"))
+        );
         assert_eq!(of(&language("es-ES")), of(&language("es")));
     }
 
@@ -63,7 +67,8 @@ mod tests {
     }
 
     #[test]
-    fn uast_profiles_nine_languages() {
-        assert_eq!(languages().len(), 9);
+    fn uast_profiles_ten_languages_for_this_translator() {
+        assert_eq!(languages().len(), 10);
+        assert!(of(&language("ru")).is_some());
     }
 }

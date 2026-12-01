@@ -14,12 +14,11 @@
 //! [`DiscourseParser`]: uast_grammar::DiscourseParser
 
 use uast_grammar::{
-    AttributeValue, LanguageBearing, NaturalLanguageParser, NodeId, NodeType, TokenKind,
-    Tree,
+    AttributeValue, LanguageBearing, NaturalLanguageParser, NodeId, NodeType, TokenKind, Tree,
 };
 
-use crate::reader::ProseReader;
 use crate::Language;
+use crate::reader::ProseReader;
 use crate::translator::Translator;
 
 /// One run of prose that was translated, and the languages it crossed.
@@ -75,6 +74,9 @@ pub struct Walk<'a> {
     /// says `und` is translated from it; a default is not, and is never
     /// used to translate.
     source_is_detected: bool,
+    /// An explicit source asserted for this walk. Unlike the configured
+    /// default, this may resolve a run uast itself left `und`.
+    explicit_source: bool,
 }
 
 impl<'a> Walk<'a> {
@@ -92,7 +94,15 @@ impl<'a> Walk<'a> {
             target,
             source,
             source_is_detected: true,
+            explicit_source: false,
         }
+    }
+
+    /// Marks the source supplied to [`Walk::new`] as an explicit assertion
+    /// rather than a locale/default profile.
+    pub fn with_explicit_source(mut self) -> Self {
+        self.explicit_source = true;
+        self
     }
 
     /// The walk with `source` marked as a default rather than a decision: a
@@ -168,7 +178,8 @@ impl<'a> Walk<'a> {
         // body.
         let body = crate::walk::first(tree, NodeType::DISCOURSE).unwrap_or(tree.root());
         let mut run = tree.clone();
-        if tree.node(body).span.start != tree.node(body).span.end && tree.node(body).span.start != 0 {
+        if tree.node(body).span.start != tree.node(body).span.end && tree.node(body).span.start != 0
+        {
             run = crate::text::subtree(tree, body);
         }
         self.render_words(&run, text, &from, detected)
@@ -185,18 +196,37 @@ impl<'a> Walk<'a> {
     /// The run's own words come first: uast's detector is asked about them,
     /// exactly as it would be for a text on its own, and a run it decides is
     /// translated from what it decided. A run it leaves undecided is
-    /// translated from the file's profile — which is what a comment of three
-    /// words in a well-known file needs — but only where the profile is a
-    /// decision and not a default.
+    /// read from a language tagged on the tree, then from an explicit source
+    /// fallback if it is untagged, or otherwise from the file's profile.
     ///
     /// `tree`'s spans address `text` from its own first byte, so both a bare
     /// run and a subtree moved out of a file can be passed here.
     pub fn render_run(&mut self, tree: &Tree, text: &str) -> Rendered {
-        let (from, detected) = match self.reader.detect(text) {
-            Some(detected) => (detected, true),
-            None => self.language_of(tree),
-        };
-        self.render_as(tree, text, &from, detected)
+        self.render_run_with_source_fallback(tree, text, self.explicit_source)
+    }
+
+    pub(crate) fn render_run_with_source_fallback(
+        &mut self,
+        tree: &Tree,
+        text: &str,
+        explicit_source: bool,
+    ) -> Rendered {
+        match self.reader.detect(text) {
+            Some(from) => self.render_observed(tree, text, &from, true),
+            None if matches!(tree.natural_language(), Ok(Some(ref tag)) if !tag.is_undetermined()) =>
+            {
+                let (from, detected) = self.language_of(tree);
+                self.render_observed(tree, text, &from, detected)
+            }
+            None if explicit_source => {
+                let source = self.source.clone();
+                self.render_with_explicit_source(tree, text, &source)
+            }
+            None => {
+                let (from, detected) = self.language_of(tree);
+                self.render_observed(tree, text, &from, detected)
+            }
+        }
     }
 
     /// `tree`, read from `text`, as the text of its translation, with the
@@ -212,6 +242,10 @@ impl<'a> Walk<'a> {
         let (from, detected) = if from.as_str() == "und" {
             match self.reader.detect(text) {
                 Some(detected) => (detected, true),
+                None if self.explicit_source => {
+                    let source = self.source.clone();
+                    return self.render_with_explicit_source(tree, text, &source);
+                }
                 None => return Rendered::unchanged(text),
             }
         } else {
@@ -229,15 +263,33 @@ impl<'a> Walk<'a> {
         from: &Language,
         detected: bool,
     ) -> Rendered {
-        let translated = !self.is_identity(from) && self.translator.speaks(from, self.target);
+        let translated = !self.is_identity(&from) && self.translator.speaks(&from, self.target);
         if !translated {
             return Rendered::unchanged(text);
         }
-        let mut out = self.render_words(tree, text, from, detected);
-        // The run is reported whether or not the words could carry it: the
-        // file's reader says where it is and what it was read as, and
-        // `rewritten` says whether any byte changed.
-        if out.label.is_empty() {
+        self.render_observed(tree, text, &from, detected)
+    }
+
+    /// Records a run whose source language is known, even when this translator
+    /// has no direction for it. In that case its text stays byte-for-byte the
+    /// same and the file verdict is `Untranslated`, not `NoProse`.
+    pub fn render_observed(
+        &mut self,
+        tree: &Tree,
+        text: &str,
+        from: &Language,
+        detected: bool,
+    ) -> Rendered {
+        let translated = !self.is_identity(from) && self.translator.speaks(from, self.target);
+        let mut out = if translated {
+            self.render_words(tree, text, from, detected)
+        } else {
+            Rendered::unchanged(text)
+        };
+        // A label describes a recognized prose run, even when its words do
+        // not occur in the table. `rewritten` separately says whether bytes
+        // actually changed.
+        if out.label.is_empty() && !self.is_identity(from) {
             out.label.push(Label {
                 from: from.clone(),
                 into: self.target.clone(),
@@ -245,6 +297,18 @@ impl<'a> Walk<'a> {
             });
         }
         out
+    }
+
+    /// Renders a run whose source was explicitly asserted by the caller.
+    /// Unlike automatic detection, an unchanged run is still a recognized
+    /// prose run, so its file verdict is `Untranslated`, not `NoProse`.
+    pub fn render_with_explicit_source(
+        &mut self,
+        tree: &Tree,
+        text: &str,
+        from: &Language,
+    ) -> Rendered {
+        self.render_observed(tree, text, from, false)
     }
 
     /// The leaves of `tree` with each word replaced, and the rest copied.
@@ -324,7 +388,9 @@ pub fn detected_language(text: &str) -> Option<Language> {
     if !analysis.is_decided() {
         return None;
     }
-    analysis.best().map(|best| Language::from(best.tag().clone()))
+    analysis
+        .best()
+        .map(|best| Language::from(best.tag().clone()))
 }
 
 /// The language uast's detector decides for `text`, given the words a file

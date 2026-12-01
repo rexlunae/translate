@@ -42,29 +42,29 @@
 
 pub mod ancestry;
 mod builtin;
-pub mod detect;
-mod error;
 #[cfg(feature = "zip")]
 pub mod container;
+pub mod detect;
+mod error;
 mod file;
 pub mod format;
 mod language;
 mod lemma;
+mod outcome;
 pub mod profiles;
 mod prose;
 mod reader;
 mod text;
 mod translator;
 mod walk;
-mod outcome;
 
 pub use error::Error;
-pub use file::{File, tree};
+pub use file::{File, profile, translate_bytes, tree, tree_results_with_source, tree_with_source};
 pub use language::Language;
+pub use outcome::{Outcome, Run, Verdict};
 pub use reader::ProseReader;
 pub use translator::Translator;
 pub use walk::{Label, Rendered, Walk, detected_language};
-pub use outcome::{Outcome, Run};
 
 // The README's examples are compiled and run as doctests, as in uast itself:
 // a claim in the README that stops being true fails the build.

@@ -20,6 +20,18 @@ use crate::walk::{Rendered, Walk, span_text};
 /// A text that does not read is returned unchanged, with no claim made about
 /// it: a broken file is still a file to copy, not a reason to fail.
 pub fn translate_text(text: &str, format: Format, walk: &mut Walk<'_>) -> Rendered {
+    translate_text_with_source_fallback(text, format, walk, false)
+}
+
+/// The same reader/walk with an explicit source fallback for prose that uast
+/// leaves `und`. The fallback is used only when the caller explicitly asked
+/// for it; detection still wins when it decides a language.
+pub fn translate_text_with_source_fallback(
+    text: &str,
+    format: Format,
+    walk: &mut Walk<'_>,
+    explicit_source: bool,
+) -> Rendered {
     match format {
         Format::Source(Source::Rust) => {
             let parsed = uast_grammar::parse_with_contents(
@@ -29,7 +41,10 @@ pub fn translate_text(text: &str, format: Format, walk: &mut Walk<'_>) -> Render
                 &ContentParser,
                 text,
             );
-            parsed.map_or_else(|_| unchanged(text), |tree| source(&tree, text, walk))
+            parsed.map_or_else(
+                |_| unchanged(text),
+                |tree| source(&tree, text, walk, explicit_source),
+            )
         }
         Format::Source(Source::Yaml) => {
             let parsed = uast_grammar::parse_with_contents(
@@ -39,24 +54,26 @@ pub fn translate_text(text: &str, format: Format, walk: &mut Walk<'_>) -> Render
                 &ContentParser,
                 text,
             );
-            parsed.map_or_else(|_| unchanged(text), |tree| source(&tree, text, walk))
+            parsed.map_or_else(
+                |_| unchanged(text),
+                |tree| source(&tree, text, walk, explicit_source),
+            )
         }
-        Format::Markup(Markup::Json) => markup(text, walk, Reader::Json),
-        Format::Markup(Markup::Xml) => markup(text, walk, Reader::Xml),
-        Format::Text => prose(text, walk),
+        Format::Markup(Markup::Json) => markup(text, walk, Reader::Json, explicit_source),
+        Format::Markup(Markup::Xml) => markup(text, walk, Reader::Xml, explicit_source),
+        Format::Text => prose(text, walk, explicit_source),
     }
 }
 
 /// A whole plain text: one discourse tree over every byte.
-fn prose(text: &str, walk: &mut Walk<'_>) -> Rendered {
+fn prose(text: &str, walk: &mut Walk<'_>, explicit_source: bool) -> Rendered {
     if text.trim().is_empty() {
         return unchanged(text);
     }
-    let source = walk.source().clone();
-    let Ok(tree) = walk.reader().read(text, &source) else {
+    let Ok(tree) = walk.reader().read_detected(text) else {
         return unchanged(text);
     };
-    walk.render_run(&tree, text)
+    walk.render_run_with_source_fallback(&tree, text, explicit_source)
 }
 
 /// The result for a text that was not changed: the text, and nothing claimed.
@@ -76,6 +93,10 @@ enum Reader {
 }
 
 impl Reader {
+    fn is_json(self) -> bool {
+        matches!(self, Self::Json)
+    }
+
     /// `text` read into uast's tree for this markup.
     fn read(self, text: &str) -> Result<Tree, String> {
         match self {
@@ -92,7 +113,11 @@ impl Reader {
     /// displayed value when it holds one: a JSON string's value, an XML
     /// element's character data. A JSON member's key is a string and not
     /// prose, so the member's first string is skipped.
-    fn leaves(self, text: &str, tree: &Tree) -> Vec<(uast_grammar::Span, Option<String>)> {
+    fn leaves(
+        self,
+        text: &str,
+        tree: &Tree,
+    ) -> Vec<(uast_grammar::Span, Option<(String, String)>)> {
         let mut leaves = Vec::new();
         for id in tree.pre_order_ids() {
             let node = tree.node(id);
@@ -115,19 +140,20 @@ impl Reader {
                             leaves.push((
                                 uast_grammar::Span::new(body.start, body.end)
                                     .unwrap_or(uast_grammar::Span::EMPTY),
-                                Some(value),
+                                Some((value, raw[1..raw.len() - 1].to_string())),
                             ));
                         });
                         continue;
                     }
                 }
                 Self::Xml => match uast_grammar::XmlNode::from_type(node.node_type) {
-                    Some(uast_grammar::XmlNode::Text) => Some(xml_text(raw)),
-                    Some(uast_grammar::XmlNode::CData) => Some(
+                    Some(uast_grammar::XmlNode::Text) => Some((xml_text(raw), raw.to_string())),
+                    Some(uast_grammar::XmlNode::CData) => Some((
                         raw.trim_start_matches("<![CDATA[")
                             .trim_end_matches("]]>")
                             .to_string(),
-                    ),
+                        raw.to_string(),
+                    )),
                     _ => None,
                 },
             };
@@ -186,7 +212,7 @@ pub(crate) fn subtree(tree: &Tree, id: uast_grammar::NodeId) -> Tree {
 
 /// A tree from a whole source file: every discourse subtree is a prose run,
 /// and the tree says which language each one is in.
-fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>) -> Rendered {
+fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>, explicit_source: bool) -> Rendered {
     let mut runs = unchanged(text);
     let mut pieces = String::with_capacity(text.len());
     let mut cursor = 0usize;
@@ -221,6 +247,10 @@ fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>) -> Rendered {
         // claims a decision that was not made.
         let rendered = match walk.reader().detect_in(run, &context) {
             Some(from) => walk.render_decided(&subtree(tree, id), run, &from, true),
+            None if explicit_source => {
+                let source = walk.source().clone();
+                walk.render_with_explicit_source(&subtree(tree, id), run, &source)
+            }
             None => Rendered::unchanged(run),
         };
         pieces.push_str(&text[cursor..start]);
@@ -231,12 +261,19 @@ fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>) -> Rendered {
             runs.label.push(label);
         }
     }
-    if changed == 0 {
+    if changed == 0 && !explicit_source {
         return runs;
     }
     pieces.push_str(&text[cursor..]);
     runs.text = pieces;
     runs.rewritten = changed;
+    if explicit_source {
+        runs.label.push(crate::walk::Label {
+            from: walk.source().clone(),
+            into: walk.target().clone(),
+            detected: false,
+        });
+    }
     runs
 }
 
@@ -244,13 +281,14 @@ fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>) -> Rendered {
 /// element's character data. Each leaf is offered to the prose reader on its
 /// own; one that reads as prose is translated and one that does not — a key,
 /// an identifier, a path — is copied.
-fn markup(text: &str, walk: &mut Walk<'_>, reader: Reader) -> Rendered {
+fn markup(text: &str, walk: &mut Walk<'_>, reader: Reader, explicit_source: bool) -> Rendered {
     let Ok(tree) = reader.read(text) else {
         return unchanged(text);
     };
     let mut runs = unchanged(text);
     let mut pieces = String::with_capacity(text.len());
     let mut cursor = 0usize;
+    let mut prose_runs = 0usize;
     let mut changed = 0usize;
     for (span, raw) in reader.leaves(text, &tree) {
         let (Ok(start), Ok(end)) = (usize::try_from(span.start), usize::try_from(span.end)) else {
@@ -259,19 +297,31 @@ fn markup(text: &str, walk: &mut Walk<'_>, reader: Reader) -> Rendered {
         if start < cursor || end > text.len() {
             continue;
         }
-        let (rendered, label) = match raw {
-            Some(value) => render_value(&value, walk),
-            None => (text[start..end].to_string(), None),
+        let (rendered, label, raw_original) = match raw {
+            Some((value, original_raw)) => {
+                let (translated, label) = render_value(&value, walk, explicit_source);
+                prose_runs += usize::from(label.is_some());
+                if translated == value {
+                    (original_raw.clone(), label, original_raw)
+                } else if reader.is_json() {
+                    (json_string_encode(&translated), label, original_raw)
+                } else {
+                    (xml_text_encode(&translated), label, original_raw)
+                }
+            }
+            None => (text[start..end].to_string(), None, String::new()),
         };
         pieces.push_str(&text[cursor..start]);
         pieces.push_str(&rendered);
         cursor = end;
         if let Some(label) = label {
-            changed += 1;
+            if rendered != raw_original {
+                changed += 1;
+            }
             runs.label.push(label);
         }
     }
-    if changed == 0 {
+    if prose_runs == 0 {
         return runs;
     }
     pieces.push_str(&text[cursor..]);
@@ -281,14 +331,18 @@ fn markup(text: &str, walk: &mut Walk<'_>, reader: Reader) -> Rendered {
 }
 
 /// A string or text-node value as prose, or unchanged when it is not prose.
-fn render_value(value: &str, walk: &mut Walk<'_>) -> (String, Option<crate::walk::Label>) {
+fn render_value(
+    value: &str,
+    walk: &mut Walk<'_>,
+    explicit_source: bool,
+) -> (String, Option<crate::walk::Label>) {
     if value.trim().is_empty() {
         return (value.to_string(), None);
     }
     let Ok(tree) = walk.reader().read_detected(value) else {
         return (value.to_string(), None);
     };
-    let rendered = walk.render_run(&tree, value);
+    let rendered = walk.render_run_with_source_fallback(&tree, value, explicit_source);
     let label = rendered.label.first().cloned();
     (rendered.text, label)
 }
@@ -322,6 +376,47 @@ fn json_string(raw: &str) -> Option<String> {
     Some(out)
 }
 
+/// Encodes string contents for insertion between an existing pair of JSON
+/// quotes. Rewriting one decoded value must not turn an escaped newline, quote
+/// or backslash into invalid JSON.
+fn json_string_encode(value: &str) -> String {
+    use std::fmt::Write as _;
+
+    let mut out = String::with_capacity(value.len());
+    for character in value.chars() {
+        match character {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c < '\u{20}' => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod json_escape_tests {
+    use super::{json_string, json_string_encode};
+
+    #[test]
+    fn translated_json_values_encode_quotes_backslashes_and_controls() {
+        let translated = "line one\nline \"two\" \\ done\u{1}";
+        let encoded = json_string_encode(translated);
+        assert_eq!(encoded, "line one\\nline \\\"two\\\" \\\\ done\\u0001");
+        assert_eq!(
+            json_string(&format!("\"{encoded}\"")),
+            Some(translated.to_string())
+        );
+    }
+}
+
 /// An XML text node's displayed value: its references resolved, its line ends
 /// normalized as XML normalizes them.
 fn xml_text(raw: &str) -> String {
@@ -334,4 +429,11 @@ fn xml_text(raw: &str) -> String {
         .replace('\r', "\n")
 }
 
-
+/// Escapes translated XML character data. Unchanged text keeps its original
+/// entity spellings byte-for-byte; only rewritten text is encoded.
+fn xml_text_encode(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}

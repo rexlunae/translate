@@ -5,7 +5,6 @@
 //! translated file, and the language comes from `--lang` when it is given and
 //! from the locale when it is not.
 
-
 use assert_cmd::Command;
 use predicates::prelude::*;
 use tempfile::TempDir;
@@ -52,8 +51,15 @@ fn a_file_path_writes_the_translated_file() {
         .assert()
         .success();
 
-    assert_eq!(std::fs::read_to_string(&output).expect("the output"), SPANISH);
-    assert_eq!(std::fs::read_to_string(&input).expect("the input"), ENGLISH, "the input is untouched");
+    assert_eq!(
+        std::fs::read_to_string(&output).expect("the output"),
+        SPANISH
+    );
+    assert_eq!(
+        std::fs::read_to_string(&input).expect("the input"),
+        ENGLISH,
+        "the input is untouched"
+    );
 }
 
 #[test]
@@ -80,10 +86,13 @@ fn lc_all_wins_over_lang() {
 
 #[test]
 fn the_lang_flag_overrides_the_locale() {
+    // The locale says Spanish, `--lang en` says English: the text is already
+    // English, so nothing is translated and the run says so.
     translate()
         .env("LANG", "es_ES.UTF-8")
         .arg("--lang")
         .arg("en")
+        .arg("--allow-unchanged")
         .write_stdin(ENGLISH)
         .assert()
         .success()
@@ -97,6 +106,54 @@ fn no_locale_at_all_is_a_clear_error() {
         .assert()
         .failure()
         .stderr(predicate::str::contains("language"));
+}
+
+#[test]
+fn an_undetermined_russian_run_says_so_instead_of_guessing() {
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .write_stdin(source)
+        .assert()
+        .failure()
+        .code(3)
+        .stdout(source)
+        .stderr(predicate::str::contains(
+            "prose found, but no words were translated",
+        ));
+}
+
+#[test]
+fn an_explicit_source_accepts_the_russian_run_without_claiming_detection() {
+    // The source flag resolves detection. The built-in table has no matching
+    // Russian-to-Spanish entries, so it reports that no word changed rather
+    // than treating a language decision as a translation.
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--source")
+        .arg("ru")
+        .write_stdin(source)
+        .assert()
+        .failure()
+        .code(3)
+        .stdout(source)
+        .stderr(predicate::str::contains(
+            "prose found, but no words were translated",
+        ));
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--source")
+        .arg("ru")
+        .arg("--allow-unchanged")
+        .write_stdin(source)
+        .assert()
+        .success()
+        .stdout(source);
 }
 
 #[test]
@@ -120,14 +177,196 @@ fn a_dry_run_reports_what_would_change_and_writes_nothing() {
 
 #[test]
 fn a_binary_on_standard_input_passes_through_unchanged() {
+    // The bytes come out whole — and the run says it translated nothing, so
+    // the same md5 twice is explained rather than silent.
     let binary: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR";
     translate()
         .arg("--lang")
         .arg("es")
         .write_stdin(binary.to_vec())
         .assert()
+        .failure()
+        .code(3)
+        .stdout(predicate::eq(binary))
+        .stderr(predicate::str::contains("binary file"));
+}
+
+#[test]
+fn a_file_that_translated_nothing_says_why_and_fails() {
+    // The bug this protects against: `translate x > y` where nothing was
+    // translated used to exit 0 and produce `md5(x) == md5(y)`, silently.
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("logo.png");
+    let binary = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR";
+    std::fs::write(&input, binary).expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg(&input)
+        .assert()
+        .failure()
+        .code(3)
+        .stderr(predicate::str::contains("binary file"));
+
+    // The bytes still come out, so a pipe is never truncated.
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg(&input)
+        .assert()
+        .stdout(predicate::eq(&binary[..]));
+}
+
+#[test]
+fn allow_unchanged_makes_an_untranslatable_file_succeed() {
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("logo.png");
+    std::fs::write(&input, b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--allow-unchanged")
+        .arg(&input)
+        .assert()
+        .success();
+}
+
+#[test]
+fn dry_run_does_not_make_an_unchanged_file_succeed() {
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("logo.png");
+    std::fs::write(&input, b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--dry-run")
+        .arg(&input)
+        .assert()
+        .failure()
+        .code(3)
+        .stderr(predicate::str::contains("binary file"));
+}
+
+#[test]
+fn unknown_json_prose_does_not_count_as_a_rewrite() {
+    let source = br#"{"message":"Hello world.","escaped":"line one\nline two"}"#;
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .write_stdin(source.to_vec())
+        .assert()
+        .failure()
+        .code(3)
+        .stdout(predicate::eq(source.to_vec()))
+        .stderr(predicate::str::contains(
+            "prose found, but no words were translated",
+        ));
+}
+
+#[test]
+fn an_unchanged_json_file_succeeds_only_when_allowed() {
+    let source = br#"{"message":"Hello world.","escaped":"line one\nline two"}"#;
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--allow-unchanged")
+        .write_stdin(source.to_vec())
+        .assert()
         .success()
-        .stdout(predicate::eq(binary));
+        .stdout(predicate::eq(source.to_vec()));
+}
+
+#[test]
+fn a_legacy_word_document_names_the_format_it_cannot_read() {
+    // The file from a real report: a Word 97-2003 document is a Compound
+    // File, its header is mostly zeros, and saying "no prose" about it was
+    // misleading. It must say which format it is and point at the request.
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("Руководство.doc");
+    let mut doc = vec![0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+    doc.extend([0u8; 504]);
+    std::fs::write(&input, &doc).expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg(&input)
+        .assert()
+        .failure()
+        .code(3)
+        .stderr(predicate::str::contains("legacy Office"))
+        .stderr(predicate::str::contains("uast/issues/384"));
+}
+
+#[test]
+fn a_tar_is_reported_as_an_unsupported_container_not_a_zip_error() {
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("backup.tar");
+    let tar = valid_empty_tar();
+    std::fs::write(&input, &tar).expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg(&input)
+        .assert()
+        .failure()
+        .code(3)
+        .stderr(predicate::str::contains("unsupported container"))
+        .stderr(predicate::str::contains("ZIP"));
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--allow-unchanged")
+        .arg("-o")
+        .arg(dir.path().join("copy.tar"))
+        .arg(&input)
+        .assert()
+        .success();
+}
+
+#[test]
+fn tar_passthrough_keeps_the_original_bytes_and_reports_the_container() {
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("backup.tar");
+    let output = dir.path().join("copy.tar");
+    let tar = valid_empty_tar();
+    std::fs::write(&input, &tar).expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--allow-unchanged")
+        .arg("--output")
+        .arg(&output)
+        .arg(&input)
+        .assert()
+        .success();
+
+    assert_eq!(std::fs::read(output).expect("the output"), tar);
+}
+
+fn valid_empty_tar() -> Vec<u8> {
+    let mut header = [0u8; 512];
+    header[..5].copy_from_slice(b"file\0");
+    header[100..108].copy_from_slice(b"0000644\0");
+    header[108..116].copy_from_slice(b"0000000\0");
+    header[116..124].copy_from_slice(b"0000000\0");
+    header[124..136].copy_from_slice(b"00000000000\0");
+    header[136..148].copy_from_slice(b"00000000000\0");
+    header[148..156].fill(b' ');
+    header[156] = b'0';
+    header[257..263].copy_from_slice(b"ustar\0");
+    header[263..265].copy_from_slice(b"00");
+    let checksum: u32 = header.iter().map(|byte| u32::from(*byte)).sum();
+    header[148..156].copy_from_slice(format!("{checksum:06o}\0 ").as_bytes());
+    let mut tar = header.to_vec();
+    tar.extend([0u8; 1024]);
+    tar
 }
 
 #[test]
@@ -156,6 +395,116 @@ fn an_in_place_run_rewrites_the_file() {
         .success();
 
     assert_eq!(std::fs::read_to_string(&input).expect("the input"), SPANISH);
+}
+
+#[test]
+fn a_failed_archive_does_not_stop_in_place_directory_translation() {
+    let dir = TempDir::new().expect("a directory");
+    let before = dir.path().join("a.txt");
+    let archive_path = dir.path().join("b.zip");
+    let after = dir.path().join("c.txt");
+    let unchanged = dir.path().join("d.png");
+    std::fs::write(&before, ENGLISH).expect("the first file");
+    std::fs::write(&after, ENGLISH).expect("the last file");
+    std::fs::write(&unchanged, b"\x89PNG\0").expect("the binary file");
+
+    let archive = invalid_symlink_archive();
+    std::fs::write(&archive_path, &archive).expect("the archive");
+
+    translate()
+        .args(["--lang", "es", "--in-place"])
+        .arg(dir.path())
+        .assert()
+        .failure()
+        .code(1)
+        .stderr(predicate::str::contains("b.zip"))
+        .stderr(predicate::str::contains("symlink"));
+
+    assert_eq!(
+        std::fs::read_to_string(before).expect("first file"),
+        SPANISH
+    );
+    assert_eq!(std::fs::read_to_string(after).expect("last file"), SPANISH);
+    assert_eq!(
+        std::fs::read(archive_path).expect("original archive"),
+        archive
+    );
+    assert_eq!(std::fs::read(unchanged).expect("binary file"), b"\x89PNG\0");
+}
+
+#[test]
+fn a_failed_directory_does_not_emit_or_overwrite_partial_output() {
+    let dir = TempDir::new().expect("a directory");
+    let good = dir.path().join("a.txt");
+    let bad = dir.path().join("b.zip");
+    let output = dir.path().join("result.txt");
+    std::fs::write(&good, ENGLISH).expect("the good file");
+    std::fs::write(&bad, invalid_symlink_archive()).expect("the bad archive");
+    std::fs::write(&output, "keep existing output").expect("the existing destination");
+
+    translate()
+        .args(["--lang", "es", "--output"])
+        .arg(&output)
+        .arg(dir.path())
+        .assert()
+        .failure()
+        .code(1)
+        .stdout(predicate::str::is_empty())
+        .stderr(predicate::str::contains("b.zip"));
+
+    assert_eq!(
+        std::fs::read_to_string(output).expect("the destination remains"),
+        "keep existing output"
+    );
+}
+
+#[test]
+fn a_failed_directory_does_not_print_a_partial_translation() {
+    let dir = TempDir::new().expect("a directory");
+    std::fs::write(dir.path().join("a.txt"), ENGLISH).expect("the good file");
+    std::fs::write(dir.path().join("b.zip"), invalid_symlink_archive()).expect("the bad archive");
+
+    translate()
+        .args(["--lang", "es"])
+        .arg(dir.path())
+        .assert()
+        .failure()
+        .code(1)
+        .stdout(predicate::str::is_empty())
+        .stderr(predicate::str::contains("b.zip"));
+}
+
+fn invalid_symlink_archive() -> Vec<u8> {
+    use std::io::{Cursor, Write as _};
+
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer
+        .add_symlink("link", "target", zip::write::SimpleFileOptions::default())
+        .expect("the link");
+    writer
+        .start_file("notes.txt", zip::write::SimpleFileOptions::default())
+        .expect("the archive text");
+    writer.write_all(ENGLISH.as_bytes()).expect("the content");
+    let mut archive = writer.finish().expect("the archive").into_inner();
+    let name_length = u16::from_le_bytes([archive[26], archive[27]]) as usize;
+    let extra_length = u16::from_le_bytes([archive[28], archive[29]]) as usize;
+    let data = 30 + name_length + extra_length;
+    archive[data + 5] = 0xe9;
+    let mut crc = !0u32;
+    for &byte in &archive[data..data + 6] {
+        crc ^= u32::from(byte);
+        for _ in 0..8 {
+            crc = (crc >> 1) ^ (0xedb8_8320 & 0u32.wrapping_sub(crc & 1));
+        }
+    }
+    let crc = (!crc).to_le_bytes();
+    archive[14..18].copy_from_slice(&crc);
+    let central = archive
+        .windows(4)
+        .position(|window| window == b"PK\x01\x02")
+        .expect("central directory");
+    archive[central + 16..central + 20].copy_from_slice(&crc);
+    archive
 }
 
 #[test]

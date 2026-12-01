@@ -15,8 +15,8 @@ use crate::Language;
 use crate::ProseReader;
 use crate::Translator;
 use crate::format::{Shape, shape};
-use crate::outcome::{Outcome, Run};
-use crate::text::translate_text;
+use crate::outcome::{Outcome, Run, Verdict};
+use crate::text::translate_text_with_source_fallback;
 use crate::walk::Walk;
 
 /// One file, as it was given to be translated.
@@ -35,9 +35,22 @@ impl File {
         translator: &Translator,
         target: &Language,
     ) -> Result<Outcome, Error> {
+        Self::translate_with_source(path, reader, translator, None, target)
+    }
+
+    /// `path`, translated into `target`. If uast cannot decide the source for
+    /// a prose run, `source` is the caller's explicit assertion about its
+    /// language. Without one, the run is left untouched rather than guessed.
+    pub fn translate_with_source(
+        path: impl AsRef<Path>,
+        reader: &ProseReader,
+        translator: &Translator,
+        source: Option<&Language>,
+        target: &Language,
+    ) -> Result<Outcome, Error> {
         let path = path.as_ref();
         let bytes = std::fs::read(path).map_err(|error| Error::file(path, error))?;
-        File::translate_bytes(path, &bytes, reader, translator, target)
+        File::translate_bytes_with_source(path, &bytes, reader, translator, source, target)
     }
 
     /// `bytes`, which came from `path`, translated into `target`.
@@ -53,42 +66,122 @@ impl File {
         translator: &Translator,
         target: &Language,
     ) -> Result<Outcome, Error> {
-        let path = path.as_ref().to_path_buf();
+        Self::translate_bytes_with_source(path, bytes, reader, translator, None, target)
+    }
+
+    /// `bytes` from `path`, translated into `target`, with an optional source
+    /// language the caller explicitly supplied for uast-undecided prose.
+    pub fn translate_bytes_with_source(
+        path: impl AsRef<Path>,
+        bytes: &[u8],
+        reader: &ProseReader,
+        translator: &Translator,
+        explicit_source: Option<&Language>,
+        target: &Language,
+    ) -> Result<Outcome, Error> {
+        Self::translate_named_bytes(path, bytes, reader, translator, explicit_source, target)
+    }
+
+    /// `bytes` named `name` (for example, `stdin`) translated into `target`.
+    /// This constructs the same full [`Outcome`] as the path-based methods,
+    /// including the verdict used to report an unchanged result.
+    pub fn translate_named_bytes(
+        name: impl AsRef<Path>,
+        bytes: &[u8],
+        reader: &ProseReader,
+        translator: &Translator,
+        explicit_source: Option<&Language>,
+        target: &Language,
+    ) -> Result<Outcome, Error> {
+        let path = name.as_ref().to_path_buf();
         let name = path.to_string_lossy().into_owned();
-        let source = profile(&name, bytes, reader);
-        let mut walk = Walk::new(reader, translator, target, &source);
-        let (output, runs) = translate_file(&name, bytes, &mut walk)?;
+        let (output, runs, verdict) =
+            translate_bytes(&name, bytes, reader, translator, explicit_source, target)?;
         Ok(Outcome {
             path,
             output,
             runs,
+            verdict,
         })
     }
 }
 
-/// `bytes` from `name`, translated with `walk`; the bytes and the runs.
+/// `bytes`, named `name`, translated into `target`; the bytes, the runs, and
+/// the verdict.
+///
+/// This is the one implementation: a path is a name and its bytes, and
+/// standard input is a name and its bytes, so both go through here.
+pub fn translate_bytes(
+    name: &str,
+    bytes: &[u8],
+    reader: &ProseReader,
+    translator: &Translator,
+    explicit_source: Option<&Language>,
+    target: &Language,
+) -> Result<(Vec<u8>, Vec<Run>, Verdict), Error> {
+    // The shape first: a container nobody reads is answered before anything
+    // reads its bytes as text, and before its own header's zeros make it look
+    // like a binary.
+    match shape(name, bytes) {
+        Shape::Unsupported(format) => {
+            return Ok((bytes.to_vec(), Vec::new(), Verdict::Unsupported(format)));
+        }
+        Shape::OtherContainer => {
+            return Ok((bytes.to_vec(), Vec::new(), Verdict::UnsupportedContainer));
+        }
+        Shape::Binary => return Ok((bytes.to_vec(), Vec::new(), Verdict::Binary)),
+        _ => {}
+    }
+    let source = explicit_source
+        .cloned()
+        .unwrap_or_else(|| profile(name, bytes, reader));
+    let explicit_source_was_set = explicit_source.is_some();
+    let mut walk = Walk::new(reader, translator, target, &source);
+    if explicit_source_was_set {
+        walk = walk.with_explicit_source();
+    }
+    translate_file(name, bytes, &mut walk, explicit_source_was_set)
+}
+
+/// `bytes` from `name`, translated with `walk`: the bytes, the runs, and the
+/// verdict.
 fn translate_file(
     name: &str,
     bytes: &[u8],
     walk: &mut Walk<'_>,
-) -> Result<(Vec<u8>, Vec<Run>), Error> {
+    explicit_source_was_set: bool,
+) -> Result<(Vec<u8>, Vec<Run>, Verdict), Error> {
     match shape(name, bytes) {
-        Shape::Binary => Ok((bytes.to_vec(), Vec::new())),
+        // Both were answered before a walk was made.
+        Shape::Unsupported(format) => {
+            Ok((bytes.to_vec(), Vec::new(), Verdict::Unsupported(format)))
+        }
+        Shape::Binary => Ok((bytes.to_vec(), Vec::new(), Verdict::Binary)),
+        Shape::OtherContainer => Ok((bytes.to_vec(), Vec::new(), Verdict::UnsupportedContainer)),
         Shape::Container => {
             #[cfg(feature = "zip")]
             {
-                let output = crate::container::translate_zip(bytes, walk)?;
-                let changed = output != bytes;
-                let runs = if changed {
+                let translated = crate::container::translate_zip(bytes, walk)?;
+                let changed = translated.translated_members > 0;
+                let runs = if translated.prose_members > 0 {
                     vec![Run {
                         at: name.to_string(),
                         crossed: Some((walk.source().clone(), walk.target().clone())),
-                        rewrote: true,
+                        rewrote: changed,
                     }]
                 } else {
                     Vec::new()
                 };
-                Ok((output, runs))
+                let verdict = if translated.prose_members == 0 {
+                    Verdict::NoProse
+                } else if changed && translated.untranslated_members == 0 {
+                    Verdict::Translated
+                } else if changed {
+                    Verdict::Partly
+                } else {
+                    Verdict::Untranslated
+                };
+                Ok((translated.bytes, runs, verdict))
             }
             #[cfg(not(feature = "zip"))]
             {
@@ -98,10 +191,11 @@ fn translate_file(
         }
         Shape::Text(format) => {
             let Ok(text) = std::str::from_utf8(bytes) else {
-                return Ok((bytes.to_vec(), Vec::new()));
+                return Ok((bytes.to_vec(), Vec::new(), Verdict::Binary));
             };
-            let rendered = translate_text(text, format, walk);
-            let runs = rendered
+            let rendered =
+                translate_text_with_source_fallback(text, format, walk, explicit_source_was_set);
+            let runs: Vec<Run> = rendered
                 .label
                 .iter()
                 .map(|label| Run {
@@ -110,7 +204,19 @@ fn translate_file(
                     rewrote: rendered.rewritten > 0,
                 })
                 .collect();
-            Ok((rendered.text.into_bytes(), runs))
+            let rewritten = runs.iter().filter(|run| run.rewrote).count();
+            let verdict = if rewritten == 0 {
+                if runs.is_empty() {
+                    Verdict::NoProse
+                } else {
+                    Verdict::Untranslated
+                }
+            } else if rewritten == runs.len() {
+                Verdict::Translated
+            } else {
+                Verdict::Partly
+            };
+            Ok((rendered.text.into_bytes(), runs, verdict))
         }
     }
 }
@@ -163,26 +269,60 @@ fn sample(_name: &str, text: &str) -> String {
 
 /// `path` translated, following it if it is a directory.
 ///
-/// Every file a directory holds is translated, whatever its depth. A file
-/// that cannot be read is reported rather than ending the walk, so one
-/// unreadable file in a tree does not stop the rest.
+/// Every file a directory holds is translated, whatever its depth. Returns an
+/// error if any file cannot be processed; use [`tree_results_with_source`] to
+/// retain successful outcomes when individual files fail.
 pub fn tree(
     path: impl AsRef<Path>,
     reader: &ProseReader,
     translator: &Translator,
     target: &Language,
 ) -> Result<Vec<Outcome>, Error> {
-    let path = path.as_ref();
-    if path.is_file() {
-        return File::translate(path, reader, translator, target).map(|outcome| vec![outcome]);
-    }
-    let mut files = Vec::new();
-    collect(path, &mut files)?;
-    files.sort();
-    files
+    tree_with_source(path, reader, translator, None, target)
+}
+
+/// `path` translated, following it if it is a directory, using `source` only
+/// for runs uast's detector leaves undecided. The source is an explicit caller
+/// assertion, never an inferred language.
+pub fn tree_with_source(
+    path: impl AsRef<Path>,
+    reader: &ProseReader,
+    translator: &Translator,
+    source: Option<&Language>,
+    target: &Language,
+) -> Result<Vec<Outcome>, Error> {
+    tree_results_with_source(path, reader, translator, source, target)?
         .into_iter()
-        .map(|file| File::translate(&file, reader, translator, target))
+        .map(|(_, result)| result)
         .collect()
+}
+
+/// Translate every file, retaining each path and its individual result.
+///
+/// Errors while enumerating the directory are returned directly. File errors
+/// are included alongside successful outcomes in the returned vector.
+pub fn tree_results_with_source(
+    path: impl AsRef<Path>,
+    reader: &ProseReader,
+    translator: &Translator,
+    source: Option<&Language>,
+    target: &Language,
+) -> Result<Vec<(PathBuf, Result<Outcome, Error>)>, Error> {
+    let path = path.as_ref();
+    let mut files = Vec::new();
+    if path.is_file() {
+        files.push(path.to_path_buf());
+    } else {
+        collect(path, &mut files)?;
+    }
+    files.sort();
+    Ok(files
+        .into_iter()
+        .map(|file| {
+            let result = File::translate_with_source(&file, reader, translator, source, target);
+            (file, result)
+        })
+        .collect())
 }
 
 /// Every file under `path`, in order.
