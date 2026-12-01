@@ -458,6 +458,22 @@ fn a_failed_directory_does_not_emit_or_overwrite_partial_output() {
     );
 }
 
+#[test]
+fn a_failed_directory_does_not_print_a_partial_translation() {
+    let dir = TempDir::new().expect("a directory");
+    std::fs::write(dir.path().join("a.txt"), ENGLISH).expect("the good file");
+    std::fs::write(dir.path().join("b.zip"), invalid_symlink_archive()).expect("the bad archive");
+
+    translate()
+        .args(["--lang", "es"])
+        .arg(dir.path())
+        .assert()
+        .failure()
+        .code(1)
+        .stdout(predicate::str::is_empty())
+        .stderr(predicate::str::contains("b.zip"));
+}
+
 fn invalid_symlink_archive() -> Vec<u8> {
     use std::io::{Cursor, Write as _};
 
