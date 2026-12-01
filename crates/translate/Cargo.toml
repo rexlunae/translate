@@ -1,0 +1,28 @@
+[package]
+name = "translate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+description = "Translate the natural language inside any file uast-grammar understands, leaving its structure untouched"
+keywords = ["translation", "uast", "i18n", "natural-language", "sync"]
+categories = ["command-line-utilities", "internationalization", "text-processing"]
+
+[features]
+default = []
+# Pulls the zip containers in: Office and OpenDocument documents, and archives.
+zip = ["dep:zip"]
+
+[dependencies]
+uast-grammar.workspace = true
+zip = { workspace = true, optional = true }
+
+[dev-dependencies]
+zip = { workspace = true }
+tempfile.workspace = true
+
+[lints]
+workspace = true

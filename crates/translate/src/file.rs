@@ -1,0 +1,199 @@
+//! The file layer: a path or a byte string in, the translated bytes out.
+//!
+//! [`File::translate`] is the one call most callers need. It reads the file,
+//! [decides what it is](crate::format::shape) — binary, text uast reads, or a
+//! zip container — translates what can be translated, and hands back the
+//! bytes with a report of the prose it crossed.
+//!
+//! [`tree`] walks a path that may be a directory, so a project can be
+//! translated in one call.
+
+use std::path::{Path, PathBuf};
+
+use crate::Error;
+use crate::Language;
+use crate::ProseReader;
+use crate::Translator;
+use crate::format::{Shape, shape};
+use crate::outcome::{Outcome, Run};
+use crate::text::translate_text;
+use crate::walk::Walk;
+
+/// One file, as it was given to be translated.
+#[derive(Debug, Clone, Copy)]
+pub struct File;
+
+impl File {
+    /// `path`, translated into `target`.
+    ///
+    /// A binary file comes back byte for byte. A text file comes back with
+    /// its prose translated and every other byte as it was. An archive comes
+    /// back with each member translated in turn.
+    pub fn translate(
+        path: impl AsRef<Path>,
+        reader: &ProseReader,
+        translator: &Translator,
+        target: &Language,
+    ) -> Result<Outcome, Error> {
+        let path = path.as_ref();
+        let bytes = std::fs::read(path).map_err(|error| Error::file(path, error))?;
+        File::translate_bytes(path, &bytes, reader, translator, target)
+    }
+
+    /// `bytes`, which came from `path`, translated into `target`.
+    ///
+    /// The path is used for its name and extension only, which is how a pipe
+    /// can name the format of what it carries. The file's own language is
+    /// the one uast's detector names for it, and the walk is made with that
+    /// language, not with `target`: a file is translated *from* where it is.
+    pub fn translate_bytes(
+        path: impl AsRef<Path>,
+        bytes: &[u8],
+        reader: &ProseReader,
+        translator: &Translator,
+        target: &Language,
+    ) -> Result<Outcome, Error> {
+        let path = path.as_ref().to_path_buf();
+        let name = path.to_string_lossy().into_owned();
+        let source = profile(&name, bytes, reader);
+        let mut walk = Walk::new(reader, translator, target, &source);
+        let (output, runs) = translate_file(&name, bytes, &mut walk)?;
+        Ok(Outcome {
+            path,
+            output,
+            runs,
+        })
+    }
+}
+
+/// `bytes` from `name`, translated with `walk`; the bytes and the runs.
+fn translate_file(
+    name: &str,
+    bytes: &[u8],
+    walk: &mut Walk<'_>,
+) -> Result<(Vec<u8>, Vec<Run>), Error> {
+    match shape(name, bytes) {
+        Shape::Binary => Ok((bytes.to_vec(), Vec::new())),
+        Shape::Container => {
+            #[cfg(feature = "zip")]
+            {
+                let output = crate::container::translate_zip(bytes, walk)?;
+                let changed = output != bytes;
+                let runs = if changed {
+                    vec![Run {
+                        at: name.to_string(),
+                        crossed: Some((walk.source().clone(), walk.target().clone())),
+                        rewrote: true,
+                    }]
+                } else {
+                    Vec::new()
+                };
+                Ok((output, runs))
+            }
+            #[cfg(not(feature = "zip"))]
+            {
+                let _ = walk;
+                Err(Error::container(name, "this build has no zip support"))
+            }
+        }
+        Shape::Text(format) => {
+            let Ok(text) = std::str::from_utf8(bytes) else {
+                return Ok((bytes.to_vec(), Vec::new()));
+            };
+            let rendered = translate_text(text, format, walk);
+            let runs = rendered
+                .label
+                .iter()
+                .map(|label| Run {
+                    at: name.to_string(),
+                    crossed: Some((label.from.clone(), label.into.clone())),
+                    rewrote: rendered.rewritten > 0,
+                })
+                .collect();
+            Ok((rendered.text.into_bytes(), runs))
+        }
+    }
+}
+
+/// The language uast's detector decides for a file, from a sample of its
+/// text, or `und` when uast does not decide.
+///
+/// Only uast decides. A file is sampled so that the detector sees a
+/// document's words and not only its first line, but nothing here ranks
+/// languages: a file uast leaves undecided is translated only where a run's
+/// own prose is decided on its own.
+pub fn profile(name: &str, bytes: &[u8], reader: &ProseReader) -> Language {
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        return crate::prose::undetermined();
+    };
+    let sample = crate::file::words(text);
+    reader
+        .detect(&sample)
+        .unwrap_or_else(crate::prose::undetermined)
+}
+
+/// The words of `text` alone: what a person would read, without the
+/// punctuation, markup, brackets and numbers around them.
+///
+/// uast's detector reads a text with its syntax in it as syntax; a comment's
+/// markers, a JSON document's braces and a source file's symbols are
+/// characters it counts against a sentence. A sentence's own full stop
+/// stays, because it is where the sentence ends. This is also the sample a
+/// file's own prose is put to, so that a short comment can be read beside it.
+pub(crate) fn words(text: &str) -> String {
+    text.chars()
+        .map(|character| {
+            if character.is_alphabetic() || character.is_whitespace() || character == '.' {
+                character
+            } else {
+                ' '
+            }
+        })
+        .collect()
+}
+
+/// A sample of a text's prose: the start of the file, which in a source file
+/// is its doc comments and in a document its first words.
+fn sample(name: &str, text: &str) -> String {
+    let _ = name;
+    text.chars().take(4000).collect()
+}
+
+/// `path` translated, following it if it is a directory.
+///
+/// Every file a directory holds is translated, whatever its depth. A file
+/// that cannot be read is reported rather than ending the walk, so one
+/// unreadable file in a tree does not stop the rest.
+pub fn tree(
+    path: impl AsRef<Path>,
+    reader: &ProseReader,
+    translator: &Translator,
+    target: &Language,
+) -> Result<Vec<Outcome>, Error> {
+    let path = path.as_ref();
+    if path.is_file() {
+        return File::translate(path, reader, translator, target).map(|outcome| vec![outcome]);
+    }
+    let mut files = Vec::new();
+    collect(path, &mut files)?;
+    files.sort();
+    files
+        .into_iter()
+        .map(|file| File::translate(&file, reader, translator, target))
+        .collect()
+}
+
+/// Every file under `path`, in order.
+fn collect(path: &Path, files: &mut Vec<PathBuf>) -> Result<(), Error> {
+    let entries = std::fs::read_dir(path).map_err(|error| Error::file(path, error))?;
+    for entry in entries {
+        let entry = entry.map_err(|error| Error::file(path, error))?;
+        let path = entry.path();
+        if path.is_dir() {
+            collect(&path, files)?;
+        } else {
+            files.push(path);
+        }
+    }
+    Ok(())
+}

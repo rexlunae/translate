@@ -1,0 +1,46 @@
+[workspace]
+members = ["crates/translate", "crates/translate-cli"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+repository = "https://github.com/rexlunae/translate"
+authors = ["Erica Stith"]
+
+[workspace.dependencies]
+translate = { path = "crates/translate", version = "0.1.0" }
+uast-grammar = { version = "0.1.0", default-features = false, features = [
+    "natural-language",
+    "treesitter",
+    "json",
+    "xml",
+    "text",
+] }
+# Zip containers (docx, xlsx, pptx, odt, ….zip). Pinned to the last release
+# that can deflate through a pure-Rust backend (`deflate-miniz`, miniz_oxide,
+# MIT); later releases hard-wire their own encoder.
+zip = { version = "=2.4.2", default-features = false, features = ["deflate-miniz"] }
+clap = { version = "4.5", features = ["derive"] }
+thiserror = "2"
+assert_cmd = "2"
+predicates = "3"
+tempfile = "3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# A translation tool spells several one-hundred-and-one things; the names are
+# the documentation.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+cast_possible_truncation = "warn"
+cast_lossless = "allow"

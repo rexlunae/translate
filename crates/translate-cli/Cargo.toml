@@ -1,0 +1,30 @@
+[package]
+name = "translate-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "The `translate` command: translate any file uast-grammar understands, from standard input or a path"
+
+[[bin]]
+name = "translate"
+path = "src/main.rs"
+
+[features]
+default = ["zip"]
+zip = ["translate/zip"]
+
+[dependencies]
+translate = { workspace = true, features = ["zip"] }
+clap.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+predicates.workspace = true
+tempfile.workspace = true
+zip.workspace = true
+
+[lints]
+workspace = true
