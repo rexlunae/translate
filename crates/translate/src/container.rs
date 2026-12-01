@@ -94,12 +94,7 @@ fn translate_zip_at(
                 .map_err(|error| Error::container("archive", error))?;
             continue;
         }
-        // The size in an untrusted ZIP header is attacker-controlled; do not
-        // reserve from it before we have read and validated the member.
-        let mut member = Vec::new();
-        entry
-            .read_to_end(&mut member)
-            .map_err(|error| Error::container(&name, error))?;
+        let member = read_member(&mut entry, &name)?;
         if symlink {
             match String::from_utf8(member) {
                 Ok(target) => writer
@@ -145,6 +140,16 @@ fn translate_zip_at(
     })
 }
 
+fn read_member(entry: &mut zip::read::ZipFile<'_>, name: &str) -> Result<Vec<u8>, Error> {
+    // The size in an untrusted ZIP header is attacker-controlled; do not
+    // reserve from it before we have read and validated the member.
+    let mut member = Vec::new();
+    entry
+        .read_to_end(&mut member)
+        .map_err(|error| Error::container(name, error))?;
+    Ok(member)
+}
+
 /// One member's bytes, translated as what its name says it is.
 fn translate_member(
     name: &str,
@@ -187,5 +192,51 @@ fn translate_member(
             };
             Ok((output.text.into_bytes(), stats))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Cursor, Write as _};
+
+    use zip::write::SimpleFileOptions;
+    use zip::{ZipArchive, ZipWriter};
+
+    use super::read_member;
+
+    #[test]
+    fn declared_zip_size_does_not_drive_member_buffer_capacity() {
+        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+        writer
+            .start_file(
+                "notes.txt",
+                SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored),
+            )
+            .expect("the text member");
+        writer
+            .write_all(b"The actual member is small.")
+            .expect("the member content");
+        let mut bytes = writer.finish().expect("the archive").into_inner();
+
+        let local = bytes
+            .windows(4)
+            .position(|window| window == b"PK\x03\x04")
+            .expect("local file header");
+        bytes[local + 22..local + 26].copy_from_slice(&u32::MAX.to_le_bytes());
+        let central = bytes
+            .windows(4)
+            .position(|window| window == b"PK\x01\x02")
+            .expect("central directory entry");
+        bytes[central + 24..central + 28].copy_from_slice(&u32::MAX.to_le_bytes());
+
+        let mut archive = ZipArchive::new(Cursor::new(bytes)).expect("the mutated archive");
+        let mut entry = archive.by_index(0).expect("the member");
+        let member = read_member(&mut entry, "notes.txt").expect("the data is readable");
+
+        assert_eq!(member, b"The actual member is small.");
+        assert!(
+            member.capacity() < 1024 * 1024,
+            "member capacity must follow the actual data, not the declared size"
+        );
     }
 }
