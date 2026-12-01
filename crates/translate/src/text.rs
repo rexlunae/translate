@@ -56,7 +56,6 @@ fn prose(text: &str, walk: &mut Walk<'_>) -> Rendered {
     let Ok(tree) = walk.reader().read(text, &source) else {
         return unchanged(text);
     };
-    eprintln!("DBG prose source={source}");
     walk.render_run(&tree, text)
 }
 
@@ -220,7 +219,6 @@ fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>) -> Rendered {
         // way of saying it did not decide, and the file's own profile answers
         // in its place — saying that uast itself did not, so a report never
         // claims a decision that was not made.
-        eprintln!("DBG run={run:?} span={:?} body={:?}", node.span, subtree(tree, id).body().map(|b| subtree(&tree.clone(), id).node(b).span));
         let rendered = match walk.reader().detect_in(run, &context) {
             Some(from) => walk.render_decided(&subtree(tree, id), run, &from, true),
             None => Rendered::unchanged(run),

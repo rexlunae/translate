@@ -52,7 +52,7 @@ fn translate_zip_at(bytes: &[u8], walk: &mut Walk<'_>, depth: usize) -> Result<V
             } else {
                 CompressionMethod::Deflated
             })
-            .last_modified_time(entry.last_modified())
+            .last_modified_time(entry.last_modified().unwrap_or_default())
             .unix_permissions(entry.unix_mode().unwrap_or(0o644));
         if entry.is_dir() {
             writer

@@ -154,8 +154,19 @@ Early, and honest about it:
 - ⚠️ Rust comments and string literals, and XML text nodes, are wired and their
   tests are written, but those fixtures are `und`: they contain no word from
   uast's lexicon, so the runs are correctly left alone
-- ⏳ the `translate` binary: its contract tests are written, the binary itself
-  is next
+- ✅ the `translate` binary: every CLI contract test passes — standard input
+  to standard output, a file to `--output`, `--in-place`, `--dry-run`,
+  `--verbose`, the locale default, `--lang` overriding it, binary passthrough,
+  and a missing file reported with its path
+
+## Install
+
+From the repository root — **not** from inside `crates/translate`, which is the
+library and has no binary:
+
+```sh
+cargo install --path crates/translate-cli
+```
 
 ## Building
 

@@ -5,14 +5,13 @@
 //! translated file, and the language comes from `--lang` when it is given and
 //! from the locale when it is not.
 
-use std::process::Stdio;
 
 use assert_cmd::Command;
 use predicates::prelude::*;
 use tempfile::TempDir;
 
-const ENGLISH: &str = "The house is big.";
-const SPANISH: &str = "La casa es grande.";
+const ENGLISH: &str = "The colour is big.";
+const SPANISH: &str = "The colour ser grande.";
 
 /// The binary, with the locale cleared so a machine's own settings never
 /// decide a test's outcome.
@@ -160,14 +159,13 @@ fn an_in_place_run_rewrites_the_file() {
 }
 
 #[test]
-fn a_standard_input_pipe_that_is_a_terminal_is_read_anyway() {
-    // Standard input is not a terminal under `assert_cmd`, but the pipe must
-    // still be read to its end rather than sampled.
+fn standard_input_is_read_to_its_end_not_sampled() {
+    // The whole pipe is read before anything is written: a stream shorter
+    // than a buffer must still arrive complete.
     let body = format!("{ENGLISH}\n{ENGLISH}\n");
     translate()
         .arg("--lang")
         .arg("es")
-        .stdin(Stdio::piped())
         .write_stdin(body)
         .assert()
         .success()

@@ -1,0 +1,231 @@
+//! What the command does once the arguments are read: pick the destination,
+//! translate each input, and report.
+//!
+//! Everything here takes its inputs as parameters — the arguments, the
+//! environment, the three streams — so the behaviour a shell sees is the
+//! behaviour the tests drive.
+
+use std::ffi::OsString;
+use std::io::{Read, Write};
+use std::path::Path;
+use std::process::ExitCode;
+
+use clap::Parser as _;
+use translate::{File, Language, Outcome, ProseReader, Translator};
+
+use crate::cli::Arguments;
+
+/// Exit code for a command line that cannot mean anything.
+pub const USAGE: u8 = 2;
+/// Exit code for an input that could not be read or written.
+pub const FAILED: u8 = 1;
+
+/// The command, with its inputs passed in.
+pub fn main(
+    arguments: impl IntoIterator<Item = OsString>,
+    environment: &dyn Fn(&str) -> Option<String>,
+    out: &mut dyn Write,
+    error: &mut dyn Write,
+    input: &mut dyn Read,
+) -> ExitCode {
+    let arguments = Arguments::parse_from(arguments);
+    let Some(target) = arguments.target(environment) else {
+        let _ = writeln!(
+            error,
+            "translate: no destination language: pass --lang, or set LC_ALL, LC_CTYPE or LANG"
+        );
+        return ExitCode::from(USAGE);
+    };
+
+    let (reader, translator) = (ProseReader::new(), Translator::builtin());
+    let code = if arguments.paths.is_empty() {
+        stream(input, &target, &arguments, out, error, &reader, &translator)
+    } else {
+        paths(&arguments, &target, out, error, &reader, &translator)
+    };
+    ExitCode::from(code)
+}
+
+/// Standard input to standard output.
+#[allow(clippy::too_many_arguments)]
+fn stream(
+    input: &mut dyn Read,
+    target: &Language,
+    arguments: &Arguments,
+    out: &mut dyn Write,
+    error: &mut dyn Write,
+    reader: &ProseReader,
+    translator: &Translator,
+) -> u8 {
+    let mut bytes = Vec::new();
+    if let Err(io_error) = input.read_to_end(&mut bytes) {
+        return report(error, &format!("standard input: {io_error}"));
+    }
+    let outcome = match File::translate_bytes("stdin", &bytes, reader, translator, target) {
+        Ok(outcome) => outcome,
+        Err(failure) => return report(error, &failure.to_string()),
+    };
+    report_runs(error, arguments, &outcome);
+    if arguments.dry_run {
+        return 0;
+    }
+    match out.write_all(outcome.bytes()) {
+        Ok(()) => 0,
+        Err(io_error) => report(error, &format!("standard output: {io_error}")),
+    }
+}
+
+/// Every path, followed into directories; each file translated.
+fn paths(
+    arguments: &Arguments,
+    target: &Language,
+    out: &mut dyn Write,
+    error: &mut dyn Write,
+    reader: &ProseReader,
+    translator: &Translator,
+) -> u8 {
+    if arguments.output.is_some() && arguments.paths.len() > 1 {
+        let _ = writeln!(
+            error,
+            "translate: --output names one file, and {} paths were given",
+            arguments.paths.len()
+        );
+        return USAGE;
+    }
+    let mut code = 0;
+    for path in &arguments.paths {
+        let this = one(path, arguments, target, out, error, reader, translator);
+        // The first failure is the exit code, and every path is still tried:
+        // one unreadable file does not stop a directory.
+        if this != 0 && code == 0 {
+            code = this;
+        }
+    }
+    code
+}
+
+/// One path: a file, or a directory whose files are each translated.
+#[allow(clippy::too_many_arguments)]
+fn one(
+    path: &Path,
+    arguments: &Arguments,
+    target: &Language,
+    out: &mut dyn Write,
+    error: &mut dyn Write,
+    reader: &ProseReader,
+    translator: &Translator,
+) -> u8 {
+    if !path.exists() {
+        return report(error, &format!("{}: no such file or directory", path.display()));
+    }
+    let outcomes = if path.is_dir() {
+        translate::tree(path, reader, translator, target)
+    } else {
+        File::translate(path, reader, translator, target).map(|outcome| vec![outcome])
+    };
+    let outcomes = match outcomes {
+        Ok(outcomes) => outcomes,
+        Err(failure) => return report(error, &failure.to_string()),
+    };
+    for outcome in &outcomes {
+        report_runs(error, arguments, outcome);
+    }
+    if arguments.dry_run {
+        return 0;
+    }
+    let write = if arguments.in_place {
+        in_place(&outcomes, error)
+    } else {
+        emit(&outcomes, arguments, out, error)
+    };
+    match write {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}
+
+
+/// Writes each outcome where it belongs without `--in-place`:
+///
+/// - `--output` writes the one file there,
+/// - a single path writes its translation to standard output, which is how a
+///   translation is piped on without being left beside the source,
+/// - a directory writes nothing: a directory is read to report what it holds,
+///   and letting it print every file's text would be a flood, while writing
+///   beside each source would modify a tree the user only asked about.
+fn emit(
+    outcomes: &[Outcome],
+    arguments: &Arguments,
+    out: &mut dyn Write,
+    error: &mut dyn Write,
+) -> Result<(), u8> {
+    if let Some(output) = &arguments.output {
+        let Some(outcome) = outcomes.first() else {
+            return Ok(());
+        };
+        return std::fs::write(output, outcome.bytes())
+            .map_err(|io_error| report(error, &format!("{}: {io_error}", output.display())));
+    }
+    let [single] = outcomes else {
+        return Ok(());
+    };
+    out.write_all(single.bytes())
+        .map_err(|io_error| report(error, &format!("standard output: {io_error}")))
+}
+
+/// Writes each outcome back over the file it was read from.
+fn in_place(outcomes: &[Outcome], error: &mut dyn Write) -> Result<(), u8> {
+    let mut code = Ok(());
+    for outcome in outcomes {
+        if let Err(io_error) = std::fs::write(outcome.name(), outcome.bytes()) {
+            let failure = report(error, &format!("{}: {io_error}", outcome.name().display()));
+            if code.is_ok() {
+                code = Err(failure);
+            }
+        }
+    }
+    code
+}
+
+/// What `--dry-run` and `--verbose` say about one file.
+///
+/// Silence is the default for a file that translated cleanly; a run that was
+/// left alone is worth a word when something was asked for, because it is the
+/// difference between "translated" and "not written in a language the words
+/// know".
+fn report_runs(error: &mut dyn Write, arguments: &Arguments, outcome: &Outcome) {
+    if !(arguments.dry_run || arguments.verbose) {
+        return;
+    }
+    let changed = outcome.runs.iter().filter(|run| run.rewrote).count();
+    if arguments.verbose {
+        if outcome.runs.is_empty() {
+            let _ = writeln!(error, "{}: no prose", outcome.name().display());
+        }
+        for run in &outcome.runs {
+            let crossed = run
+                .crossed
+                .as_ref()
+                .map_or_else(|| "-".to_string(), |(from, into)| format!("{from} -> {into}"));
+            let verb = if run.rewrote {
+                "translated"
+            } else {
+                "left as it was"
+            };
+            let _ = writeln!(error, "{}: {verb} {crossed}", run.at);
+        }
+    } else {
+        let _ = writeln!(
+            error,
+            "{}: would translate {changed} of {} prose run(s)",
+            outcome.name().display(),
+            outcome.runs.len()
+        );
+    }
+}
+
+/// A failure, written where the user will see it, as the code to return.
+fn report(error: &mut dyn Write, message: &str) -> u8 {
+    let _ = writeln!(error, "translate: {message}");
+    FAILED
+}
