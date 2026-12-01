@@ -24,6 +24,9 @@ pub enum Shape {
     Text(Format),
     /// The bytes are a zip container whose members are files of their own.
     Container,
+    /// The format is a container, but it is not a ZIP archive this crate can
+    /// walk. Its bytes can still be copied through without loss.
+    OtherContainer,
     /// The bytes are a container of a format no uast reader reads. Nothing is
     /// copied or destroyed; the answer says *why* there is nothing to
     /// translate, which "binary" cannot.
@@ -105,19 +108,20 @@ pub fn shape(name: &str, bytes: &[u8]) -> Shape {
     if let Some(unsupported) = unsupported(bytes) {
         return Shape::Unsupported(unsupported);
     }
+    if is_zip(bytes) || is_zip_extension(name) {
+        return Shape::Container;
+    }
     let format = FileFormat::of_path(name).or_else(|| FileFormat::of_magic(bytes));
-    let container = format.as_ref().is_some_and(FileFormat::is_container) || is_zip(bytes);
-    if is_binary(bytes) || is_binary_name(name) {
-        // A container whose own bytes look binary is still a container: a zip
-        // of images is a zip first.
-        return if container {
+    let container = format.as_ref().is_some_and(FileFormat::is_container);
+    if container {
+        return if is_zip(bytes) || is_zip_extension(name) {
             Shape::Container
         } else {
-            Shape::Binary
+            Shape::OtherContainer
         };
     }
-    if container && !has_extension(name, &["json", "xml"]) {
-        return Shape::Container;
+    if is_binary(bytes) || is_binary_name(name) {
+        return Shape::Binary;
     }
     Shape::Text(text_format(name, format))
 }
@@ -137,6 +141,17 @@ pub fn is_zip(bytes: &[u8]) -> bool {
     [&b"PK\x03\x04"[..], &b"PK\x05\x06"[..], &b"PK\x07\x08"[..]]
         .iter()
         .any(|signature| bytes.starts_with(signature))
+}
+
+/// Package formats whose container is ZIP, even if their extension is more
+/// specific than `.zip`.
+fn is_zip_extension(name: &str) -> bool {
+    has_extension(
+        name,
+        &[
+            "zip", "docx", "xlsx", "pptx", "odt", "ods", "odp", "epub", "jar", "war", "3mf",
+        ],
+    )
 }
 
 /// The reader for `name`, given what uast's registry says its format is.
@@ -179,7 +194,7 @@ fn has_extension(name: &str, extensions: &[&str]) -> bool {
 /// So a container is not binary, whatever its own header looks like; its
 /// members are asked one at a time.
 pub fn is_binary(bytes: &[u8]) -> bool {
-    if unsupported(bytes).is_some() || is_zip(bytes) {
+    if unsupported(bytes).is_some() {
         return false;
     }
     let head = &bytes[..bytes.len().min(8192)];
@@ -321,6 +336,13 @@ mod tests {
             !super::is_binary(&doc),
             "the NULs are the header's, not the file's"
         );
+    }
+
+    #[test]
+    fn a_tar_container_is_not_misrouted_to_the_zip_reader() {
+        let mut tar = vec![0u8; 512];
+        tar[257..263].copy_from_slice(b"ustar\0");
+        assert_eq!(shape("backup.tar", &tar), Shape::OtherContainer);
     }
 
     #[test]

@@ -119,15 +119,31 @@ fn an_undetermined_russian_run_says_so_instead_of_guessing() {
         .failure()
         .code(3)
         .stdout(source)
-        .stderr(predicate::str::contains("no prose in this file"));
+        .stderr(predicate::str::contains(
+            "prose found, but no words were translated",
+        ));
 }
 
 #[test]
 fn an_explicit_source_accepts_the_russian_run_without_claiming_detection() {
-    // The built-in table need not know every Russian word to know the source;
-    // words without a phrase-table entry pass through, but the run is no
-    // longer silently treated as an undetected language.
+    // The source flag resolves detection. The built-in table has no matching
+    // Russian-to-Spanish entries, so it reports that no word changed rather
+    // than treating a language decision as a translation.
     let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--source")
+        .arg("ru")
+        .write_stdin(source)
+        .assert()
+        .failure()
+        .code(3)
+        .stdout(source)
+        .stderr(predicate::str::contains(
+            "prose found, but no words were translated",
+        ));
+
     translate()
         .arg("--lang")
         .arg("es")
@@ -218,6 +234,52 @@ fn allow_unchanged_makes_an_untranslatable_file_succeed() {
 }
 
 #[test]
+fn dry_run_does_not_make_an_unchanged_file_succeed() {
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("logo.png");
+    std::fs::write(&input, b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--dry-run")
+        .arg(&input)
+        .assert()
+        .failure()
+        .code(3)
+        .stderr(predicate::str::contains("binary file"));
+}
+
+#[test]
+fn unknown_json_prose_does_not_count_as_a_rewrite() {
+    let source = br#"{"message":"Hello world.","escaped":"line one\nline two"}"#;
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .write_stdin(source.to_vec())
+        .assert()
+        .failure()
+        .code(3)
+        .stdout(predicate::eq(source.to_vec()))
+        .stderr(predicate::str::contains(
+            "prose found, but no words were translated",
+        ));
+}
+
+#[test]
+fn an_unchanged_json_file_succeeds_only_when_allowed() {
+    let source = br#"{"message":"Hello world.","escaped":"line one\nline two"}"#;
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--allow-unchanged")
+        .write_stdin(source.to_vec())
+        .assert()
+        .success()
+        .stdout(predicate::eq(source.to_vec()));
+}
+
+#[test]
 fn a_legacy_word_document_names_the_format_it_cannot_read() {
     // The file from a real report: a Word 97-2003 document is a Compound
     // File, its header is mostly zeros, and saying "no prose" about it was
@@ -237,6 +299,74 @@ fn a_legacy_word_document_names_the_format_it_cannot_read() {
         .code(3)
         .stderr(predicate::str::contains("legacy Office"))
         .stderr(predicate::str::contains("uast/issues/384"));
+}
+
+#[test]
+fn a_tar_is_reported_as_an_unsupported_container_not_a_zip_error() {
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("backup.tar");
+    let tar = valid_empty_tar();
+    std::fs::write(&input, &tar).expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg(&input)
+        .assert()
+        .failure()
+        .code(3)
+        .stderr(predicate::str::contains("unsupported container"))
+        .stderr(predicate::str::contains("ZIP"));
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--allow-unchanged")
+        .arg("-o")
+        .arg(dir.path().join("copy.tar"))
+        .arg(&input)
+        .assert()
+        .success();
+}
+
+#[test]
+fn tar_passthrough_keeps_the_original_bytes_and_reports_the_container() {
+    let dir = TempDir::new().expect("a directory");
+    let input = dir.path().join("backup.tar");
+    let output = dir.path().join("copy.tar");
+    let tar = valid_empty_tar();
+    std::fs::write(&input, &tar).expect("the input");
+
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--allow-unchanged")
+        .arg("--output")
+        .arg(&output)
+        .arg(&input)
+        .assert()
+        .success();
+
+    assert_eq!(std::fs::read(output).expect("the output"), tar);
+}
+
+fn valid_empty_tar() -> Vec<u8> {
+    let mut header = [0u8; 512];
+    header[..5].copy_from_slice(b"file\0");
+    header[100..108].copy_from_slice(b"0000644\0");
+    header[108..116].copy_from_slice(b"0000000\0");
+    header[116..124].copy_from_slice(b"0000000\0");
+    header[124..136].copy_from_slice(b"00000000000\0");
+    header[136..148].copy_from_slice(b"00000000000\0");
+    header[148..156].fill(b' ');
+    header[156] = b'0';
+    header[257..263].copy_from_slice(b"ustar\0");
+    header[263..265].copy_from_slice(b"00");
+    let checksum: u32 = header.iter().map(|byte| u32::from(*byte)).sum();
+    header[148..156].copy_from_slice(format!("{checksum:06o}\0 ").as_bytes());
+    let mut tar = header.to_vec();
+    tar.extend([0u8; 1024]);
+    tar
 }
 
 #[test]

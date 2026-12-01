@@ -37,11 +37,17 @@ pub enum Verdict {
     /// The file was read and holds no prose: a source file without comments
     /// or string literals, an empty document.
     NoProse,
+    /// Prose was read, but no bytes could be changed with the words and
+    /// translation table currently available.
+    Untranslated,
     /// The bytes are not text and were copied through untouched.
     Binary,
     /// The bytes are a container no uast reader reads. Copied through and
     /// named, so the answer is "nobody reads this yet" rather than "no prose".
     Unsupported(crate::format::Unsupported),
+    /// The bytes are a container family this tool does not walk (for example
+    /// TAR). Copied through unchanged.
+    UnsupportedContainer,
     /// The reader for this format rejected the file; it was copied through
     /// unchanged rather than guessed at.
     Unreadable(String),
@@ -58,12 +64,16 @@ impl Verdict {
         match self {
             Self::Translated | Self::Partly => None,
             Self::NoProse => Some("no prose in this file".to_string()),
+            Self::Untranslated => Some("prose found, but no words were translated".to_string()),
             Self::Binary => Some("binary file; nothing to translate".to_string()),
             Self::Unsupported(format) => Some(format!(
                 "unsupported format: {} is not read by uast yet \
                  (see https://github.com/rexlunae/uast/issues/384)",
                 format.name()
             )),
+            Self::UnsupportedContainer => {
+                Some("unsupported container: this build reads ZIP containers only".to_string())
+            }
             Self::Unreadable(why) => Some(format!("the reader rejected this file: {why}")),
         }
     }

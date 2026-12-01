@@ -16,7 +16,7 @@ use crate::ProseReader;
 use crate::Translator;
 use crate::format::{Shape, shape};
 use crate::outcome::{Outcome, Run, Verdict};
-use crate::text::translate_text;
+use crate::text::translate_text_with_source_fallback;
 use crate::walk::Walk;
 
 /// One file, as it was given to be translated.
@@ -79,7 +79,21 @@ impl File {
         explicit_source: Option<&Language>,
         target: &Language,
     ) -> Result<Outcome, Error> {
-        let path = path.as_ref().to_path_buf();
+        Self::translate_named_bytes(path, bytes, reader, translator, explicit_source, target)
+    }
+
+    /// `bytes` named `name` (for example, `stdin`) translated into `target`.
+    /// This constructs the same full [`Outcome`] as the path-based methods,
+    /// including the verdict used to report an unchanged result.
+    pub fn translate_named_bytes(
+        name: impl AsRef<Path>,
+        bytes: &[u8],
+        reader: &ProseReader,
+        translator: &Translator,
+        explicit_source: Option<&Language>,
+        target: &Language,
+    ) -> Result<Outcome, Error> {
+        let path = name.as_ref().to_path_buf();
         let name = path.to_string_lossy().into_owned();
         let (output, runs, verdict) =
             translate_bytes(&name, bytes, reader, translator, explicit_source, target)?;
@@ -112,14 +126,21 @@ pub fn translate_bytes(
         Shape::Unsupported(format) => {
             return Ok((bytes.to_vec(), Vec::new(), Verdict::Unsupported(format)));
         }
+        Shape::OtherContainer => {
+            return Ok((bytes.to_vec(), Vec::new(), Verdict::UnsupportedContainer));
+        }
         Shape::Binary => return Ok((bytes.to_vec(), Vec::new(), Verdict::Binary)),
         _ => {}
     }
     let source = explicit_source
         .cloned()
-        .unwrap_or_else(|| profile(&name, bytes, reader));
+        .unwrap_or_else(|| profile(name, bytes, reader));
+    let explicit_source_was_set = explicit_source.is_some();
     let mut walk = Walk::new(reader, translator, target, &source);
-    translate_file(name, bytes, &mut walk)
+    if explicit_source_was_set {
+        walk = walk.with_explicit_source();
+    }
+    translate_file(name, bytes, &mut walk, explicit_source_was_set)
 }
 
 /// `bytes` from `name`, translated with `walk`: the bytes, the runs, and the
@@ -128,6 +149,7 @@ fn translate_file(
     name: &str,
     bytes: &[u8],
     walk: &mut Walk<'_>,
+    explicit_source_was_set: bool,
 ) -> Result<(Vec<u8>, Vec<Run>, Verdict), Error> {
     match shape(name, bytes) {
         // Both were answered before a walk was made.
@@ -135,26 +157,31 @@ fn translate_file(
             Ok((bytes.to_vec(), Vec::new(), Verdict::Unsupported(format)))
         }
         Shape::Binary => Ok((bytes.to_vec(), Vec::new(), Verdict::Binary)),
+        Shape::OtherContainer => Ok((bytes.to_vec(), Vec::new(), Verdict::UnsupportedContainer)),
         Shape::Container => {
             #[cfg(feature = "zip")]
             {
-                let output = crate::container::translate_zip(bytes, walk)?;
-                let changed = output != bytes;
-                let runs = if changed {
+                let translated = crate::container::translate_zip(bytes, walk)?;
+                let changed = translated.translated_members > 0;
+                let runs = if translated.prose_members > 0 {
                     vec![Run {
                         at: name.to_string(),
                         crossed: Some((walk.source().clone(), walk.target().clone())),
-                        rewrote: true,
+                        rewrote: changed,
                     }]
                 } else {
                     Vec::new()
                 };
-                let verdict = if changed {
-                    Verdict::Translated
-                } else {
+                let verdict = if translated.prose_members == 0 {
                     Verdict::NoProse
+                } else if changed && translated.untranslated_members == 0 {
+                    Verdict::Translated
+                } else if changed {
+                    Verdict::Partly
+                } else {
+                    Verdict::Untranslated
                 };
-                Ok((output, runs, verdict))
+                Ok((translated.bytes, runs, verdict))
             }
             #[cfg(not(feature = "zip"))]
             {
@@ -166,7 +193,8 @@ fn translate_file(
             let Ok(text) = std::str::from_utf8(bytes) else {
                 return Ok((bytes.to_vec(), Vec::new(), Verdict::Binary));
             };
-            let rendered = translate_text(text, format, walk);
+            let rendered =
+                translate_text_with_source_fallback(text, format, walk, explicit_source_was_set);
             let runs: Vec<Run> = rendered
                 .label
                 .iter()
@@ -178,7 +206,11 @@ fn translate_file(
                 .collect();
             let rewritten = runs.iter().filter(|run| run.rewrote).count();
             let verdict = if rewritten == 0 {
-                Verdict::NoProse
+                if runs.is_empty() {
+                    Verdict::NoProse
+                } else {
+                    Verdict::Untranslated
+                }
             } else if rewritten == runs.len() {
                 Verdict::Translated
             } else {

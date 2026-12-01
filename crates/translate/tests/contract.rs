@@ -66,6 +66,31 @@ fn a_detected_sentence_translates_into_the_target_language() {
 }
 
 #[test]
+fn render_run_uses_uast_detection_before_any_file_source_fallback() {
+    let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
+    let mut layer = Walk::new(&reader, &translator, &spanish, &english);
+    let text = "The colour was learnt quickly.";
+    let tree = layer.discourse(text).expect("the text reads");
+    let out = layer.render_run(&tree, text);
+
+    assert_eq!(out.label[0].from, english, "uast's positive detection wins");
+    assert!(out.label[0].detected);
+}
+
+#[test]
+fn a_decided_run_uses_uast_language_even_when_walk_source_differs() {
+    let (reader, translator, spanish) = (reader(), translator(), spanish());
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let mut layer = Walk::new(&reader, &translator, &spanish, &russian);
+    let text = "The colour was learnt quickly.";
+    let tree = layer.discourse(text).expect("the text reads");
+    let out = layer.render_run(&tree, text);
+
+    assert_eq!(out.label[0].from.as_str(), "en");
+    assert!(out.label[0].detected);
+}
+
+#[test]
 fn the_russian_profile_is_available_from_uast_011() {
     let russian: Language = "ru".parse().expect("Russian is a registered language");
     let english: Language = "en".parse().expect("English is a registered language");
@@ -91,6 +116,7 @@ fn an_explicit_russian_source_translates_the_cyrillic_word_in_a_run() {
         spanish.clone(),
         [("дом", "casa")],
     ));
+    assert!(translator.speaks(&russian, &spanish));
     let text = "Дом.";
     let tree = reader.read(text, &russian).expect("the Russian run reads");
     let mut walk = Walk::new(&reader, &translator, &spanish, &russian);
@@ -132,6 +158,33 @@ fn the_user_cyrillic_sample_remains_undetermined_without_a_signal() {
         Some("und".to_string()),
         "0.1.1 offers competing Cyrillic script candidates, but no evidence to choose Russian"
     );
+}
+
+#[test]
+fn explicit_source_reports_detected_but_untranslated_cyrillic_as_untranslated() {
+    let reader = reader();
+    let translator = translator();
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let spanish = spanish();
+    let text = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    let outcome = translate::File::translate_named_bytes(
+        "stdin",
+        text.as_bytes(),
+        &reader,
+        &translator,
+        Some(&russian),
+        &spanish,
+    )
+    .expect("the named input is processed");
+
+    assert_eq!(outcome.bytes(), text.as_bytes());
+    assert!(!outcome.changed());
+    assert!(
+        !outcome.runs.is_empty(),
+        "explicit source plus a sealed direction must report a prose run"
+    );
+    assert_eq!(outcome.verdict, translate::Verdict::Untranslated);
+    assert_eq!(outcome.runs[0].crossed, Some((russian, spanish)));
 }
 
 #[test]
@@ -244,6 +297,44 @@ fn a_json_file_has_its_string_values_translated_and_its_keys_and_layout_kept() {
     assert_eq!(text_of(&out), json(SPANISH));
 }
 
+#[test]
+fn escaped_json_values_remain_valid_when_another_value_is_translated() {
+    let source =
+        r#"{"message":"The colour is big.","escaped":"line one\nline two","quote":"say \"hi\""}"#;
+    let out = Fixture::text("escaped.json", source).translate();
+    let translated = text_of(&out);
+    assert_eq!(
+        translated,
+        r#"{"message":"The colour ser grande.","escaped":"line one\nline two","quote":"say \"hi\""}"#
+    );
+    assert!(uast_grammar::JsonParser::parse(translated).is_ok());
+}
+
+#[test]
+fn a_detected_json_value_with_no_dictionary_match_is_reported_untranslated() {
+    let source = json(ENGLISH);
+    let fixture = Fixture::text("unmatched.json", &source);
+    assert_eq!(
+        translate::format::shape("unmatched.json", source.as_bytes()),
+        translate::format::Shape::Text(translate::format::Format::Markup(
+            translate::format::Markup::Json
+        ))
+    );
+    let (reader, translator, target) = (reader(), Translator::default(), spanish());
+    let source_language = english();
+    let out = translate::File::translate_with_source(
+        fixture.path(),
+        &reader,
+        &translator,
+        Some(&source_language),
+        &target,
+    )
+    .expect("the JSON file reads");
+    assert_eq!(out.bytes(), source.as_bytes());
+    assert!(!out.changed());
+    assert_eq!(out.verdict, translate::Verdict::Untranslated);
+}
+
 /// A JSON document with a prose value, an identifier value and a number, laid
 /// out as a person writes it, so a layout that moved would show.
 fn json(value: &str) -> String {
@@ -325,19 +416,92 @@ fn a_zip_archive_is_translated_without_being_extracted() {
 }
 
 #[test]
+fn archive_comments_and_symlinks_survive_zip_translation() {
+    use std::io::{Cursor, Read as _, Write as _};
+
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer.set_comment("keep this archive comment");
+    writer
+        .add_symlink(
+            "docs/current",
+            "../readme.txt",
+            zip::write::SimpleFileOptions::default().unix_permissions(0o120777),
+        )
+        .expect("a symlink member");
+    writer
+        .start_file("images/pixel.png", zip::write::SimpleFileOptions::default())
+        .expect("a binary member");
+    writer
+        .write_all(b"not actually png bytes")
+        .expect("its bytes");
+    let input = writer.finish().expect("the archive").into_inner();
+    let out = Fixture::binary("preserve.zip", &input).translate();
+
+    let mut archive = zip::ZipArchive::new(Cursor::new(out.bytes())).expect("valid output zip");
+    assert_eq!(archive.comment(), b"keep this archive comment");
+    let mut target = String::new();
+    let mut link = archive.by_name("docs/current").expect("the link remains");
+    assert_eq!(link.unix_mode().unwrap_or_default() & 0o170000, 0o120000);
+    link.read_to_string(&mut target)
+        .expect("the link target reads");
+    assert_eq!(target, "../readme.txt");
+}
+
+#[test]
+fn an_image_only_zip_is_unchanged_even_when_compression_metadata_differs() {
+    use std::io::{Cursor, Write as _};
+
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer.set_comment("archive comment must survive");
+    writer
+        .start_file(
+            "pixel.png",
+            zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored),
+        )
+        .expect("the entry");
+    writer
+        .write_all(b"not-a-real-image-but-binary-by-name")
+        .expect("the payload");
+    let bytes = writer.finish().expect("the archive").into_inner();
+    let (reader, translator, target) = (reader(), translator(), spanish());
+    let source = english();
+    let mut walk = translate::Walk::new(&reader, &translator, &target, &source);
+    let out = translate::container::translate_zip(&bytes, &mut walk).expect("valid zip");
+    assert_eq!(
+        out.bytes, bytes,
+        "an image-only archive keeps its comment and stored-compression bytes"
+    );
+    assert_eq!(out.translated_members, 0);
+}
+
+#[test]
+fn a_tar_is_reported_as_an_unsupported_container_not_sent_to_the_zip_reader() {
+    // The format registry sees TAR's `ustar` signature at the POSIX header's
+    // fixed offset; it must not dispatch it to ZipArchive.
+    let mut tar = vec![0u8; 512];
+    tar[257..263].copy_from_slice(b"ustar\0");
+    assert_eq!(
+        translate::format::shape("backup.tar", &tar),
+        translate::format::Shape::OtherContainer
+    );
+}
+
+#[test]
 fn an_archive_inside_an_archive_is_translated_too() {
     let inner = zip_bytes(&[("notes.txt", format!("{ENGLISH}\n"))]);
-    let outer = zip_bytes(&[("inner.zip", String::from_utf8_lossy(&inner).into_owned())]);
-    let out = Fixture::binary("outer.zip", &outer).translate();
+    let outer = zip_bytes_bytes(&[("inner.zip", inner)]);
+    let fixture = Fixture::binary("outer.zip", &outer);
+    let out = fixture.translate();
 
-    let outer_again = unzip(out.bytes());
-    let inner_body = outer_again
+    let outer_again = unzip_bytes(out.bytes());
+    let inner_again = outer_again
         .iter()
         .find(|(name, _)| name == "inner.zip")
-        .map(|(_, body)| body.as_bytes().to_vec())
-        .expect("the inner archive is there");
-    let deepest = unzip(&inner_body);
-    assert_eq!(deepest[0].1, format!("{SPANISH}\n"));
+        .map(|(_, body)| body.clone())
+        .expect("the inner archive is in the outer one");
+    let deepest = unzip_bytes(&inner_again);
+    assert_eq!(deepest[0].1, format!("{SPANISH}\n").into_bytes());
 }
 
 // --- helpers -----------------------------------------------------------------
@@ -421,18 +585,34 @@ fn document_xml(sentence: &str) -> String {
 }
 
 fn zip_bytes(members: &[(&str, String)]) -> Vec<u8> {
+    zip_bytes_bytes(
+        &members
+            .iter()
+            .map(|(name, body)| (*name, body.as_bytes().to_vec()))
+            .collect::<Vec<_>>(),
+    )
+}
+
+fn zip_bytes_bytes(members: &[(&str, Vec<u8>)]) -> Vec<u8> {
     use std::io::Write as _;
     let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     let options = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
     for (name, body) in members {
         writer.start_file(*name, options).expect("an entry");
-        writer.write_all(body.as_bytes()).expect("its bytes");
+        writer.write_all(body).expect("its bytes");
     }
     writer.finish().expect("a complete archive").into_inner()
 }
 
 fn unzip(bytes: &[u8]) -> Vec<(String, String)> {
+    unzip_bytes(bytes)
+        .into_iter()
+        .map(|(name, body)| (name, String::from_utf8_lossy(&body).into_owned()))
+        .collect()
+}
+
+fn unzip_bytes(bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
     use std::io::Read as _;
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes.to_vec())).expect("a zip");
     let mut out = Vec::new();
@@ -441,7 +621,7 @@ fn unzip(bytes: &[u8]) -> Vec<(String, String)> {
         let name = entry.name().to_string();
         let mut body = Vec::new();
         entry.read_to_end(&mut body).expect("the entry reads");
-        out.push((name, String::from_utf8_lossy(&body).into_owned()));
+        out.push((name, body));
     }
     out
 }

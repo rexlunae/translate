@@ -66,8 +66,8 @@ fn stream(
     if let Err(io_error) = input.read_to_end(&mut bytes) {
         return report(error, &format!("standard input: {io_error}"));
     }
-    let named = File::translate_bytes_with_source(
-        std::path::Path::new("stdin"),
+    let named = File::translate_named_bytes(
+        "stdin",
         &bytes,
         reader,
         translator,
@@ -225,7 +225,7 @@ fn report_runs(error: &mut dyn Write, arguments: &Arguments, outcome: &Outcome) 
     match outcome.verdict.reason() {
         Some(reason) => {
             let _ = writeln!(error, "{name}: {reason}");
-            if arguments.allow_unchanged || arguments.dry_run {
+            if arguments.allow_unchanged {
                 Ok(())
             } else {
                 Err(UNCHANGED)

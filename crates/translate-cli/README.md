@@ -27,11 +27,14 @@ guessed. uast 0.1.1 registers a Russian profile, but the pasted company name
 alone remains `und` because its script is shared with other languages:
 
 ```sh
-translate --source ru --lang es Руководство.docx > translated.docx
+translate --source ru --lang es --allow-unchanged Руководство.docx > translated.docx
 ```
 
-`--source` identifies the language; actual word changes still require phrase
-table entries for those words. Unknown words remain unchanged.
+`--source` identifies the language; it is not a dictionary. The built-in CLI
+does not yet have Russian-to-Spanish phrase entries, so Russian words remain
+unchanged and the command reports no translation (exit 3 unless
+`--allow-unchanged` is given). Library callers can add words with
+`Translator::seal`; loading a user dictionary from the CLI is not implemented.
 
 ### Nothing is translated silently
 

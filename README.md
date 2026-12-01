@@ -56,7 +56,7 @@ format uast learns is a format this tool handles.
 | JSON | `JsonParser` | string values (keys are left alone) |
 | XML / SVG | `XmlParser` | element text and `CDATA` |
 | Plain text | `DiscourseParser` | the whole file |
-| zip (`.zip`, `.docx`, `.xlsx`, `.pptx`, ODF) | `zip` | each member, recursively |
+| zip (`.zip`, `.docx`, `.xlsx`, `.pptx`, ODF) | `zip` | each member |
 
 Containers are recognised by signature **before** a file is called binary. A
 Compound File (`d0cf11e0` — Word 97-2003, Excel 97-2003, PowerPoint 97-2003,
@@ -123,12 +123,15 @@ When you know the source language, pass `--source ru`; this is an explicit
 assertion, not an automatic guess:
 
 ```sh
-translate --source ru --lang es document.docx > translated.docx
+translate --source ru --lang es --allow-unchanged document.docx > translated.docx
 ```
 
-The word layer still needs phrase-table entries for words it is to translate.
-An explicit source profile tells it which language's rules and word table to
-use; it does not invent translations.
+The built-in command currently has no Russian-to-Spanish phrase table, so
+`--source ru` makes the source explicit but **does not translate Russian
+words**: unknown words remain unchanged and, unless `--allow-unchanged` is
+passed, the command reports that no words were translated. Library callers can
+provide their own vocabulary with `Translator::seal`; the CLI does not yet
+load a user dictionary.
 
 The destination language is the user's configured language by default —
 `LC_ALL`, then `LC_CTYPE`, then `LANG` (`es_ES.UTF-8` → `es-ES`; `C` and `POSIX`
@@ -198,7 +201,7 @@ Early, and honest about it:
 
 - ✅ locale detection, `Language` matching (`pt` covers `pt-BR`, `pt-PT` does
   not), `und` handling, binary passthrough, CRLF preservation
-- ✅ JSON values, plain text, zip and nested zip, directory walks
+- ✅ JSON values, plain text, ZIP metadata preservation, directory walks
 - ⚠️ Rust comments and string literals, and XML text nodes, are wired and their
   tests are written, but those fixtures are `und`: they contain no word from
   uast's lexicon, so the runs are correctly left alone
