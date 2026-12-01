@@ -399,8 +399,6 @@ fn an_in_place_run_rewrites_the_file() {
 
 #[test]
 fn a_failed_archive_does_not_stop_in_place_directory_translation() {
-    use std::io::{Cursor, Write as _};
-
     let dir = TempDir::new().expect("a directory");
     let before = dir.path().join("a.txt");
     let archive_path = dir.path().join("b.zip");
@@ -409,6 +407,59 @@ fn a_failed_archive_does_not_stop_in_place_directory_translation() {
     std::fs::write(&before, ENGLISH).expect("the first file");
     std::fs::write(&after, ENGLISH).expect("the last file");
     std::fs::write(&unchanged, b"\x89PNG\0").expect("the binary file");
+
+    let archive = invalid_symlink_archive();
+    std::fs::write(&archive_path, &archive).expect("the archive");
+
+    translate()
+        .args(["--lang", "es", "--in-place"])
+        .arg(dir.path())
+        .assert()
+        .failure()
+        .code(1)
+        .stderr(predicate::str::contains("b.zip"))
+        .stderr(predicate::str::contains("symlink"));
+
+    assert_eq!(
+        std::fs::read_to_string(before).expect("first file"),
+        SPANISH
+    );
+    assert_eq!(std::fs::read_to_string(after).expect("last file"), SPANISH);
+    assert_eq!(
+        std::fs::read(archive_path).expect("original archive"),
+        archive
+    );
+    assert_eq!(std::fs::read(unchanged).expect("binary file"), b"\x89PNG\0");
+}
+
+#[test]
+fn a_failed_directory_does_not_emit_or_overwrite_partial_output() {
+    let dir = TempDir::new().expect("a directory");
+    let good = dir.path().join("a.txt");
+    let bad = dir.path().join("b.zip");
+    let output = dir.path().join("result.txt");
+    std::fs::write(&good, ENGLISH).expect("the good file");
+    std::fs::write(&bad, invalid_symlink_archive()).expect("the bad archive");
+    std::fs::write(&output, "keep existing output").expect("the existing destination");
+
+    translate()
+        .args(["--lang", "es", "--output"])
+        .arg(&output)
+        .arg(dir.path())
+        .assert()
+        .failure()
+        .code(1)
+        .stdout(predicate::str::is_empty())
+        .stderr(predicate::str::contains("b.zip"));
+
+    assert_eq!(
+        std::fs::read_to_string(output).expect("the destination remains"),
+        "keep existing output"
+    );
+}
+
+fn invalid_symlink_archive() -> Vec<u8> {
+    use std::io::{Cursor, Write as _};
 
     let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
     writer
@@ -437,27 +488,7 @@ fn a_failed_archive_does_not_stop_in_place_directory_translation() {
         .position(|window| window == b"PK\x01\x02")
         .expect("central directory");
     archive[central + 16..central + 20].copy_from_slice(&crc);
-    std::fs::write(&archive_path, &archive).expect("the archive");
-
-    translate()
-        .args(["--lang", "es", "--in-place"])
-        .arg(dir.path())
-        .assert()
-        .failure()
-        .code(1)
-        .stderr(predicate::str::contains("b.zip"))
-        .stderr(predicate::str::contains("symlink"));
-
-    assert_eq!(
-        std::fs::read_to_string(before).expect("first file"),
-        SPANISH
-    );
-    assert_eq!(std::fs::read_to_string(after).expect("last file"), SPANISH);
-    assert_eq!(
-        std::fs::read(archive_path).expect("original archive"),
-        archive
-    );
-    assert_eq!(std::fs::read(unchanged).expect("binary file"), b"\x89PNG\0");
+    archive
 }
 
 #[test]

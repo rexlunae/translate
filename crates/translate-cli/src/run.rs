@@ -187,6 +187,8 @@ fn one(
     }
     let write = if arguments.in_place {
         in_place(&outcomes, error)
+    } else if code == FAILED {
+        Ok(())
     } else {
         emit(&outcomes, arguments, out, error)
     };
