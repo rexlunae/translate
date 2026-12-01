@@ -194,7 +194,7 @@ fn has_extension(name: &str, extensions: &[&str]) -> bool {
 /// So a container is not binary, whatever its own header looks like; its
 /// members are asked one at a time.
 pub fn is_binary(bytes: &[u8]) -> bool {
-    if unsupported(bytes).is_some() {
+    if unsupported(bytes).is_some() || is_zip(bytes) {
         return false;
     }
     let head = &bytes[..bytes.len().min(8192)];
@@ -351,6 +351,10 @@ mod tests {
             shape("report.docx", b"PK\x03\x04rest"),
             Shape::Container,
             "by uast's own format registry"
+        );
+        assert!(
+            !super::is_binary(b"PK\x03\x04\x00\xff"),
+            "container signatures take precedence over binary bytes"
         );
     }
 }

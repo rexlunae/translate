@@ -74,12 +74,7 @@ fn prose(text: &str, walk: &mut Walk<'_>, explicit_source: bool) -> Rendered {
     let Ok(tree) = walk.reader().read(text, &source) else {
         return unchanged(text);
     };
-    if explicit_source {
-        let source = walk.source().clone();
-        walk.render_with_explicit_source(&tree, text, &source)
-    } else {
-        walk.render_run(&tree, text)
-    }
+    walk.render_run_with_source_fallback(&tree, text, explicit_source)
 }
 
 /// The result for a text that was not changed: the text, and nothing claimed.
@@ -333,11 +328,6 @@ fn markup(text: &str, walk: &mut Walk<'_>, reader: Reader, explicit_source: bool
     pieces.push_str(&text[cursor..]);
     runs.text = pieces;
     runs.rewritten = changed;
-    runs.label.push(crate::walk::Label {
-        from: walk.source().clone(),
-        into: walk.target().clone(),
-        detected: true,
-    });
     runs
 }
 
@@ -353,12 +343,7 @@ fn render_value(
     let Ok(tree) = walk.reader().read_detected(value) else {
         return (value.to_string(), None);
     };
-    let rendered = if explicit_source {
-        let source = walk.source().clone();
-        walk.render_with_explicit_source(&tree, value, &source)
-    } else {
-        walk.render_run(&tree, value)
-    };
+    let rendered = walk.render_run_with_source_fallback(&tree, value, explicit_source);
     let label = rendered.label.first().cloned();
     (rendered.text, label)
 }

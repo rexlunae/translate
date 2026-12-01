@@ -188,6 +188,41 @@ fn explicit_source_reports_detected_but_untranslated_cyrillic_as_untranslated() 
 }
 
 #[test]
+fn an_explicit_source_is_only_a_fallback_for_plain_text_and_json() {
+    let (reader, translator, russian, spanish) = (
+        reader(),
+        translator(),
+        "ru".parse::<Language>().expect("Russian is registered"),
+        spanish(),
+    );
+    for (name, source, expected) in [
+        ("stdin", ENGLISH.to_string(), SPANISH.to_string()),
+        (
+            "stdin.json",
+            format!(r#"{{"message":"{ENGLISH}"}}"#),
+            format!(r#"{{"message":"{SPANISH}"}}"#),
+        ),
+    ] {
+        let outcome = translate::File::translate_named_bytes(
+            name,
+            source.as_bytes(),
+            &reader,
+            &translator,
+            Some(&russian),
+            &spanish,
+        )
+        .expect("the named input is processed");
+        assert_eq!(
+            outcome.bytes(),
+            expected.as_bytes(),
+            "uast's positive English detection takes precedence for {name}"
+        );
+        assert_eq!(outcome.runs.len(), 1, "one detected prose run for {name}");
+        assert_eq!(outcome.runs[0].crossed, Some((english(), spanish.clone())));
+    }
+}
+
+#[test]
 fn prose_with_no_translation_is_left_untouched() {
     let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
@@ -295,6 +330,15 @@ fn a_rust_file_has_its_comments_and_strings_translated_and_its_code_kept() {
 fn a_json_file_has_its_string_values_translated_and_its_keys_and_layout_kept() {
     let out = Fixture::text("config.json", &json(ENGLISH)).translate();
     assert_eq!(text_of(&out), json(SPANISH));
+}
+
+#[test]
+fn markup_reports_only_the_prose_value_not_a_synthetic_file_run() {
+    let source = format!(r#"{{"message":"{ENGLISH}"}}"#);
+    let out = Fixture::text("single.json", &source).translate();
+
+    assert_eq!(text_of(&out), format!(r#"{{"message":"{SPANISH}"}}"#));
+    assert_eq!(out.runs.len(), 1, "the one text leaf is reported once");
 }
 
 #[test]
@@ -445,6 +489,56 @@ fn archive_comments_and_symlinks_survive_zip_translation() {
     link.read_to_string(&mut target)
         .expect("the link target reads");
     assert_eq!(target, "../readme.txt");
+}
+
+#[test]
+fn repacking_a_zip_fails_instead_of_corrupting_non_utf8_symlink_targets() {
+    use std::io::{Cursor, Write as _};
+
+    let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    writer
+        .add_symlink(
+            "docs/current",
+            "target",
+            zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored)
+                .unix_permissions(0o120777),
+        )
+        .expect("a symlink member");
+    writer
+        .start_file("notes.txt", zip::write::SimpleFileOptions::default())
+        .expect("a text member");
+    writer
+        .write_all(ENGLISH.as_bytes())
+        .expect("the text member contents");
+    let mut input = writer.finish().expect("the archive").into_inner();
+
+    let local = input
+        .windows(4)
+        .position(|window| window == b"PK\x03\x04")
+        .expect("a local file header");
+    let name_length = u16::from_le_bytes([input[local + 26], input[local + 27]]) as usize;
+    let extra_length = u16::from_le_bytes([input[local + 28], input[local + 29]]) as usize;
+    let data = local + 30 + name_length + extra_length;
+    input[data + 5] = 0xe9;
+    let checksum = crc32(&input[data..data + 6]);
+    input[local + 14..local + 18].copy_from_slice(&checksum.to_le_bytes());
+
+    let central = input
+        .windows(4)
+        .position(|window| window == b"PK\x01\x02")
+        .expect("a central directory entry");
+    input[central + 16..central + 20].copy_from_slice(&checksum.to_le_bytes());
+
+    let (reader, translator, target) = (reader(), translator(), spanish());
+    let source = english();
+    let mut walk = Walk::new(&reader, &translator, &target, &source);
+    let result = translate::container::translate_zip(&input, &mut walk);
+
+    assert!(
+        result.is_err(),
+        "the translated archive must not contain a rewritten symlink target"
+    );
 }
 
 #[test]
@@ -623,5 +717,17 @@ fn unzip_bytes(bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
         entry.read_to_end(&mut body).expect("the entry reads");
         out.push((name, body));
     }
+
     out
+}
+
+fn crc32(bytes: &[u8]) -> u32 {
+    let mut crc = !0u32;
+    for &byte in bytes {
+        crc ^= u32::from(byte);
+        for _ in 0..8 {
+            crc = (crc >> 1) ^ (0xedb8_8320 & 0u32.wrapping_sub(crc & 1));
+        }
+    }
+    !crc
 }

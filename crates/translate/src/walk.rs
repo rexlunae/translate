@@ -203,11 +203,26 @@ impl<'a> Walk<'a> {
     /// `tree`'s spans address `text` from its own first byte, so both a bare
     /// run and a subtree moved out of a file can be passed here.
     pub fn render_run(&mut self, tree: &Tree, text: &str) -> Rendered {
-        let (from, detected) = match self.reader.detect(text) {
-            Some(detected) => (detected, true),
-            None => self.language_of(tree),
-        };
-        self.render_observed(tree, text, &from, detected)
+        self.render_run_with_source_fallback(tree, text, self.explicit_source)
+    }
+
+    pub(crate) fn render_run_with_source_fallback(
+        &mut self,
+        tree: &Tree,
+        text: &str,
+        explicit_source: bool,
+    ) -> Rendered {
+        match self.reader.detect(text) {
+            Some(from) => self.render_observed(tree, text, &from, true),
+            None if explicit_source => {
+                let source = self.source.clone();
+                self.render_with_explicit_source(tree, text, &source)
+            }
+            None => {
+                let (from, detected) = self.language_of(tree);
+                self.render_observed(tree, text, &from, detected)
+            }
+        }
     }
 
     /// `tree`, read from `text`, as the text of its translation, with the

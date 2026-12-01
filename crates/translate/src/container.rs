@@ -76,6 +76,7 @@ fn translate_zip_at(
     let mut translated_members = 0;
     let mut prose_members = 0;
     let mut untranslated_members = 0;
+    let mut unrepresentable_symlink = None;
     for index in 0..archive.len() {
         let mut entry = archive
             .by_index(index)
@@ -98,9 +99,12 @@ fn translate_zip_at(
             .read_to_end(&mut member)
             .map_err(|error| Error::container(&name, error))?;
         if symlink {
-            writer
-                .add_symlink(name, String::from_utf8_lossy(&member), options)
-                .map_err(|error| Error::container("archive", error))?;
+            match String::from_utf8(member) {
+                Ok(target) => writer
+                    .add_symlink(name, target, options)
+                    .map_err(|error| Error::container("archive", error))?,
+                Err(_) => unrepresentable_symlink = Some(name),
+            }
             continue;
         }
         let (translated, stats) = translate_member(&name, &member, walk, depth)?;
@@ -121,6 +125,12 @@ fn translate_zip_at(
             prose_members,
             untranslated_members,
         });
+    }
+    if let Some(name) = unrepresentable_symlink {
+        return Err(Error::container(
+            &name,
+            "cannot preserve a symlink target that is not valid UTF-8 while repacking the archive",
+        ));
     }
     let cursor = writer
         .finish()
