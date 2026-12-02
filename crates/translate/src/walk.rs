@@ -1,21 +1,16 @@
-//! Rewriting a prose tree leaf by leaf.
+//! Rewriting a prose tree sentence by sentence through uast's semantic layer.
 //!
-//! The unit of translation is a prose tree — what [`DiscourseParser`] reads:
-//! `Discourse › Paragraph › Sentence › Token` — and this walk turns one into
-//! the text of its translation without touching anything but its leaves.
+//! The walk reads each sentence into a `DependencyAnalysis`, transfers the
+//! analysis, and realizes it with the destination language's profile. Text
+//! uast cannot analyze remains unchanged rather than being partly rewritten.
 //!
-//! That is the whole of the structural guarantee. A leaf's span is where its
-//! text sits in the source, so replacing a leaf's text replaces exactly that
-//! run and nothing else: the `Root` attribute, the comment markers, the
-//! quotation marks, the whitespace between sentences and the structure that
-//! holds them are copied from the source as they stand. A translation that
-//! cannot be made leaves every byte where it was.
+//! Each sentence's span is where its text sits in the source, so replacing it
+//! leaves the root attribute, comment markers, quotation marks, whitespace and
+//! surrounding file structure untouched.
 //!
 //! [`DiscourseParser`]: uast_grammar::DiscourseParser
 
-use uast_grammar::{
-    AttributeValue, LanguageBearing, NaturalLanguageParser, NodeId, NodeType, TokenKind, Tree,
-};
+use uast_grammar::{LanguageBearing, NaturalLanguageParser, NodeId, NodeType, Tree};
 
 use crate::Language;
 use crate::reader::ProseReader;
@@ -153,10 +148,9 @@ impl<'a> Walk<'a> {
 
     /// `tree`, a prose tree read from `text`, as the text of its translation.
     ///
-    /// A tree that already is in the target language comes back unchanged. A
-    /// tree written in a language the translator has no words for comes back
-    /// unchanged too, with nothing claimed: silence is the report that
-    /// nothing was translated.
+    /// A tree already in the target language comes back unchanged. A sentence
+    /// without a supported semantic analysis or transfer also comes back
+    /// unchanged and is reported as untranslated.
     ///
     /// This is for a run read on its own, which is how a text's prose is
     /// put to the reader inside a file: nothing in the run says where it is,
@@ -182,7 +176,7 @@ impl<'a> Walk<'a> {
         {
             run = crate::text::subtree(tree, body);
         }
-        self.render_words(&run, text, &from, detected)
+        self.render_sentences(&run, text, &from, detected)
     }
 
     /// `tree`, read from `text`, as the text of its translation, with the
@@ -282,13 +276,12 @@ impl<'a> Walk<'a> {
     ) -> Rendered {
         let translated = !self.is_identity(from) && self.translator.speaks(from, self.target);
         let mut out = if translated {
-            self.render_words(tree, text, from, detected)
+            self.render_sentences(tree, text, from, detected)
         } else {
             Rendered::unchanged(text)
         };
-        // A label describes a recognized prose run, even when its words do
-        // not occur in the table. `rewritten` separately says whether bytes
-        // actually changed.
+        // A label describes recognized prose even when semantic translation
+        // cannot rewrite it. `rewritten` says whether bytes actually changed.
         if out.label.is_empty() && !self.is_identity(from) {
             out.label.push(Label {
                 from: from.clone(),
@@ -311,41 +304,50 @@ impl<'a> Walk<'a> {
         self.render_observed(tree, text, from, false)
     }
 
-    /// The leaves of `tree` with each word replaced, and the rest copied.
-    fn render_words(
+    /// Semantically translates supported sentences, copying the rest verbatim.
+    fn render_sentences(
         &mut self,
         tree: &Tree,
         text: &str,
         from: &Language,
         detected: bool,
     ) -> Rendered {
-        let mut out = Rendered {
-            text: String::with_capacity(text.len()),
-            label: Vec::new(),
-            rewritten: 0,
-        };
+        let mut translated = String::with_capacity(text.len());
+        let mut cursor = 0usize;
         let mut changed = false;
         for id in tree.pre_order_ids() {
             let node = tree.node(id);
-            if !node.is_leaf() {
+            if node.node_type != NodeType::SENTENCE {
                 continue;
             }
-            let Some(slice) = span_text(text, node.span) else {
+            let Some(start) = usize::try_from(node.span.start).ok() else {
                 continue;
             };
-            let replacement = is_word(node).and_then(|()| {
-                self.translator
-                    .translate(slice, from, self.target)
-                    .filter(|written| written != slice)
-            });
-            match replacement {
-                Some(written) => {
-                    out.text.push_str(&written);
+            let Some(end) = usize::try_from(node.span.end).ok() else {
+                continue;
+            };
+            let Some(sentence) = text.get(start..end) else {
+                continue;
+            };
+            if start < cursor {
+                continue;
+            }
+            translated.push_str(&text[cursor..start]);
+            match self.translator.realize(sentence, from, self.target) {
+                Some(replacement) if replacement != sentence => {
+                    translated.push_str(&replacement);
                     changed = true;
                 }
-                None => out.text.push_str(slice),
+                _ => translated.push_str(sentence),
             }
+            cursor = end;
         }
+        translated.push_str(&text[cursor..]);
+        let mut out = Rendered {
+            text: translated,
+            label: Vec::new(),
+            rewritten: 0,
+        };
         if changed {
             out.rewritten = 1;
             out.label.push(Label {
@@ -356,18 +358,6 @@ impl<'a> Walk<'a> {
         }
         out
     }
-}
-
-/// Whether `node` is a word: a token of the prose reader's word class.
-/// Only words are replaced. Punctuation and whitespace are leaves too, and
-/// they are copied from the source exactly, which is how the full stop a
-/// translation did not mention keeps its place.
-fn is_word(node: &uast_grammar::Node) -> Option<()> {
-    (node.is_leaf()
-        && node.node_type == NodeType::TOKEN
-        && node.attribute("kind").and_then(AttributeValue::as_text)
-            == Some(TokenKind::Word.as_str()))
-    .then_some(())
 }
 
 /// The bytes `span` covers in `text`, when they are inside it.
@@ -384,6 +374,9 @@ pub(crate) fn span_text<'t>(text: &'t str, span: uast_grammar::Span) -> Option<&
 /// does not second-guess that with a list of its own: a text uast leaves
 /// undecided stays undecided, wherever it is found.
 pub fn detected_language(text: &str) -> Option<Language> {
+    if let Some(language) = crate::semantic::detected_language(text) {
+        return Some(language);
+    }
     let analysis = NaturalLanguageParser::parse(text);
     if !analysis.is_decided() {
         return None;

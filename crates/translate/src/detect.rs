@@ -162,11 +162,21 @@ mod probe {
 #[cfg(test)]
 mod russian_release_tests {
     #[test]
-    fn the_cyrillic_company_name_stays_und_when_script_evidence_is_ambiguous() {
+    fn a_builtin_sentence_is_not_overruled_by_extra_seed_lexicons() {
+        let reader = crate::ProseReader::new();
+        let detected = reader.detect("The house is big.");
+        assert_eq!(
+            detected.map(|language| language.to_string()),
+            Some("en".to_string())
+        );
+    }
+
+    #[test]
+    fn the_cyrillic_company_name_is_detected_from_russian_lexical_evidence() {
         let reader = crate::ProseReader::new();
         let text = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
         let detected = reader.detect(text);
-        assert_eq!(detected, None);
+        assert!(detected.is_some_and(|language| language.language().as_str() == "ru"));
     }
 
     #[test]

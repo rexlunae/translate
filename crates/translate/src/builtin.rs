@@ -1,19 +1,17 @@
-//! The words the built-in translator knows.
+//! The lemma mappings the built-in translator knows.
 //!
-//! These are the words the built-in translator can move between profiled
+//! These are the semantic transfer pairs available between profiled
 //! languages — a deliberately small demo table, not a general dictionary.
-//! uast's `Translator` replaces each word's **lemma**, so the keys here are
-//! base forms (`be`, not `is`), and a table entry for an inflection is a
-//! table that never matches.
+//! uast's `Translator` looks up each word's **lemma**, so the keys are base
+//! forms (`be`, not `is`), not surface inflections.
 //!
 //! Every entry is `(from, into, [(source lemma, target lemma)])`. It is
 //! deliberately small: callers with a real lexicon seal it with
 //! [`Translator::seal`](crate::Translator::seal).
 //!
-//! Function words are *not* here. uast's pipeline draws articles, case and
-//! agreement from a clause's structure, which this word-level layer does not
-//! build, so spelling `the` as `la` here would produce `la colour` the moment
-//! the noun were unknown — worse than leaving the article in the source.
+//! Function words can be transferred too: uast's target realizer uses the
+//! dependency structure and target lexicon to choose their inflected forms
+//! and agreement.
 
 /// One direction's words: source language, target language, and the pairs.
 pub type Builtin = (
@@ -27,7 +25,12 @@ pub const WORDS: &[Builtin] = &[
     (
         "en",
         "es",
-        &[("house", "casa"), ("big", "grande"), ("be", "ser")],
+        &[
+            ("the", "el"),
+            ("house", "casa"),
+            ("big", "grande"),
+            ("be", "ser"),
+        ],
     ),
     (
         "es",
@@ -40,18 +43,6 @@ pub const WORDS: &[Builtin] = &[
         &[("house", "Haus"), ("big", "groß"), ("be", "sein")],
     ),
     ("de", "en", &[("Haus", "house"), ("groß", "big")]),
-    (
-        "ru",
-        "en",
-        &[
-            ("общество", "company"),
-            ("с", "with"),
-            ("ограниченной", "limited"),
-            ("ответственностью", "liability"),
-            ("ибс", "IBS"),
-            ("экспертиза", "expertise"),
-        ],
-    ),
     ("en", "ja", &[("house", "家"), ("big", "大きい")]),
     ("ja", "en", &[("家", "house"), ("大きい", "big")]),
     ("en", "zh", &[("house", "房子"), ("big", "大")]),

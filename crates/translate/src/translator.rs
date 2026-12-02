@@ -1,16 +1,16 @@
-//! The word layer: what one word is in another language.
+//! The transfer table: which lemmas change between source and target languages.
 //!
 //! Translation in this crate is done by uast, not by a model and not by a
 //! service. uast's `Translator` moves a dependency tree into another language
-//! and moves the *words* on it by looking each lemma up in a phrase table it
-//! was given; this type holds one such table per direction of travel, in
-//! uast's own vocabulary, and answers the one question a tree walk has: what
-//! is this word in that language.
+//! and moves its lemmas by looking them up in a phrase table it was given;
+//! this type holds one such table per direction of travel. The walk passes
+//! the resulting analysis to uast's realizer rather than changing surface
+//! tokens in place.
 //!
-//! The built-in tables are the words uast's own translation examples use. A
-//! caller with more words seals them with [`Translator::seal`]. A word
-//! neither knows is left exactly as it was, which is the right answer for a
-//! name, an identifier, or a word the table has no opinion about.
+//! The built-in tables cover a few demo directions. A caller can add lemma
+//! mappings with [`Translator::seal`]. Unknown lemmas remain unchanged in the
+//! analysis; if the target cannot realize the resulting structure, the run is
+//! left intact.
 
 use std::collections::BTreeMap;
 
@@ -31,7 +31,8 @@ struct Direction {
     words: BTreeMap<String, String>,
 }
 
-/// Translates words.
+/// Translates lemmas in uast's dependency representation, then lowers the
+/// result with the target language's profile and lexicon.
 ///
 /// ```
 /// use translate::{Language, Translator, ancestry::Seal};
@@ -51,7 +52,7 @@ pub struct Translator {
 }
 
 impl Translator {
-    /// A translator whose words are the built-in table.
+    /// A translator whose lemma mappings are the built-in table.
     pub fn builtin() -> Self {
         let mut translator = Self::default();
         for (from, into, words) in crate::builtin::WORDS {
@@ -82,7 +83,26 @@ impl Translator {
 
     /// Whether there is a direction from `from` into `into`.
     pub fn speaks(&self, from: &Language, into: &Language) -> bool {
-        self.direction(from, into).is_some()
+        self.direction(from, into).is_some() || crate::semantic::supports_pair(from, into)
+    }
+
+    /// Reads `text` into uast's dependency representation, transfers its
+    /// lemmas, and realizes the result in `into`.
+    ///
+    /// Unsupported text is left to the caller to report as untranslated; it
+    /// is never rewritten by substituting surface tokens.
+    pub(crate) fn realize(&self, text: &str, from: &Language, into: &Language) -> Option<String> {
+        let words = self
+            .direction(from, into)
+            .map(|direction| {
+                direction
+                    .words
+                    .iter()
+                    .map(|(source, target)| (source.clone(), target.clone()))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        crate::semantic::realize(text, from, into, &words)
     }
 
     /// `word`, written in `from`, as `into` writes it; `None` when the table

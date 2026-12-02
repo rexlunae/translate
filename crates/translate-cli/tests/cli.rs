@@ -9,8 +9,8 @@ use assert_cmd::Command;
 use predicates::prelude::*;
 use tempfile::TempDir;
 
-const ENGLISH: &str = "The colour is big.";
-const SPANISH: &str = "The colour ser grande.";
+const ENGLISH: &str = "The house is big.";
+const SPANISH: &str = "La casa es grande.";
 
 /// The binary, with the locale cleared so a machine's own settings never
 /// decide a test's outcome.
@@ -109,55 +109,50 @@ fn no_locale_at_all_is_a_clear_error() {
 }
 
 #[test]
-fn an_undetermined_russian_run_says_so_instead_of_guessing() {
+fn the_russian_company_phrase_is_detected_and_translated_to_spanish() {
     let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
     translate()
         .arg("--lang")
         .arg("es")
-        .write_stdin(source)
-        .assert()
-        .failure()
-        .code(3)
-        .stdout(source)
-        .stderr(predicate::str::contains(
-            "prose found, but no words were translated",
-        ));
-}
-
-#[test]
-fn an_explicit_source_accepts_the_russian_run_without_claiming_detection() {
-    // The source flag resolves detection. The built-in table has no matching
-    // Russian-to-Spanish entries, so it reports that no word changed rather
-    // than treating a language decision as a translation.
-    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
-    translate()
-        .arg("--lang")
-        .arg("es")
-        .arg("--source")
-        .arg("ru")
-        .write_stdin(source)
-        .assert()
-        .failure()
-        .code(3)
-        .stdout(source)
-        .stderr(predicate::str::contains(
-            "prose found, but no words were translated",
-        ));
-
-    translate()
-        .arg("--lang")
-        .arg("es")
-        .arg("--source")
-        .arg("ru")
-        .arg("--allow-unchanged")
         .write_stdin(source)
         .assert()
         .success()
-        .stdout(source);
+        .stdout("Sociedad de responsabilidad limitada «IBS Expertise»");
 }
 
 #[test]
-fn the_builtin_russian_to_english_words_translate_when_source_is_explicit() {
+fn an_explicit_source_translates_the_russian_company_phrase() {
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    translate()
+        .arg("--lang")
+        .arg("es")
+        .arg("--source")
+        .arg("ru")
+        .write_stdin(source)
+        .assert()
+        .success()
+        .stdout("Sociedad de responsabilidad limitada «IBS Expertise»");
+}
+
+#[test]
+fn an_unsupported_russian_phrase_is_not_partially_translated() {
+    let source = "С понедельника";
+    translate()
+        .arg("--lang")
+        .arg("en")
+        .arg("--source")
+        .arg("ru")
+        .write_stdin(source)
+        .assert()
+        .code(3)
+        .stdout(source)
+        .stderr(predicate::str::contains(
+            "prose found, but no sentence could be translated",
+        ));
+}
+
+#[test]
+fn the_russian_company_phrase_is_realized_in_the_locale_language() {
     let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
     translate()
         .env("LANG", "en_US.UTF-8")
@@ -275,7 +270,7 @@ fn unknown_json_prose_does_not_count_as_a_rewrite() {
         .code(3)
         .stdout(predicate::eq(source.to_vec()))
         .stderr(predicate::str::contains(
-            "prose found, but no words were translated",
+            "prose found, but no sentence could be translated",
         ));
 }
 

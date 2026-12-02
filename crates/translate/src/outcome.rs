@@ -64,7 +64,9 @@ impl Verdict {
         match self {
             Self::Translated | Self::Partly => None,
             Self::NoProse => Some("no prose in this file".to_string()),
-            Self::Untranslated => Some("prose found, but no words were translated".to_string()),
+            Self::Untranslated => {
+                Some("prose found, but no sentence could be translated".to_string())
+            }
             Self::Binary => Some("binary file; nothing to translate".to_string()),
             Self::Unsupported(format) => Some(format!(
                 "unsupported format: {} is not read by uast yet \

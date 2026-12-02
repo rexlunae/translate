@@ -1,18 +1,20 @@
 # translate
 
-The library behind the `translate` command: it walks a
-[`uast-grammar`](https://crates.io/crates/uast-grammar) tree, finds the prose
-in it, and replaces only the words — every other byte of the file is copied
-from the source.
+The library behind the `translate` command. It walks a
+[`uast-grammar`](https://crates.io/crates/uast-grammar) tree, analyzes supported
+prose sentences into a dependency representation, transfers them, and realizes
+the result in the target language. Bytes outside translated sentences remain
+unchanged.
 
-The repository README covers the formats, the guarantees and the known limits:
+The repository README covers formats, guarantees and known limits:
 <https://github.com/rexlunae/translate>. This file is what crates.io shows.
 
 ## What this crate is for
 
 A tool that translates *files* rather than strings has to know which bytes are
-language and which are structure. That question is already answered by uast's
-lossless tree, so this crate contributes only the traversal and the word layer:
+language and which are structure. uast's lossless tree answers that. The
+translation path uses `Chunker` → `DependencyAnalysis` → `Translator` →
+`Realizer`:
 
 ```rust
 use translate::{Language, ProseReader, Translator, Walk};
@@ -22,12 +24,12 @@ let translator = Translator::builtin();
 let target: Language = "es".parse()?;
 let source: Language = "en".parse()?;
 
-let text = "The colour is big.";
+let text = "The house is big.";
 let mut walk = Walk::new(&reader, &translator, &target, &source);
 let tree = walk.discourse(text)?;
 let out = walk.render_run(&tree, text);
 
-assert_eq!(out.text, "The colour ser grande.");
+assert_eq!(out.text, "La casa es grande.");
 assert_eq!(out.rewritten, 1);
 # Ok::<(), translate::Error>(())
 ```
@@ -41,7 +43,7 @@ use translate::{File, Language, ProseReader, Translator};
 # let dir = std::env::temp_dir().join(format!("translate-readme-{}", std::process::id()));
 # std::fs::create_dir_all(&dir)?;
 # let path = dir.join("config.json");
-# std::fs::write(&path, "{\n  \"message\": \"The colour is big.\"\n}\n")?;
+# std::fs::write(&path, "{\n  \"message\": \"The house is big.\"\n}\n")?;
 let outcome = File::translate(
     &path,
     &ProseReader::new(),
@@ -49,7 +51,7 @@ let outcome = File::translate(
     &"es".parse::<Language>()?,
 )?;
 
-assert_eq!(std::str::from_utf8(outcome.bytes())?, "{\n  \"message\": \"The colour ser grande.\"\n}\n");
+assert_eq!(std::str::from_utf8(outcome.bytes())?, "{\n  \"message\": \"La casa es grande.\"\n}\n");
 assert!(outcome.runs.iter().any(|run| run.rewrote));
 # std::fs::remove_dir_all(&dir)?;
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -60,19 +62,24 @@ assert!(outcome.runs.iter().any(|run| run.rewrote));
 | Type | Role |
 |---|---|
 | `File` / `tree` | a path or a directory in, translated bytes out |
-| `Walk` | rewrite one prose tree, leaf by leaf |
+| `Walk` | translate supported sentences through semantic analysis and realization |
 | `ProseReader` | uast's detector and discourse reader, behind one type |
-| `Translator` + `ancestry::Seal` | uast's phrase table, plus words you seal |
+| `Translator` + `ancestry::Seal` | semantic lemma transfer, with caller-supplied mappings |
 | `format::shape` | binary, text, or container — by uast's `FileFormat` |
 | `Language`, `detect::Detected` | BCP 47 tags, dialect matching, the locale |
 | `Outcome`, `Run` | what was translated, and what was left alone |
 
 ## Limits, stated plainly
 
-- **Word-level.** The word table is consulted; order, agreement and articles
-  are not yet rebuilt, so a translation reads like interlinear gloss.
-- **Detection is uast's.** Its built-in lexicon is small, so most prose is
-  `und` and left untranslated rather than guessed at.
+- **Parsing is shallow.** uast's `Chunker` accepts supported clause shapes and
+  refuses sentences it cannot analyze. Those sentences stay intact; they are
+  not partly translated by surface-token substitution.
+- **Language data is limited.** Phrase tables and seed lexicons are
+  demonstrations, not comprehensive translation dictionaries. The Russian
+  limited-liability-company expression is modeled as a semantic concept and
+  can be realized in each built-in target profile.
+- **Detection uses uast.** Seed lexicons add evidence beyond script detection;
+  unresolved sources are left untranslated rather than guessed at.
 - **Archives are zip.** Office and OpenDocument documents work because they
   are zips; tar and gzip are not handled.
 

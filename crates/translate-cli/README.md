@@ -22,21 +22,22 @@ With no path, standard input is read and standard output written:
 cat notes.txt | translate --lang de > notes.de.txt
 ```
 
-For ambiguous Cyrillic, state the source rather than guessing. The built-in
-table includes a small Russian-to-English vocabulary, including the terms in
-this company name. With English as the configured destination:
+The Russian company name is recognized from lexical evidence and translated
+through a semantic company-type representation before target-language
+realization. With English as the configured destination:
 
 ```sh
 printf '%s\n' 'Общество с ограниченной ответственностью «ИБС Экспертиза»' \
-  | translate --source ru
+  | translate
 ```
 
-The output is `Company with limited liability «IBS Expertise»`. `--source`
-identifies ambiguous Russian prose; it does not guess the destination, which
-still comes from `--lang` or the user's locale. Other language directions and
-words not in the built-in table remain unchanged. Library callers can add
-entries with `Translator::seal`; loading a user dictionary from the CLI is not
-implemented.
+The output is `Company with limited liability «IBS Expertise»`. Use `--lang`
+to select another built-in target profile; the same semantic company type can
+be lowered into English, Spanish, German, Japanese, Chinese, Korean,
+Indonesian, Swahili or Arabic. General prose translation still depends on
+uast's shallow parser and the small phrase tables. Library callers can add
+lemma mappings with `Translator::seal`; loading a user dictionary from the
+CLI is not implemented.
 
 ### Nothing is translated silently
 
