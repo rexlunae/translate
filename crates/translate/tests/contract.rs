@@ -166,6 +166,31 @@ fn an_explicit_russian_source_translates_the_cyrillic_word_in_a_run() {
 }
 
 #[test]
+fn builtin_russian_to_english_translates_the_company_name() {
+    let reader = reader();
+    let translator = Translator::builtin();
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let english = english();
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    let outcome = translate::File::translate_named_bytes(
+        "stdin",
+        source.as_bytes(),
+        &reader,
+        &translator,
+        Some(&russian),
+        &english,
+    )
+    .expect("the text reads");
+
+    assert_eq!(
+        outcome.bytes(),
+        "Company with limited liability «IBS Expertise»".as_bytes()
+    );
+    assert!(outcome.changed());
+    assert!(translator.speaks(&russian, &english));
+}
+
+#[test]
 fn a_tree_whose_language_is_und_is_not_translated() {
     // uast leaves a text it cannot place `und`, and a run of prose with no
     // position in a file cannot be placed either. Nothing is guessed at: the

@@ -1,14 +1,14 @@
 //! The words the built-in translator knows.
 //!
-//! These are the words uast's own translation example moves a sentence
-//! between the languages it profiles — the demo table a model would fill in.
+//! These are the words the built-in translator can move between profiled
+//! languages — a deliberately small demo table, not a general dictionary.
 //! uast's `Translator` replaces each word's **lemma**, so the keys here are
 //! base forms (`be`, not `is`), and a table entry for an inflection is a
 //! table that never matches.
 //!
 //! Every entry is `(from, into, [(source lemma, target lemma)])`. It is
-//! deliberately few: a caller with a real lexicon seals it with
-//! [`Translator::seal`](crate::Translator::seal) instead of extending this.
+//! deliberately small: callers with a real lexicon seal it with
+//! [`Translator::seal`](crate::Translator::seal).
 //!
 //! Function words are *not* here. uast's pipeline draws articles, case and
 //! agreement from a clause's structure, which this word-level layer does not
@@ -40,6 +40,18 @@ pub const WORDS: &[Builtin] = &[
         &[("house", "Haus"), ("big", "groß"), ("be", "sein")],
     ),
     ("de", "en", &[("Haus", "house"), ("groß", "big")]),
+    (
+        "ru",
+        "en",
+        &[
+            ("общество", "company"),
+            ("с", "with"),
+            ("ограниченной", "limited"),
+            ("ответственностью", "liability"),
+            ("ибс", "IBS"),
+            ("экспертиза", "expertise"),
+        ],
+    ),
     ("en", "ja", &[("house", "家"), ("big", "大きい")]),
     ("ja", "en", &[("家", "house"), ("大きい", "big")]),
     ("en", "zh", &[("house", "房子"), ("big", "大")]),

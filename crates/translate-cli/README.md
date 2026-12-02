@@ -22,19 +22,21 @@ With no path, standard input is read and standard output written:
 cat notes.txt | translate --lang de > notes.de.txt
 ```
 
-For ambiguous Cyrillic, the source can be stated explicitly rather than
-guessed. uast 0.1.1 registers a Russian profile, but the pasted company name
-alone remains `und` because its script is shared with other languages:
+For ambiguous Cyrillic, state the source rather than guessing. The built-in
+table includes a small Russian-to-English vocabulary, including the terms in
+this company name. With English as the configured destination:
 
 ```sh
-translate --source ru --lang es --allow-unchanged Руководство.docx > translated.docx
+printf '%s\n' 'Общество с ограниченной ответственностью «ИБС Экспертиза»' \
+  | translate --source ru
 ```
 
-`--source` identifies the language; it is not a dictionary. The built-in CLI
-does not yet have Russian-to-Spanish phrase entries, so Russian words remain
-unchanged and the command reports no translation (exit 3 unless
-`--allow-unchanged` is given). Library callers can add words with
-`Translator::seal`; loading a user dictionary from the CLI is not implemented.
+The output is `Company with limited liability «IBS Expertise»`. `--source`
+identifies ambiguous Russian prose; it does not guess the destination, which
+still comes from `--lang` or the user's locale. Other language directions and
+words not in the built-in table remain unchanged. Library callers can add
+entries with `Translator::seal`; loading a user dictionary from the CLI is not
+implemented.
 
 ### Nothing is translated silently
 

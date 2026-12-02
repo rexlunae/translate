@@ -157,6 +157,19 @@ fn an_explicit_source_accepts_the_russian_run_without_claiming_detection() {
 }
 
 #[test]
+fn the_builtin_russian_to_english_words_translate_when_source_is_explicit() {
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    translate()
+        .env("LANG", "en_US.UTF-8")
+        .arg("--source")
+        .arg("ru")
+        .write_stdin(source)
+        .assert()
+        .success()
+        .stdout("Company with limited liability «IBS Expertise»");
+}
+
+#[test]
 fn a_dry_run_reports_what_would_change_and_writes_nothing() {
     let dir = TempDir::new().expect("a directory");
     let input = dir.path().join("input.txt");
