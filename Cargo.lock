@@ -979,7 +979,7 @@ dependencies = [
 [[package]]
 name = "uast-contents"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=a0f9f96263a0b137a056df74998be48d990f89cb#a0f9f96263a0b137a056df74998be48d990f89cb"
+source = "git+https://github.com/rexlunae/uast.git?rev=8bb02fbd1325a28355619aa85100d3f177d30212#8bb02fbd1325a28355619aa85100d3f177d30212"
 dependencies = [
  "regex-syntax",
  "serde",
@@ -995,7 +995,7 @@ dependencies = [
 [[package]]
 name = "uast-core"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=a0f9f96263a0b137a056df74998be48d990f89cb#a0f9f96263a0b137a056df74998be48d990f89cb"
+source = "git+https://github.com/rexlunae/uast.git?rev=8bb02fbd1325a28355619aa85100d3f177d30212#8bb02fbd1325a28355619aa85100d3f177d30212"
 dependencies = [
  "icu_casemap",
  "icu_properties",
@@ -1011,7 +1011,7 @@ dependencies = [
 [[package]]
 name = "uast-grammar"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=a0f9f96263a0b137a056df74998be48d990f89cb#a0f9f96263a0b137a056df74998be48d990f89cb"
+source = "git+https://github.com/rexlunae/uast.git?rev=8bb02fbd1325a28355619aa85100d3f177d30212#8bb02fbd1325a28355619aa85100d3f177d30212"
 dependencies = [
  "uast-contents",
  "uast-core",
@@ -1025,7 +1025,7 @@ dependencies = [
 [[package]]
 name = "uast-json"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=a0f9f96263a0b137a056df74998be48d990f89cb#a0f9f96263a0b137a056df74998be48d990f89cb"
+source = "git+https://github.com/rexlunae/uast.git?rev=8bb02fbd1325a28355619aa85100d3f177d30212#8bb02fbd1325a28355619aa85100d3f177d30212"
 dependencies = [
  "serde",
  "uast-core",
@@ -1034,7 +1034,7 @@ dependencies = [
 [[package]]
 name = "uast-natural-language"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=a0f9f96263a0b137a056df74998be48d990f89cb#a0f9f96263a0b137a056df74998be48d990f89cb"
+source = "git+https://github.com/rexlunae/uast.git?rev=8bb02fbd1325a28355619aa85100d3f177d30212#8bb02fbd1325a28355619aa85100d3f177d30212"
 dependencies = [
  "icu_segmenter",
  "serde",
@@ -1046,7 +1046,7 @@ dependencies = [
 [[package]]
 name = "uast-text"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=a0f9f96263a0b137a056df74998be48d990f89cb#a0f9f96263a0b137a056df74998be48d990f89cb"
+source = "git+https://github.com/rexlunae/uast.git?rev=8bb02fbd1325a28355619aa85100d3f177d30212#8bb02fbd1325a28355619aa85100d3f177d30212"
 dependencies = [
  "serde",
  "uast-core",
@@ -1055,7 +1055,7 @@ dependencies = [
 [[package]]
 name = "uast-treesitter"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=a0f9f96263a0b137a056df74998be48d990f89cb#a0f9f96263a0b137a056df74998be48d990f89cb"
+source = "git+https://github.com/rexlunae/uast.git?rev=8bb02fbd1325a28355619aa85100d3f177d30212#8bb02fbd1325a28355619aa85100d3f177d30212"
 dependencies = [
  "serde",
  "stacker",
@@ -1072,7 +1072,7 @@ dependencies = [
 [[package]]
 name = "uast-xml"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=a0f9f96263a0b137a056df74998be48d990f89cb#a0f9f96263a0b137a056df74998be48d990f89cb"
+source = "git+https://github.com/rexlunae/uast.git?rev=8bb02fbd1325a28355619aa85100d3f177d30212#8bb02fbd1325a28355619aa85100d3f177d30212"
 dependencies = [
  "serde",
  "uast-core",
