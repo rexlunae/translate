@@ -6,9 +6,9 @@ prose sentences into a dependency representation, transfers them, and realizes
 the result in the target language. Bytes outside translated sentences remain
 unchanged.
 
-Sentence analysis, target realization, seed phrase tables, language-data lookup
-and the optional Apertium adapter are shared APIs in `uast-natural-language`,
-re-exported by `uast-grammar`. This crate adds file traversal and reporting.
+Sentence analysis, target realization, seed phrase tables and language-data
+lookup are shared APIs in `uast-natural-language`, re-exported by
+`uast-grammar`. This crate adds file traversal and reporting.
 
 The repository README covers formats, guarantees and known limits:
 <https://github.com/rexlunae/translate>. This file is what crates.io shows.
@@ -66,10 +66,9 @@ assert!(outcome.runs.iter().any(|run| run.rewrote));
 | Type | Role |
 |---|---|
 | `File` / `tree` | a path or a directory in, translated bytes out |
-| `Walk` | translate supported sentences through the configured engine |
+| `Walk` | translate supported sentences through the semantic representation |
 | `ProseReader` | uast's detector and discourse reader, behind one type |
 | `Translator` + `ancestry::Seal` | semantic lemma transfer, with caller-supplied mappings |
-| `apertium::Apertium` | optional adapter for locally installed Apertium rule-based language pairs |
 | `format::shape` | binary, text, or container — by uast's `FileFormat` |
 | `Language`, `detect::Detected` | BCP 47 tags, dialect matching, the locale |
 | `Outcome`, `Run` | what was translated, and what was left alone |
@@ -85,9 +84,6 @@ assert!(outcome.runs.iter().any(|run| run.rewrote));
   can be realized in each built-in target profile.
 - **Detection uses uast.** Seed lexicons add evidence beyond script detection;
   unresolved sources are left untranslated rather than guessed at.
-- **Apertium is external.** Its runtime and language-pair packages must be
-  installed separately; only installed directions can be used, and coverage
-  is not universal.
 - **Archives are zip.** Office and OpenDocument documents work because they
   are zips; tar and gzip are not handled.
 

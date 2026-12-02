@@ -13,9 +13,8 @@ authors = ["Erica Stith"]
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
 # Pin the shared translation APIs until they are included in a crates.io release.
-uast-grammar = { git = "https://github.com/rexlunae/uast.git", rev = "74b4bf6c79bb7d3202f5c1f997cdd95374999566", version = "=0.1.1", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast.git", rev = "c405a9e147ade51a2b49b433d8496b0499a2e131", version = "=0.1.1", default-features = false, features = [
     "natural-language",
-    "apertium",
     "treesitter",
     "json",
     "xml",

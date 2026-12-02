@@ -13,7 +13,7 @@ use std::process::ExitCode;
 use clap::Parser as _;
 use translate::{File, Language, Outcome, ProseReader, Translator};
 
-use crate::cli::{Arguments, Engine};
+use crate::cli::Arguments;
 
 /// Exit code for a command line that cannot mean anything.
 pub const USAGE: u8 = 2;
@@ -34,13 +34,6 @@ pub fn main(
     input: &mut dyn Read,
 ) -> ExitCode {
     let arguments = Arguments::parse_from(arguments);
-    if arguments.apertium_bin.is_some() && arguments.engine != Engine::Apertium {
-        let _ = writeln!(
-            error,
-            "translate: --apertium-bin requires --engine apertium"
-        );
-        return ExitCode::from(USAGE);
-    }
     let Some(target) = arguments.target(environment) else {
         let _ = writeln!(
             error,
@@ -49,21 +42,7 @@ pub fn main(
         return ExitCode::from(USAGE);
     };
 
-    let translator = match arguments.engine {
-        Engine::Semantic => Translator::builtin(),
-        Engine::Apertium => {
-            let apertium = match &arguments.apertium_bin {
-                Some(program) => Translator::default().with_apertium_program(program),
-                None => Translator::apertium(),
-            };
-            match apertium {
-                Ok(translator) => translator,
-                Err(failure) => {
-                    return ExitCode::from(report(error, &failure.to_string()));
-                }
-            }
-        }
-    };
+    let translator = Translator::builtin();
     let reader = ProseReader::new();
     let code = if arguments.paths.is_empty() {
         stream(input, &target, &arguments, out, error, &reader, &translator)

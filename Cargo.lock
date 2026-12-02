@@ -459,15 +459,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
-name = "isolang"
-version = "2.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe50d48c77760c55188549098b9a7f6e37ae980c586a24693d6b01c3b2010c3c"
-dependencies = [
- "phf",
-]
-
-[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -554,24 +545,6 @@ name = "once_cell_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
-
-[[package]]
-name = "phf"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd6780a80ae0c52cc120a26a1a42c1ae51b247a253e4e06113d23d2c2edd078"
-dependencies = [
- "phf_shared",
-]
-
-[[package]]
-name = "phf_shared"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5"
-dependencies = [
- "siphasher",
-]
 
 [[package]]
 name = "potential_utf"
@@ -766,12 +739,6 @@ name = "simd-adler32"
 version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
-
-[[package]]
-name = "siphasher"
-version = "1.0.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "33f4fe9184a62d842c9ef383018f3306d8ba224fd9d836f56d7288308847c256"
 
 [[package]]
 name = "smallvec"
@@ -1012,7 +979,7 @@ dependencies = [
 [[package]]
 name = "uast-contents"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=74b4bf6c79bb7d3202f5c1f997cdd95374999566#74b4bf6c79bb7d3202f5c1f997cdd95374999566"
+source = "git+https://github.com/rexlunae/uast.git?rev=c405a9e147ade51a2b49b433d8496b0499a2e131#c405a9e147ade51a2b49b433d8496b0499a2e131"
 dependencies = [
  "regex-syntax",
  "serde",
@@ -1028,7 +995,7 @@ dependencies = [
 [[package]]
 name = "uast-core"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=74b4bf6c79bb7d3202f5c1f997cdd95374999566#74b4bf6c79bb7d3202f5c1f997cdd95374999566"
+source = "git+https://github.com/rexlunae/uast.git?rev=c405a9e147ade51a2b49b433d8496b0499a2e131#c405a9e147ade51a2b49b433d8496b0499a2e131"
 dependencies = [
  "icu_casemap",
  "icu_properties",
@@ -1044,7 +1011,7 @@ dependencies = [
 [[package]]
 name = "uast-grammar"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=74b4bf6c79bb7d3202f5c1f997cdd95374999566#74b4bf6c79bb7d3202f5c1f997cdd95374999566"
+source = "git+https://github.com/rexlunae/uast.git?rev=c405a9e147ade51a2b49b433d8496b0499a2e131#c405a9e147ade51a2b49b433d8496b0499a2e131"
 dependencies = [
  "uast-contents",
  "uast-core",
@@ -1058,7 +1025,7 @@ dependencies = [
 [[package]]
 name = "uast-json"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=74b4bf6c79bb7d3202f5c1f997cdd95374999566#74b4bf6c79bb7d3202f5c1f997cdd95374999566"
+source = "git+https://github.com/rexlunae/uast.git?rev=c405a9e147ade51a2b49b433d8496b0499a2e131#c405a9e147ade51a2b49b433d8496b0499a2e131"
 dependencies = [
  "serde",
  "uast-core",
@@ -1067,10 +1034,9 @@ dependencies = [
 [[package]]
 name = "uast-natural-language"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=74b4bf6c79bb7d3202f5c1f997cdd95374999566#74b4bf6c79bb7d3202f5c1f997cdd95374999566"
+source = "git+https://github.com/rexlunae/uast.git?rev=c405a9e147ade51a2b49b433d8496b0499a2e131#c405a9e147ade51a2b49b433d8496b0499a2e131"
 dependencies = [
  "icu_segmenter",
- "isolang",
  "serde",
  "serde_json",
  "uast-core",
@@ -1080,7 +1046,7 @@ dependencies = [
 [[package]]
 name = "uast-text"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=74b4bf6c79bb7d3202f5c1f997cdd95374999566#74b4bf6c79bb7d3202f5c1f997cdd95374999566"
+source = "git+https://github.com/rexlunae/uast.git?rev=c405a9e147ade51a2b49b433d8496b0499a2e131#c405a9e147ade51a2b49b433d8496b0499a2e131"
 dependencies = [
  "serde",
  "uast-core",
@@ -1089,7 +1055,7 @@ dependencies = [
 [[package]]
 name = "uast-treesitter"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=74b4bf6c79bb7d3202f5c1f997cdd95374999566#74b4bf6c79bb7d3202f5c1f997cdd95374999566"
+source = "git+https://github.com/rexlunae/uast.git?rev=c405a9e147ade51a2b49b433d8496b0499a2e131#c405a9e147ade51a2b49b433d8496b0499a2e131"
 dependencies = [
  "serde",
  "stacker",
@@ -1106,7 +1072,7 @@ dependencies = [
 [[package]]
 name = "uast-xml"
 version = "0.1.1"
-source = "git+https://github.com/rexlunae/uast.git?rev=74b4bf6c79bb7d3202f5c1f997cdd95374999566#74b4bf6c79bb7d3202f5c1f997cdd95374999566"
+source = "git+https://github.com/rexlunae/uast.git?rev=c405a9e147ade51a2b49b433d8496b0499a2e131#c405a9e147ade51a2b49b433d8496b0499a2e131"
 dependencies = [
  "serde",
  "uast-core",

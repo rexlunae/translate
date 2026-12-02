@@ -1,8 +1,8 @@
-//! Rewriting prose sentence by sentence through the selected translation engine.
+//! Rewriting prose sentence by sentence through the semantic representation.
 //!
-//! The default engine reads each sentence into a `DependencyAnalysis`,
+//! Each sentence is read into a `DependencyAnalysis`,
 //! transfers it, and realizes it with the destination language's profile.
-//! Text the selected engine cannot translate remains unchanged.
+//! Text the semantic pipeline cannot translate remains unchanged.
 //!
 //! Each sentence's span is where its text sits in the source, so replacing it
 //! leaves the root attribute, comment markers, quotation marks, whitespace and
@@ -149,7 +149,7 @@ impl<'a> Walk<'a> {
     /// `tree`, a prose tree read from `text`, as the text of its translation.
     ///
     /// A tree already in the target language comes back unchanged. A sentence
-    /// the selected engine cannot translate comes back unchanged and is
+    /// the semantic pipeline cannot translate comes back unchanged and is
     /// reported as untranslated.
     ///
     /// This is for a run read on its own, which is how a text's prose is
@@ -176,7 +176,7 @@ impl<'a> Walk<'a> {
         {
             run = crate::text::subtree(tree, body);
         }
-        self.render_sentences(&run, text, &from, detected)
+        Ok(self.render_sentences(&run, text, &from, detected))
     }
 
     /// `tree`, read from `text`, as the text of its translation, with the
@@ -276,7 +276,7 @@ impl<'a> Walk<'a> {
     ) -> Result<Rendered, Error> {
         let translated = !self.is_identity(from) && self.translator.speaks(from, self.target);
         let mut out = if translated {
-            self.render_sentences(tree, text, from, detected)?
+            self.render_sentences(tree, text, from, detected)
         } else {
             Rendered::unchanged(text)
         };
@@ -311,7 +311,7 @@ impl<'a> Walk<'a> {
         text: &str,
         from: &Language,
         detected: bool,
-    ) -> Result<Rendered, Error> {
+    ) -> Rendered {
         let mut translated = String::with_capacity(text.len());
         let mut cursor = 0usize;
         let mut changed = false;
@@ -333,7 +333,7 @@ impl<'a> Walk<'a> {
                 continue;
             }
             translated.push_str(&text[cursor..start]);
-            match self.translator.realize(sentence, from, self.target)? {
+            match self.translator.realize(sentence, from, self.target) {
                 Some(replacement) if replacement != sentence => {
                     translated.push_str(&replacement);
                     changed = true;
@@ -356,7 +356,7 @@ impl<'a> Walk<'a> {
                 detected,
             });
         }
-        Ok(out)
+        out
     }
 }
 

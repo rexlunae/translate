@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use clap::{Parser, ValueEnum};
+use clap::Parser;
 use translate::Language;
 
 /// Translate the natural language inside any file `uast-grammar` understands,
@@ -12,15 +12,6 @@ use translate::Language;
 #[derive(Debug, Parser)]
 #[command(name = "translate", version, about, long_about = None)]
 pub struct Arguments {
-    /// Translation backend. Apertium requires its executable and language
-    /// pair data to be installed separately.
-    #[arg(long, value_enum, default_value_t = Engine::Semantic)]
-    pub engine: Engine,
-
-    /// Apertium executable to use with `--engine apertium`.
-    #[arg(long, value_name = "PATH")]
-    pub apertium_bin: Option<PathBuf>,
-
     /// Language to translate into. Defaults to the configured language for the
     /// user: LC_ALL, then LC_CTYPE, then LANG.
     #[arg(long, value_name = "TAG")]
@@ -59,16 +50,6 @@ pub struct Arguments {
     /// A file or directory to translate. With none, standard input.
     #[arg(value_name = "PATH")]
     pub paths: Vec<PathBuf>,
-}
-
-/// Translation engine selected for a command.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum, Default)]
-pub enum Engine {
-    /// Use the built-in uast semantic transfer.
-    #[default]
-    Semantic,
-    /// Use locally installed Apertium rule-based language pairs.
-    Apertium,
 }
 
 impl Arguments {

@@ -7,8 +7,6 @@ the structure of the file exactly as it was.
 ```text
 translate [OPTIONS] [PATH]…
 
---engine <semantic|apertium> translation backend (default: semantic)
---apertium-bin <PATH>  Apertium executable when using that engine
 --lang <TAG>        destination language; defaults to the locale
 --source <TAG>      source to use only when uast's detector says `und`
 -o, --output PATH   write here instead of beside the input
@@ -41,16 +39,9 @@ uast's shallow parser and the small phrase tables. Library callers can add
 lemma mappings with `Translator::seal`; loading a user dictionary from the
 CLI is not implemented.
 
-For deterministic machine translation, `--engine apertium` uses the Apertium
-executable and whichever language-pair packages are installed locally:
-
-```sh
-translate --engine apertium --source ru --lang en < notes.ru.txt
-```
-
-Install Apertium and the desired pairs separately. The engine is offline and
-rule-based; it does not provide universal coverage, and a requested direction
-must be present in `apertium -l`.
+Translation always passes through uast's dependency representation and
+target-language realization. No external translation executable or service
+is used.
 
 ### Nothing is translated silently
 

@@ -64,10 +64,10 @@ Compound File (`d0cf11e0` — Word 97-2003, Excel 97-2003, PowerPoint 97-2003,
 does not read yet ([rexlunae/uast#384](https://github.com/rexlunae/uast/issues/384));
 it is not mistaken for a binary.
 
-## Translation engines
+## Semantic translation
 
-The default engine has no model or service. uast's `Chunker` reads supported
-clauses into `DependencyAnalysis`; its `Translator` transfers lemmas on that
+Translation has no model, external backend or service. uast's `Chunker` reads
+supported clauses into `DependencyAnalysis`; its `Translator` transfers lemmas on that
 structure, and its `Realizer` lowers the result using the target language's
 profile and lexicon. The phrase table supplies lexical meanings; callers can
 add entries with `ancestry::Seal`:
@@ -93,9 +93,8 @@ The reusable implementation lives in `uast-natural-language` and is
 re-exported by `uast-grammar`: `SentenceAnalysis` separates source reading from
 target realization, `translation` provides sentence translation and seed
 phrase tables, and language profiles and catalogs can be looked up by tag.
-The optional `Apertium` adapter lives there too. `translate` supplies file
-traversal, source selection, reporting and the CLI, rather than a separate
-language engine.
+`translate` supplies file traversal, source selection, reporting and the CLI,
+rather than a separate language engine.
 
 Until those APIs are released on crates.io, the workspace pins the upstream
 Git revision from [uast#386](https://github.com/rexlunae/uast/pull/386).
@@ -106,19 +105,10 @@ sentence is ordered by the Spanish profile. uast's parser is deliberately
 shallow; a sentence it cannot analyze is kept intact rather than partly
 translated token by token.
 
-For deterministic machine translation with broader, locally installed
-language-pair data, select Apertium:
-
-```sh
-translate --engine apertium --source ru --lang en
-```
-
-Install the Apertium runtime and the desired pair packages separately. The
-adapter discovers installed modes with `apertium -l`, then invokes the local
-pair; it does not use a network service or an LLM. Pair availability and
-translation quality depend on those packages, so this is not a guarantee of
-coverage for every language or direction. See [Apertium](https://apertium.org/)
-and its [language-pair list](https://wiki.apertium.org/wiki/List_of_language_pairs).
+Every translation follows source analysis, shared dependency representation,
+semantic transfer and target-language realization. Broader coverage requires
+extending the shared language data and analysis/realization rules, not routing
+text through an external source-to-target translator.
 
 ## Language detection
 
@@ -147,9 +137,8 @@ settle the source:
 translate --lang es document.docx > translated.docx
 ```
 
-The semantic engine remains limited by the shallow parser and small phrase
-table. Apertium coverage is limited to locally installed pairs. `--source ru`
-is an explicit assertion, not a way to supply missing language data. Library
+Translation remains limited by the shallow parser and small phrase table.
+`--source ru` is an explicit assertion, not a way to supply missing language data. Library
 callers can add semantic mappings with `Translator::seal`; the CLI does not
 yet load a user dictionary.
 
@@ -165,8 +154,6 @@ translate [OPTIONS] [PATH]…
 
 | Option | Meaning |
 |---|---|
-| `--engine <semantic\|apertium>` | translation backend; Apertium uses locally installed pair data |
-| `--apertium-bin <PATH>` | Apertium executable; requires `--engine apertium` |
 | `--lang <TAG>` | destination language; defaults to the locale |
 | `--source <TAG>` | source language when uast's detector returns `und` |
 | `-o, --output <PATH>` | write here instead of beside the input |

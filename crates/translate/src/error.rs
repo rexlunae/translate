@@ -40,13 +40,6 @@ pub enum Error {
         /// Where reading stopped.
         reason: String,
     },
-    /// A configured external translation engine failed.
-    Engine {
-        /// The engine executable or mode.
-        what: String,
-        /// The operating system or engine's reason.
-        reason: String,
-    },
 }
 
 impl Error {
@@ -77,13 +70,6 @@ impl Error {
             reason: reason.to_string(),
         }
     }
-
-    pub(crate) fn engine(what: impl Into<String>, reason: impl fmt::Display) -> Self {
-        Self::Engine {
-            what: what.into(),
-            reason: reason.to_string(),
-        }
-    }
 }
 
 impl fmt::Display for Error {
@@ -93,7 +79,7 @@ impl fmt::Display for Error {
                 write!(formatter, "{given:?} is not a language tag: {reason}")
             }
             Self::File { path, reason } => write!(formatter, "{}: {reason}", path.display()),
-            Self::Container { what, reason } | Self::Engine { what, reason } => {
+            Self::Container { what, reason } => {
                 write!(formatter, "{what}: {reason}")
             }
             Self::Unreadable { format, reason } => {
