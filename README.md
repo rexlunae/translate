@@ -96,8 +96,8 @@ phrase tables, and language profiles and catalogs can be looked up by tag.
 `translate` supplies file traversal, source selection, reporting and the CLI,
 rather than a separate language engine.
 
-Until those APIs are released on crates.io, the workspace pins the upstream
-Git revision from [uast#386](https://github.com/rexlunae/uast/pull/386).
+The workspace uses the published `uast-grammar` 0.1.2 release from crates.io,
+with resolved dependency versions recorded in `Cargo.lock`.
 
 For example, `The house is big.` becomes `La casa es grande.`: the target
 article agrees with the noun, the copula is realized in Spanish, and the
