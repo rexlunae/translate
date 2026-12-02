@@ -265,10 +265,8 @@ fn source(
         pieces.push_str(&text[cursor..start]);
         pieces.push_str(&rendered.text);
         cursor = end;
-        if let Some(label) = rendered.label.first().cloned() {
-            changed += 1;
-            runs.label.push(label);
-        }
+        changed += rendered.rewritten;
+        runs.label.extend(rendered.label);
     }
     if changed == 0 && !explicit_source {
         return Ok(runs);

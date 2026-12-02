@@ -207,6 +207,37 @@ fn an_unsupported_russian_phrase_is_not_partially_translated() {
 }
 
 #[test]
+fn semantic_translation_realizes_articles_in_both_demo_directions() {
+    for (source, target, expected) in [
+        (ENGLISH, "de", "Das Haus ist groß."),
+        (SPANISH, "en", ENGLISH),
+        ("Haus", "en", "House"),
+    ] {
+        translate()
+            .args(["--lang", target])
+            .write_stdin(source)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn unsupported_rust_prose_does_not_count_a_language_label_as_a_translation() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("input.rs");
+    let source = "// The colour is big.\nfn main() {}\n";
+    std::fs::write(&path, source).unwrap();
+    translate()
+        .args(["--lang", "es"])
+        .arg(&path)
+        .assert()
+        .code(3)
+        .stdout(source)
+        .stderr(predicate::str::contains("prose found"));
+}
+
+#[test]
 fn the_russian_company_phrase_is_realized_in_the_locale_language() {
     let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
     translate()
