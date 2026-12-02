@@ -17,13 +17,11 @@ use translate::{
 };
 use uast_grammar::LanguageBearing;
 
-const ENGLISH: &str = "The colour is big.";
+const ENGLISH: &str = "The house is big.";
 
-/// `ENGLISH` translated: the words the table has are the table's; the
-/// article is the source's, because a word-level layer cannot agree an
-/// article with a noun — uast's realizer does that from a clause's
-/// structure, which is the step this walk does not build.
-const SPANISH: &str = "The colour ser grande.";
+/// `ENGLISH` translated through uast's dependency representation and realized
+/// with Spanish agreement and word order.
+const SPANISH: &str = "La casa es grande.";
 
 fn english() -> Language {
     "en".parse().expect("a language tag")
@@ -42,7 +40,12 @@ fn translator() -> Translator {
     Translator::builtin().seal(Seal::of(
         english(),
         spanish(),
-        [("house", "casa"), ("be", "ser"), ("big", "grande")],
+        [
+            ("the", "el"),
+            ("house", "casa"),
+            ("be", "ser"),
+            ("big", "grande"),
+        ],
     ))
 }
 
@@ -57,7 +60,9 @@ fn a_detected_sentence_translates_into_the_target_language() {
     let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
     let tree = layer.discourse(ENGLISH).expect("the sentence reads");
-    let out = layer.render_as(&tree, ENGLISH, &english, true);
+    let out = layer
+        .render_as(&tree, ENGLISH, &english, true)
+        .expect("render succeeds");
     assert_eq!(out.text, SPANISH, "leaves trace");
     assert_eq!(out.rewritten, 1, "one translated run");
     assert_eq!(out.label.len(), 1, "one prose run, labelled");
@@ -71,7 +76,7 @@ fn render_run_uses_uast_detection_before_any_file_source_fallback() {
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
     let text = "The colour was learnt quickly.";
     let tree = layer.discourse(text).expect("the text reads");
-    let out = layer.render_run(&tree, text);
+    let out = layer.render_run(&tree, text).expect("render succeeds");
 
     assert_eq!(out.label[0].from, english, "uast's positive detection wins");
     assert!(out.label[0].detected);
@@ -84,7 +89,7 @@ fn a_decided_run_uses_uast_language_even_when_walk_source_differs() {
     let mut layer = Walk::new(&reader, &translator, &spanish, &russian);
     let text = "The colour was learnt quickly.";
     let tree = layer.discourse(text).expect("the text reads");
-    let out = layer.render_run(&tree, text);
+    let out = layer.render_run(&tree, text).expect("render succeeds");
 
     assert_eq!(out.label[0].from.as_str(), "en");
     assert!(out.label[0].detected);
@@ -95,17 +100,17 @@ fn an_explicitly_tagged_tree_precedes_an_explicit_source_fallback() {
     let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
     let russian: Language = "ru".parse().expect("Russian is registered");
     let text = "house";
-    assert!(reader.detect(text).is_none());
+    assert_eq!(reader.detect(text), Some(english.clone()));
     let tree = reader.read(text, &english).expect("the tagged text reads");
     let mut walk = Walk::new(&reader, &translator, &spanish, &russian).with_explicit_source();
 
-    let output = walk.render_run(&tree, text);
-    assert_eq!(output.text, "casa");
+    let output = walk.render_run(&tree, text).expect("render succeeds");
+    assert_eq!(output.text, "Casa");
     assert_eq!(output.label[0].from, english);
 }
 
 #[test]
-fn an_undetermined_plain_text_uses_the_explicit_source() {
+fn an_explicit_russian_source_translates_a_supported_single_word() {
     let (reader, spanish) = (reader(), spanish());
     let russian: Language = "ru".parse().expect("Russian is registered");
     let translator = Translator::builtin().seal(Seal::of(
@@ -114,7 +119,11 @@ fn an_undetermined_plain_text_uses_the_explicit_source() {
         [("дом", "casa")],
     ));
     let text = "Дом.";
-    assert!(reader.detect(text).is_none());
+    assert!(
+        reader
+            .detect(text)
+            .is_some_and(|language| language.language().as_str() == "ru")
+    );
     let output = translate::File::translate_named_bytes(
         "notes.txt",
         text.as_bytes(),
@@ -158,11 +167,80 @@ fn an_explicit_russian_source_translates_the_cyrillic_word_in_a_run() {
     let text = "Дом.";
     let tree = reader.read(text, &russian).expect("the Russian run reads");
     let mut walk = Walk::new(&reader, &translator, &spanish, &russian);
-    let out = walk.render_decided(&tree, text, &russian, false);
+    let out = walk
+        .render_decided(&tree, text, &russian, false)
+        .expect("render succeeds");
 
     assert_eq!(out.text, "Casa.");
     assert_eq!(out.label[0].from, russian);
     assert!(!out.label[0].detected, "the caller supplied the language");
+}
+
+#[test]
+fn builtin_russian_to_english_translates_the_company_name() {
+    let reader = reader();
+    let translator = Translator::builtin();
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let english = english();
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+    let outcome = translate::File::translate_named_bytes(
+        "stdin",
+        source.as_bytes(),
+        &reader,
+        &translator,
+        Some(&russian),
+        &english,
+    )
+    .expect("the text reads");
+
+    assert_eq!(
+        outcome.bytes(),
+        "Company with limited liability «IBS Expertise»".as_bytes()
+    );
+    assert!(outcome.changed());
+    assert!(translator.speaks(&russian, &english));
+}
+
+#[test]
+fn semantic_company_translation_preserves_terminal_punctuation() {
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза».";
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let outcome = translate::File::translate_named_bytes(
+        "stdin",
+        source.as_bytes(),
+        &reader(),
+        &Translator::builtin(),
+        Some(&russian),
+        &english(),
+    )
+    .expect("the text reads");
+    assert_eq!(
+        outcome.bytes(),
+        "Company with limited liability «IBS Expertise».".as_bytes()
+    );
+}
+
+#[test]
+fn the_semantic_company_phrase_lowers_through_each_builtin_target_profile() {
+    let reader = reader();
+    let translator = Translator::builtin();
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
+
+    for tag in ["en", "es", "de", "ja", "zh", "ko", "id", "sw", "ar"] {
+        let target: Language = tag.parse().expect("a profiled target");
+        let outcome = translate::File::translate_named_bytes(
+            "stdin",
+            source.as_bytes(),
+            &reader,
+            &translator,
+            Some(&russian),
+            &target,
+        )
+        .expect("the semantic phrase is realized");
+        assert!(outcome.changed(), "target language {tag}");
+        assert_ne!(outcome.bytes(), source.as_bytes(), "target language {tag}");
+    }
 }
 
 #[test]
@@ -173,7 +251,9 @@ fn a_tree_whose_language_is_und_is_not_translated() {
     let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
     let tree = layer.discourse("Hello world.").expect("reads");
-    let out = layer.render(&tree, "Hello world.");
+    let out = layer
+        .render(&tree, "Hello world.")
+        .expect("render succeeds");
 
     assert_eq!(out.text, "Hello world.");
     assert_eq!(out.rewritten, 0);
@@ -184,7 +264,7 @@ fn a_tree_whose_language_is_und_is_not_translated() {
 }
 
 #[test]
-fn the_user_cyrillic_sample_remains_undetermined_without_a_signal() {
+fn the_user_cyrillic_sample_is_detected_as_russian_from_lexicon_evidence() {
     let reader = reader();
     let source = "Общество с ограниченной ответственностью «ИБС Экспертиза»";
     let tree = reader.read_detected(source).expect("the text parses");
@@ -193,13 +273,13 @@ fn the_user_cyrillic_sample_remains_undetermined_without_a_signal() {
         tree.natural_language()
             .expect("the root has a language")
             .map(|tag| tag.as_str().to_string()),
-        Some("und".to_string()),
-        "0.1.1 offers competing Cyrillic script candidates, but no evidence to choose Russian"
+        Some("ru".to_string()),
+        "the source lexicon resolves Russian despite shared Cyrillic script evidence"
     );
 }
 
 #[test]
-fn explicit_source_reports_detected_but_untranslated_cyrillic_as_untranslated() {
+fn explicit_source_translates_the_russian_company_phrase_into_spanish() {
     let reader = reader();
     let translator = translator();
     let russian: Language = "ru".parse().expect("Russian is registered");
@@ -215,13 +295,12 @@ fn explicit_source_reports_detected_but_untranslated_cyrillic_as_untranslated() 
     )
     .expect("the named input is processed");
 
-    assert_eq!(outcome.bytes(), text.as_bytes());
-    assert!(!outcome.changed());
-    assert!(
-        !outcome.runs.is_empty(),
-        "explicit source plus a sealed direction must report a prose run"
+    assert_eq!(
+        outcome.bytes(),
+        "Sociedad de responsabilidad limitada «IBS Expertise»".as_bytes()
     );
-    assert_eq!(outcome.verdict, translate::Verdict::Untranslated);
+    assert!(outcome.changed());
+    assert_eq!(outcome.verdict, translate::Verdict::Translated);
     assert_eq!(outcome.runs[0].crossed, Some((russian, spanish)));
 }
 
@@ -261,18 +340,15 @@ fn an_explicit_source_is_only_a_fallback_for_plain_text_and_json() {
 }
 
 #[test]
-fn prose_with_no_translation_is_left_untouched() {
+fn an_unparseable_sentence_is_left_whole_instead_of_partially_substituted() {
     let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
     let source = "The colour is learnt. the house is big.";
     let tree = layer.discourse(source).expect("reads");
-    let out = layer.render_run(&tree, source);
+    let out = layer.render_run(&tree, source).expect("render succeeds");
 
-    assert_eq!(
-        out.text, "The colour ser learnt. the casa ser grande.",
-        "the words the table has are translated; the words it lacks keep every byte"
-    );
-    assert_eq!(out.rewritten, 1);
+    assert_eq!(out.text, source);
+    assert_eq!(out.rewritten, 0);
     assert_eq!(out.label[0].from, english);
 }
 
@@ -281,7 +357,7 @@ fn a_target_that_is_the_source_is_a_no_op() {
     let (reader, translator, english) = (reader(), translator(), english());
     let mut layer = Walk::new(&reader, &translator, &english, &english);
     let tree = layer.discourse(ENGLISH).expect("reads");
-    let out = layer.render(&tree, ENGLISH);
+    let out = layer.render(&tree, ENGLISH).expect("render succeeds");
 
     assert_eq!(out.text, ENGLISH);
     assert_eq!(out.rewritten, 0);
@@ -382,12 +458,12 @@ fn markup_reports_only_the_prose_value_not_a_synthetic_file_run() {
 #[test]
 fn escaped_json_values_remain_valid_when_another_value_is_translated() {
     let source =
-        r#"{"message":"The colour is big.","escaped":"line one\nline two","quote":"say \"hi\""}"#;
+        r#"{"message":"The house is big.","escaped":"line one\nline two","quote":"say \"hi\""}"#;
     let out = Fixture::text("escaped.json", source).translate();
     let translated = text_of(&out);
     assert_eq!(
         translated,
-        r#"{"message":"The colour ser grande.","escaped":"line one\nline two","quote":"say \"hi\""}"#
+        r#"{"message":"La casa es grande.","escaped":"line one\nline two","quote":"say \"hi\""}"#
     );
     assert!(uast_grammar::JsonParser::parse(translated).is_ok());
 }

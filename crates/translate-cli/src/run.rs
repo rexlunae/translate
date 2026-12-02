@@ -42,7 +42,8 @@ pub fn main(
         return ExitCode::from(USAGE);
     };
 
-    let (reader, translator) = (ProseReader::new(), Translator::builtin());
+    let translator = Translator::builtin();
+    let reader = ProseReader::new();
     let code = if arguments.paths.is_empty() {
         stream(input, &target, &arguments, out, error, &reader, &translator)
     } else {

@@ -12,7 +12,7 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-uast-grammar = { version = "=0.1.1", default-features = false, features = [
+uast-grammar = { version = "0.1.2", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

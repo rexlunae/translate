@@ -31,14 +31,13 @@ pub enum Verdict {
     /// Prose was read, and every run was rewritten.
     Translated,
     /// Prose was read, and at least one run was left as it was: the run was
-    /// in a language uast's detector did not settle, or in one the word table
-    /// does not reach.
+    /// in a language uast's detector did not settle, or outside the selected
+    /// engine's available language pairs and data.
     Partly,
     /// The file was read and holds no prose: a source file without comments
     /// or string literals, an empty document.
     NoProse,
-    /// Prose was read, but no bytes could be changed with the words and
-    /// translation table currently available.
+    /// Prose was read, but the selected engine produced no changed sentence.
     Untranslated,
     /// The bytes are not text and were copied through untouched.
     Binary,
@@ -64,7 +63,9 @@ impl Verdict {
         match self {
             Self::Translated | Self::Partly => None,
             Self::NoProse => Some("no prose in this file".to_string()),
-            Self::Untranslated => Some("prose found, but no words were translated".to_string()),
+            Self::Untranslated => {
+                Some("prose found, but no sentence could be translated".to_string())
+            }
             Self::Binary => Some("binary file; nothing to translate".to_string()),
             Self::Unsupported(format) => Some(format!(
                 "unsupported format: {} is not read by uast yet \

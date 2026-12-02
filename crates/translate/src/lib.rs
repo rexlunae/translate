@@ -8,10 +8,11 @@
 //! reads every one of them into the same lossless tree: a node is a byte span
 //! and a type, and the leaves in order are the file again, byte for byte.
 //!
-//! This crate uses that. It walks a tree, finds the prose — uast's own
-//! `Discourse › Paragraph › Sentence › Token` subtrees — and replaces only
-//! their words, through uast's own language detection and its phrase-table
-//! translator. Everything else is a byte the walk copies from the source:
+//! This crate uses that. It walks a tree, finds prose — uast's own
+//! `Discourse › Paragraph › Sentence › Token` subtrees — reads supported
+//! sentences into `DependencyAnalysis`, transfers them, and realizes them
+//! using the target language's profile and lexicon. Everything outside a
+//! rewritten sentence is a byte the walk copies from the source:
 //! tags, keys, identifiers, syntax, whitespace, line endings. A translation
 //! that cannot be made leaves the run as it was, so the worst case is a file
 //! whose prose is still in the source language, never one that does not open.
@@ -27,21 +28,19 @@
 //!
 //! let mut walk = Walk::new(&reader, &translator, &es, &en);
 //! let tree = walk.discourse(text)?;
-//! let out = walk.render(&tree, text);
+//! let out = walk.render(&tree, text)?;
 //! assert!(!out.text.is_empty());
 //! # Ok::<(), translate::Error>(())
 //! ```
 //!
-//! What is *not* here: a model. The words come from uast's phrase table, and
-//! a caller with more words seals them with [`ancestry::Seal`]. What this
-//! crate contributes is the traversal — which bytes are prose, where they
-//! sit, and how to put the translation back without moving anything else.
+//! What is *not* here is an LLM, external translation backend or a
+//! general-purpose parser. Lemma mappings come from uast's phrase table, and
+//! a caller can add them with [`ancestry::Seal`]. Unsupported sentences remain unchanged.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 pub mod ancestry;
-mod builtin;
 #[cfg(feature = "zip")]
 pub mod container;
 pub mod detect;
@@ -54,6 +53,7 @@ mod outcome;
 pub mod profiles;
 mod prose;
 mod reader;
+mod semantic;
 mod text;
 mod translator;
 mod walk;

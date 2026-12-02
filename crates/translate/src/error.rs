@@ -79,7 +79,9 @@ impl fmt::Display for Error {
                 write!(formatter, "{given:?} is not a language tag: {reason}")
             }
             Self::File { path, reason } => write!(formatter, "{}: {reason}", path.display()),
-            Self::Container { what, reason } => write!(formatter, "{what}: {reason}"),
+            Self::Container { what, reason } => {
+                write!(formatter, "{what}: {reason}")
+            }
             Self::Unreadable { format, reason } => {
                 write!(formatter, "a {format} file was not read: {reason}")
             }

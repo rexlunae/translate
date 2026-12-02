@@ -10,12 +10,12 @@ these. [`uast-grammar`](https://crates.io/crates/uast-grammar) reads every one
 of them into the same lossless tree — a node is a byte span and a type, and the
 leaves in order are the file again, byte for byte.
 
-`translate` uses that. It walks the tree, finds the prose (uast's own
-`Discourse › Paragraph › Sentence › Token` subtrees), and replaces **only the
-words**. Everything else is a byte copied from the source: tags, keys,
-identifiers, syntax, whitespace, line endings. A translation that cannot be
-made leaves the run as it was, so the worst case is a file whose prose is still
-in the source language — never one that no longer opens.
+`translate` uses that. It finds prose (uast's own
+`Discourse › Paragraph › Sentence › Token` subtrees), reads supported
+sentences into `DependencyAnalysis`, transfers their lemmas, and realizes the
+result with the destination language's profile. Unsupported sentences are
+left whole. Everything outside a rewritten sentence is copied from the source:
+tags, keys, identifiers, syntax, whitespace and line endings.
 
 ```text
 $ translate --lang es README.md
@@ -26,7 +26,7 @@ $ translate --lang es --in-place src/
 ## Repository layout
 
 ```
-crates/translate        the library: traversal, reading, the word layer
+crates/translate        the library: traversal, semantic transfer and realization
 crates/translate-cli    the `translate` binary
 ```
 
@@ -38,7 +38,7 @@ readers, or its own reporting.
 
 | Property | How |
 |---|---|
-| Structure is unchanged | Only leaf text inside a prose run is replaced; every other byte is copied from the source |
+| Structure is unchanged | Only a semantically translated sentence is replaced; every other byte is copied from the source |
 | Lossless round-trip | A translated source file still parses and reconstructs from its own tree |
 | Binary files are untouched | A file with a NUL byte, invalid UTF-8 or a binary extension is copied through |
 | Unreadable files are untouched | A file a reader rejects comes back unchanged, with no claim made |
@@ -64,74 +64,83 @@ Compound File (`d0cf11e0` — Word 97-2003, Excel 97-2003, PowerPoint 97-2003,
 does not read yet ([rexlunae/uast#384](https://github.com/rexlunae/uast/issues/384));
 it is not mistaken for a binary.
 
-## The word layer
+## Semantic translation
 
-There is **no model and no service**. Words come from uast's phrase-table
-`Translator` and its language profiles; a caller with a real lexicon seals more
-words with `ancestry::Seal`:
+Translation has no model, external backend or service. uast's `Chunker` reads
+supported clauses into `DependencyAnalysis`; its `Translator` transfers lemmas on that
+structure, and its `Realizer` lowers the result using the target language's
+profile and lexicon. The phrase table supplies lexical meanings; callers can
+add entries with `ancestry::Seal`:
 
 ```rust
-use translate::{Language, Translator, ancestry::Seal};
+use translate::{Language, ProseReader, Translator, Walk};
 
 let en: Language = "en".parse()?;
 let es: Language = "es".parse()?;
-let translator = Translator::builtin().seal(Seal::of(
-    en.clone(),
-    es.clone(),
-    [("house", "casa"), ("be", "ser"), ("big", "grande")],
-));
-assert_eq!(translator.translate("houses", &en, &es).as_deref(), Some("casas"));
+let reader = ProseReader::new();
+let translator = Translator::builtin();
+let text = "The house is big.";
+let mut walk = Walk::new(&reader, &translator, &es, &en);
+let tree = walk.discourse(text)?;
+assert_eq!(walk.render_run(&tree, text)?.text, "La casa es grande.");
 ```
 
-Keys are **lemmas** (`be`, not `is`), because that is how uast's translator
-looks a word up; the crate carries a small English lemma table so `is`, `was`
-and `written` find their base forms. A word the table does not have is left
-exactly as it was — right for names, identifiers and words the table has no
-opinion on.
+The transfer keys are **lemmas** (`be`, not `is`), because that is how uast's
+translator looks them up. Library callers can extend the mappings with
+`ancestry::Seal`.
 
-Translation is currently **word-level**: the table's words are replaced; the
-source's other words, its order and its punctuation stay. uast's realizer
-(agreement, clause order, articles) works from a clause structure this walk
-does not build yet, so articles are not agreed and word order is not changed.
+The reusable implementation lives in `uast-natural-language` and is
+re-exported by `uast-grammar`: `SentenceAnalysis` separates source reading from
+target realization, `translation` provides sentence translation and seed
+phrase tables, and language profiles and catalogs can be looked up by tag.
+`translate` supplies file traversal, source selection, reporting and the CLI,
+rather than a separate language engine.
 
+The workspace uses the published `uast-grammar` 0.1.2 release from crates.io,
+with resolved dependency versions recorded in `Cargo.lock`.
+
+For example, `The house is big.` becomes `La casa es grande.`: the target
+article agrees with the noun, the copula is realized in Spanish, and the
+sentence is ordered by the Spanish profile. uast's parser is deliberately
+shallow; a sentence it cannot analyze is kept intact rather than partly
+translated token by token.
+
+Every translation follows source analysis, shared dependency representation,
+semantic transfer and target-language realization. Broader coverage requires
+extending the shared language data and analysis/realization rules, not routing
+text through an external source-to-target translator.
 
 ## Language detection
 
-Detection is uast's, and only uast's. `NaturalLanguageParser` decides from its
-own lexicon and script evidence; this crate never ranks languages itself.
+Detection uses uast's `NaturalLanguageParser` and its seed lexicons, plus
+lexical evidence for the supported Russian company-name pattern; this crate
+does not rank languages itself.
 
-uast 0.1.1 adds Russian to its language catalog and profile, so callers can
-seal Russian words and use the profile with the word layer. Script evidence
-alone does **not** settle every Cyrillic text: the example
-`Общество с ограниченной ответственностью «ИБС Экспертиза»` remains `und`
+Script evidence alone does **not** settle every Cyrillic text, because Russian
+shares that script with other languages. The Russian legal-form phrase is
+identified from lexicon evidence and represented as a company-type concept
+before transfer.
 
-share that script. Without a separate signal, the detector correctly refuses
-Two consequences worth knowing before relying on it:
-
-- uast's built-in lexicon is small (13 headwords). Prose made of those words is
-  decided confidently — a single word such as `colour` settles English; most
-  other prose comes back `und`.
+- uast's lexicons are small demonstrations, not comprehensive dictionaries.
+  Detection and semantic parsing are only as broad as the available language
+  data.
 - A run the detector leaves `und` is translated only where the **file's** own
   profile is a decision, never where it is a default. When nothing decides, the
   run is left as it was and the report says so.
 
-uast 0.1.1 registers Russian and provides a Russian language profile and seed
-lexicon. Script evidence alone still cannot distinguish Russian from other
-Cyrillic languages: the sample
-`Общество с ограниченной ответственностью «ИБС Экспертиза»` remains `und`.
-When you know the source language, pass `--source ru`; this is an explicit
-assertion, not an automatic guess:
+The Russian company phrase is lowered through each of uast's built-in target
+profiles (English, Spanish, German, Japanese, Chinese, Korean, Indonesian,
+Swahili and Arabic). For other prose, use `--source` when the detector cannot
+settle the source:
 
 ```sh
-translate --source ru --lang es --allow-unchanged document.docx > translated.docx
+translate --lang es document.docx > translated.docx
 ```
 
-The built-in command currently has no Russian-to-Spanish phrase table, so
-`--source ru` makes the source explicit but **does not translate Russian
-words**: unknown words remain unchanged and, unless `--allow-unchanged` is
-passed, the command reports that no words were translated. Library callers can
-provide their own vocabulary with `Translator::seal`; the CLI does not yet
-load a user dictionary.
+Translation remains limited by the shallow parser and small phrase table.
+`--source ru` is an explicit assertion, not a way to supply missing language data. Library
+callers can add semantic mappings with `Translator::seal`; the CLI does not
+yet load a user dictionary.
 
 The destination language is the user's configured language by default —
 `LC_ALL`, then `LC_CTYPE`, then `LANG` (`es_ES.UTF-8` → `es-ES`; `C` and `POSIX`
@@ -146,6 +155,7 @@ translate [OPTIONS] [PATH]…
 | Option | Meaning |
 |---|---|
 | `--lang <TAG>` | destination language; defaults to the locale |
+| `--source <TAG>` | source language when uast's detector returns `und` |
 | `-o, --output <PATH>` | write here instead of beside the input |
 | `--in-place` | rewrite the input files |
 | `--dry-run` | report what would change; write nothing |
