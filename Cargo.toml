@@ -23,6 +23,7 @@ uast-grammar = { version = "=0.1.1", default-features = false, features = [
 # that can deflate through a pure-Rust backend (`deflate-miniz`, miniz_oxide,
 # MIT); later releases hard-wire their own encoder.
 zip = { version = "=2.4.2", default-features = false, features = ["deflate-miniz"] }
+isolang = "2.4"
 clap = { version = "4.5", features = ["derive"] }
 thiserror = "2"
 assert_cmd = "2"

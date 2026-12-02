@@ -60,7 +60,9 @@ fn a_detected_sentence_translates_into_the_target_language() {
     let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
     let tree = layer.discourse(ENGLISH).expect("the sentence reads");
-    let out = layer.render_as(&tree, ENGLISH, &english, true);
+    let out = layer
+        .render_as(&tree, ENGLISH, &english, true)
+        .expect("render succeeds");
     assert_eq!(out.text, SPANISH, "leaves trace");
     assert_eq!(out.rewritten, 1, "one translated run");
     assert_eq!(out.label.len(), 1, "one prose run, labelled");
@@ -74,7 +76,7 @@ fn render_run_uses_uast_detection_before_any_file_source_fallback() {
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
     let text = "The colour was learnt quickly.";
     let tree = layer.discourse(text).expect("the text reads");
-    let out = layer.render_run(&tree, text);
+    let out = layer.render_run(&tree, text).expect("render succeeds");
 
     assert_eq!(out.label[0].from, english, "uast's positive detection wins");
     assert!(out.label[0].detected);
@@ -87,7 +89,7 @@ fn a_decided_run_uses_uast_language_even_when_walk_source_differs() {
     let mut layer = Walk::new(&reader, &translator, &spanish, &russian);
     let text = "The colour was learnt quickly.";
     let tree = layer.discourse(text).expect("the text reads");
-    let out = layer.render_run(&tree, text);
+    let out = layer.render_run(&tree, text).expect("render succeeds");
 
     assert_eq!(out.label[0].from.as_str(), "en");
     assert!(out.label[0].detected);
@@ -102,7 +104,7 @@ fn an_explicitly_tagged_tree_precedes_an_explicit_source_fallback() {
     let tree = reader.read(text, &english).expect("the tagged text reads");
     let mut walk = Walk::new(&reader, &translator, &spanish, &russian).with_explicit_source();
 
-    let output = walk.render_run(&tree, text);
+    let output = walk.render_run(&tree, text).expect("render succeeds");
     assert_eq!(output.text, "Casa");
     assert_eq!(output.label[0].from, english);
 }
@@ -165,7 +167,9 @@ fn an_explicit_russian_source_translates_the_cyrillic_word_in_a_run() {
     let text = "Дом.";
     let tree = reader.read(text, &russian).expect("the Russian run reads");
     let mut walk = Walk::new(&reader, &translator, &spanish, &russian);
-    let out = walk.render_decided(&tree, text, &russian, false);
+    let out = walk
+        .render_decided(&tree, text, &russian, false)
+        .expect("render succeeds");
 
     assert_eq!(out.text, "Casa.");
     assert_eq!(out.label[0].from, russian);
@@ -247,7 +251,9 @@ fn a_tree_whose_language_is_und_is_not_translated() {
     let (reader, translator, spanish, english) = (reader(), translator(), spanish(), english());
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
     let tree = layer.discourse("Hello world.").expect("reads");
-    let out = layer.render(&tree, "Hello world.");
+    let out = layer
+        .render(&tree, "Hello world.")
+        .expect("render succeeds");
 
     assert_eq!(out.text, "Hello world.");
     assert_eq!(out.rewritten, 0);
@@ -339,7 +345,7 @@ fn an_unparseable_sentence_is_left_whole_instead_of_partially_substituted() {
     let mut layer = Walk::new(&reader, &translator, &spanish, &english);
     let source = "The colour is learnt. the house is big.";
     let tree = layer.discourse(source).expect("reads");
-    let out = layer.render_run(&tree, source);
+    let out = layer.render_run(&tree, source).expect("render succeeds");
 
     assert_eq!(out.text, source);
     assert_eq!(out.rewritten, 0);
@@ -351,7 +357,7 @@ fn a_target_that_is_the_source_is_a_no_op() {
     let (reader, translator, english) = (reader(), translator(), english());
     let mut layer = Walk::new(&reader, &translator, &english, &english);
     let tree = layer.discourse(ENGLISH).expect("reads");
-    let out = layer.render(&tree, ENGLISH);
+    let out = layer.render(&tree, ENGLISH).expect("render succeeds");
 
     assert_eq!(out.text, ENGLISH);
     assert_eq!(out.rewritten, 0);

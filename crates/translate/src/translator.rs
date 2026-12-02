@@ -1,11 +1,10 @@
 //! The transfer table: which lemmas change between source and target languages.
 //!
-//! Translation in this crate is done by uast, not by a model and not by a
-//! service. uast's `Translator` moves a dependency tree into another language
-//! and moves its lemmas by looking them up in a phrase table it was given;
-//! this type holds one such table per direction of travel. The walk passes
-//! the resulting analysis to uast's realizer rather than changing surface
-//! tokens in place.
+//! The default engine uses uast's dependency representation, not a model or
+//! service. Its `Translator` moves a dependency tree into another language
+//! and moves its lemmas by looking them up in a phrase table; this type holds
+//! one such table per direction. An optional Apertium engine uses locally
+//! installed rule-based pairs instead.
 //!
 //! The built-in tables cover a few demo directions. A caller can add lemma
 //! mappings with [`Translator::seal`]. Unknown lemmas remain unchanged in the
@@ -16,8 +15,9 @@ use std::collections::BTreeMap;
 
 use uast_grammar::{Number, NumberFormat};
 
-use crate::Language;
 use crate::ancestry::Seal;
+use crate::apertium::Apertium;
+use crate::{Error, Language};
 
 /// What a translator can say in one direction.
 #[derive(Debug, Clone)]
@@ -49,6 +49,7 @@ struct Direction {
 #[derive(Debug, Clone, Default)]
 pub struct Translator {
     directions: BTreeMap<String, Direction>,
+    apertium: Option<Apertium>,
 }
 
 impl Translator {
@@ -61,6 +62,28 @@ impl Translator {
             translator = translator.seal(Seal::of(source, target, words.iter().copied()));
         }
         translator
+    }
+
+    /// A translator using the installed Apertium rule-based language pairs.
+    ///
+    /// Apertium and at least one pair package must be installed separately.
+    pub fn apertium() -> Result<Self, Error> {
+        Self::default().with_apertium()
+    }
+
+    /// Uses Apertium with the default executable name on `PATH`.
+    pub fn with_apertium(mut self) -> Result<Self, Error> {
+        self.apertium = Some(Apertium::discover()?);
+        Ok(self)
+    }
+
+    /// Uses Apertium from `program` instead of looking it up on `PATH`.
+    pub fn with_apertium_program(
+        mut self,
+        program: impl AsRef<std::ffi::OsStr>,
+    ) -> Result<Self, Error> {
+        self.apertium = Some(Apertium::with_program(program)?);
+        Ok(self)
     }
 
     /// Seals words into the translator.
@@ -83,15 +106,26 @@ impl Translator {
 
     /// Whether there is a direction from `from` into `into`.
     pub fn speaks(&self, from: &Language, into: &Language) -> bool {
-        self.direction(from, into).is_some() || crate::semantic::supports_pair(from, into)
+        if let Some(apertium) = &self.apertium {
+            apertium.supports(from, into)
+        } else {
+            self.direction(from, into).is_some() || crate::semantic::supports_pair(from, into)
+        }
     }
 
-    /// Reads `text` into uast's dependency representation, transfers its
-    /// lemmas, and realizes the result in `into`.
+    /// Translates `text` from `from` to `into` with the selected engine.
     ///
     /// Unsupported text is left to the caller to report as untranslated; it
     /// is never rewritten by substituting surface tokens.
-    pub(crate) fn realize(&self, text: &str, from: &Language, into: &Language) -> Option<String> {
+    pub(crate) fn realize(
+        &self,
+        text: &str,
+        from: &Language,
+        into: &Language,
+    ) -> Result<Option<String>, Error> {
+        if let Some(apertium) = &self.apertium {
+            return apertium.translate(text, from, into);
+        }
         let words = self
             .direction(from, into)
             .map(|direction| {
@@ -102,7 +136,7 @@ impl Translator {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        crate::semantic::realize(text, from, into, &words)
+        Ok(crate::semantic::realize(text, from, into, &words))
     }
 
     /// `word`, written in `from`, as `into` writes it; `None` when the table

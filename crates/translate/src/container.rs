@@ -174,7 +174,7 @@ fn translate_member(
             let Ok(text) = std::str::from_utf8(bytes) else {
                 return Ok((bytes.to_vec(), MemberStats::default()));
             };
-            let output = translate_text(text, format, walk);
+            let output = translate_text(text, format, walk)?;
             let stats = if output.label.is_empty() {
                 MemberStats::default()
             } else if output.rewritten == 0 {

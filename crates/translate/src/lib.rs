@@ -8,7 +8,7 @@
 //! reads every one of them into the same lossless tree: a node is a byte span
 //! and a type, and the leaves in order are the file again, byte for byte.
 //!
-//! This crate uses that. It walks a tree, finds prose — uast's own
+//! The default engine uses that. It walks a tree, finds prose — uast's own
 //! `Discourse › Paragraph › Sentence › Token` subtrees — reads supported
 //! sentences into `DependencyAnalysis`, transfers them, and realizes them
 //! using the target language's profile and lexicon. Everything outside a
@@ -28,19 +28,21 @@
 //!
 //! let mut walk = Walk::new(&reader, &translator, &es, &en);
 //! let tree = walk.discourse(text)?;
-//! let out = walk.render(&tree, text);
+//! let out = walk.render(&tree, text)?;
 //! assert!(!out.text.is_empty());
 //! # Ok::<(), translate::Error>(())
 //! ```
 //!
-//! What is *not* here: a model or a general-purpose parser. Lemma mappings
-//! come from uast's phrase table, and a caller can add them with
-//! [`ancestry::Seal`]. Unsupported sentences remain unchanged.
+//! An optional Apertium adapter uses locally installed rule-based language
+//! pairs. What is *not* here is an LLM or a general-purpose parser. Lemma
+//! mappings for the default engine come from uast's phrase table, and a caller
+//! can add them with [`ancestry::Seal`]. Unsupported sentences remain unchanged.
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 pub mod ancestry;
+pub mod apertium;
 mod builtin;
 #[cfg(feature = "zip")]
 pub mod container;

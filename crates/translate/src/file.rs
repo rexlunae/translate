@@ -194,7 +194,7 @@ fn translate_file(
                 return Ok((bytes.to_vec(), Vec::new(), Verdict::Binary));
             };
             let rendered =
-                translate_text_with_source_fallback(text, format, walk, explicit_source_was_set);
+                translate_text_with_source_fallback(text, format, walk, explicit_source_was_set)?;
             let runs: Vec<Run> = rendered
                 .label
                 .iter()

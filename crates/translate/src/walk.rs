@@ -1,8 +1,8 @@
-//! Rewriting a prose tree sentence by sentence through uast's semantic layer.
+//! Rewriting prose sentence by sentence through the selected translation engine.
 //!
-//! The walk reads each sentence into a `DependencyAnalysis`, transfers the
-//! analysis, and realizes it with the destination language's profile. Text
-//! uast cannot analyze remains unchanged rather than being partly rewritten.
+//! The default engine reads each sentence into a `DependencyAnalysis`,
+//! transfers it, and realizes it with the destination language's profile.
+//! Text the selected engine cannot translate remains unchanged.
 //!
 //! Each sentence's span is where its text sits in the source, so replacing it
 //! leaves the root attribute, comment markers, quotation marks, whitespace and
@@ -12,9 +12,9 @@
 
 use uast_grammar::{LanguageBearing, NaturalLanguageParser, NodeId, NodeType, Tree};
 
-use crate::Language;
 use crate::reader::ProseReader;
 use crate::translator::Translator;
+use crate::{Error, Language};
 
 /// One run of prose that was translated, and the languages it crossed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -149,15 +149,15 @@ impl<'a> Walk<'a> {
     /// `tree`, a prose tree read from `text`, as the text of its translation.
     ///
     /// A tree already in the target language comes back unchanged. A sentence
-    /// without a supported semantic analysis or transfer also comes back
-    /// unchanged and is reported as untranslated.
+    /// the selected engine cannot translate comes back unchanged and is
+    /// reported as untranslated.
     ///
     /// This is for a run read on its own, which is how a text's prose is
     /// put to the reader inside a file: nothing in the run says where it is,
     /// so this asks uast's detector itself. A run read as part of a larger
     /// file carries the file's verdict in its tree, and goes through
     /// [`Walk::render_as`] with it.
-    pub fn render(&mut self, tree: &Tree, text: &str) -> Rendered {
+    pub fn render(&mut self, tree: &Tree, text: &str) -> Result<Rendered, Error> {
         if let Some(from) = self.reader.detect(text) {
             return self.render_as(tree, text, &from, true);
         }
@@ -165,7 +165,7 @@ impl<'a> Walk<'a> {
         let translated =
             detected && !self.is_identity(&from) && self.translator.speaks(&from, self.target);
         if !translated {
-            return Rendered::unchanged(text);
+            return Ok(Rendered::unchanged(text));
         }
         // A tree read whole ends its root with the same byte its prose body
         // starts at, and the root's tokens sit outside it; the run is the
@@ -195,7 +195,7 @@ impl<'a> Walk<'a> {
     ///
     /// `tree`'s spans address `text` from its own first byte, so both a bare
     /// run and a subtree moved out of a file can be passed here.
-    pub fn render_run(&mut self, tree: &Tree, text: &str) -> Rendered {
+    pub fn render_run(&mut self, tree: &Tree, text: &str) -> Result<Rendered, Error> {
         self.render_run_with_source_fallback(tree, text, self.explicit_source)
     }
 
@@ -204,7 +204,7 @@ impl<'a> Walk<'a> {
         tree: &Tree,
         text: &str,
         explicit_source: bool,
-    ) -> Rendered {
+    ) -> Result<Rendered, Error> {
         match self.reader.detect(text) {
             Some(from) => self.render_observed(tree, text, &from, true),
             None if matches!(tree.natural_language(), Ok(Some(ref tag)) if !tag.is_undetermined()) =>
@@ -232,7 +232,7 @@ impl<'a> Walk<'a> {
         text: &str,
         from: &Language,
         detected: bool,
-    ) -> Rendered {
+    ) -> Result<Rendered, Error> {
         let (from, detected) = if from.as_str() == "und" {
             match self.reader.detect(text) {
                 Some(detected) => (detected, true),
@@ -240,7 +240,7 @@ impl<'a> Walk<'a> {
                     let source = self.source.clone();
                     return self.render_with_explicit_source(tree, text, &source);
                 }
-                None => return Rendered::unchanged(text),
+                None => return Ok(Rendered::unchanged(text)),
             }
         } else {
             (from.clone(), detected)
@@ -256,10 +256,10 @@ impl<'a> Walk<'a> {
         text: &str,
         from: &Language,
         detected: bool,
-    ) -> Rendered {
+    ) -> Result<Rendered, Error> {
         let translated = !self.is_identity(&from) && self.translator.speaks(&from, self.target);
         if !translated {
-            return Rendered::unchanged(text);
+            return Ok(Rendered::unchanged(text));
         }
         self.render_observed(tree, text, &from, detected)
     }
@@ -273,10 +273,10 @@ impl<'a> Walk<'a> {
         text: &str,
         from: &Language,
         detected: bool,
-    ) -> Rendered {
+    ) -> Result<Rendered, Error> {
         let translated = !self.is_identity(from) && self.translator.speaks(from, self.target);
         let mut out = if translated {
-            self.render_sentences(tree, text, from, detected)
+            self.render_sentences(tree, text, from, detected)?
         } else {
             Rendered::unchanged(text)
         };
@@ -289,7 +289,7 @@ impl<'a> Walk<'a> {
                 detected,
             });
         }
-        out
+        Ok(out)
     }
 
     /// Renders a run whose source was explicitly asserted by the caller.
@@ -300,18 +300,18 @@ impl<'a> Walk<'a> {
         tree: &Tree,
         text: &str,
         from: &Language,
-    ) -> Rendered {
+    ) -> Result<Rendered, Error> {
         self.render_observed(tree, text, from, false)
     }
 
-    /// Semantically translates supported sentences, copying the rest verbatim.
+    /// Translates supported sentences, copying the rest verbatim.
     fn render_sentences(
         &mut self,
         tree: &Tree,
         text: &str,
         from: &Language,
         detected: bool,
-    ) -> Rendered {
+    ) -> Result<Rendered, Error> {
         let mut translated = String::with_capacity(text.len());
         let mut cursor = 0usize;
         let mut changed = false;
@@ -333,7 +333,7 @@ impl<'a> Walk<'a> {
                 continue;
             }
             translated.push_str(&text[cursor..start]);
-            match self.translator.realize(sentence, from, self.target) {
+            match self.translator.realize(sentence, from, self.target)? {
                 Some(replacement) if replacement != sentence => {
                     translated.push_str(&replacement);
                     changed = true;
@@ -356,7 +356,7 @@ impl<'a> Walk<'a> {
                 detected,
             });
         }
-        out
+        Ok(out)
     }
 }
 

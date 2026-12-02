@@ -64,13 +64,13 @@ Compound File (`d0cf11e0` — Word 97-2003, Excel 97-2003, PowerPoint 97-2003,
 does not read yet ([rexlunae/uast#384](https://github.com/rexlunae/uast/issues/384));
 it is not mistaken for a binary.
 
-## Semantic transfer and realization
+## Translation engines
 
-There is **no model and no service**. uast's `Chunker` reads supported clauses
-into `DependencyAnalysis`; its `Translator` transfers lemmas on that structure,
-and its `Realizer` lowers the result using the target language's profile and
-lexicon. The phrase table supplies lexical meanings; callers can add entries
-with `ancestry::Seal`:
+The default engine has no model or service. uast's `Chunker` reads supported
+clauses into `DependencyAnalysis`; its `Translator` transfers lemmas on that
+structure, and its `Realizer` lowers the result using the target language's
+profile and lexicon. The phrase table supplies lexical meanings; callers can
+add entries with `ancestry::Seal`:
 
 ```rust
 use translate::{Language, ProseReader, Translator, Walk};
@@ -82,7 +82,7 @@ let translator = Translator::builtin();
 let text = "The house is big.";
 let mut walk = Walk::new(&reader, &translator, &es, &en);
 let tree = walk.discourse(text)?;
-assert_eq!(walk.render_run(&tree, text).text, "La casa es grande.");
+assert_eq!(walk.render_run(&tree, text)?.text, "La casa es grande.");
 ```
 
 The transfer keys are **lemmas** (`be`, not `is`), because that is how uast's
@@ -95,6 +95,19 @@ sentence is ordered by the Spanish profile. uast's parser is deliberately
 shallow; a sentence it cannot analyze is kept intact rather than partly
 translated token by token.
 
+For deterministic machine translation with broader, locally installed
+language-pair data, select Apertium:
+
+```sh
+translate --engine apertium --source ru --lang en
+```
+
+Install the Apertium runtime and the desired pair packages separately. The
+adapter discovers installed modes with `apertium -l`, then invokes the local
+pair; it does not use a network service or an LLM. Pair availability and
+translation quality depend on those packages, so this is not a guarantee of
+coverage for every language or direction. See [Apertium](https://apertium.org/)
+and its [language-pair list](https://wiki.apertium.org/wiki/List_of_language_pairs).
 
 ## Language detection
 
@@ -123,10 +136,11 @@ settle the source:
 translate --lang es document.docx > translated.docx
 ```
 
-General translation remains limited by the shallow parser and the small phrase
-table. `--source ru` is an explicit assertion, not a way to supply missing
-semantic or lexical data. Library callers can add lemma mappings with
-`Translator::seal`; the CLI does not yet load a user dictionary.
+The semantic engine remains limited by the shallow parser and small phrase
+table. Apertium coverage is limited to locally installed pairs. `--source ru`
+is an explicit assertion, not a way to supply missing language data. Library
+callers can add semantic mappings with `Translator::seal`; the CLI does not
+yet load a user dictionary.
 
 The destination language is the user's configured language by default —
 `LC_ALL`, then `LC_CTYPE`, then `LANG` (`es_ES.UTF-8` → `es-ES`; `C` and `POSIX`
@@ -140,7 +154,10 @@ translate [OPTIONS] [PATH]…
 
 | Option | Meaning |
 |---|---|
+| `--engine <semantic\|apertium>` | translation backend; Apertium uses locally installed pair data |
+| `--apertium-bin <PATH>` | Apertium executable; requires `--engine apertium` |
 | `--lang <TAG>` | destination language; defaults to the locale |
+| `--source <TAG>` | source language when uast's detector returns `und` |
 | `-o, --output <PATH>` | write here instead of beside the input |
 | `--in-place` | rewrite the input files |
 | `--dry-run` | report what would change; write nothing |

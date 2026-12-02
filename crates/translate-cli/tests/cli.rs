@@ -9,6 +9,18 @@ use assert_cmd::Command;
 use predicates::prelude::*;
 use tempfile::TempDir;
 
+#[cfg(unix)]
+fn fake_apertium(script: &str) -> (TempDir, std::path::PathBuf) {
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let dir = TempDir::new().expect("a temporary directory");
+    let program = dir.path().join("apertium");
+    std::fs::write(&program, format!("#!/bin/sh\n{script}\n")).expect("write the fake engine");
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755))
+        .expect("make the fake engine executable");
+    (dir, program)
+}
+
 const ENGLISH: &str = "The house is big.";
 const SPANISH: &str = "La casa es grande.";
 
@@ -33,6 +45,49 @@ fn standard_input_to_standard_output_translates_text() {
         .assert()
         .success()
         .stdout(SPANISH);
+}
+
+#[cfg(unix)]
+#[test]
+fn apertium_backend_translates_using_the_installed_pair() {
+    let (_dir, program) = fake_apertium(
+        "if [ \"$1\" = -l ]; then printf 'rus-eng\\n'; else cat >/dev/null; printf 'Translated\\n'; fi",
+    );
+    translate()
+        .arg("--engine")
+        .arg("apertium")
+        .arg("--apertium-bin")
+        .arg(program)
+        .arg("--source")
+        .arg("ru")
+        .arg("--lang")
+        .arg("en")
+        .write_stdin("Текст.")
+        .assert()
+        .success()
+        .stdout("Translated");
+}
+
+#[cfg(unix)]
+#[test]
+fn apertium_failures_are_reported_without_emitting_partial_output() {
+    let (_dir, program) = fake_apertium(
+        "if [ \"$1\" = -l ]; then printf 'rus-eng\\n'; else cat >/dev/null; printf 'failed' >&2; exit 2; fi",
+    );
+    translate()
+        .arg("--engine")
+        .arg("apertium")
+        .arg("--apertium-bin")
+        .arg(program)
+        .arg("--source")
+        .arg("ru")
+        .arg("--lang")
+        .arg("en")
+        .write_stdin("Текст.")
+        .assert()
+        .code(1)
+        .stdout(predicate::str::is_empty())
+        .stderr(predicate::str::contains("rus-eng: failed"));
 }
 
 #[test]

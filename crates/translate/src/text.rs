@@ -19,7 +19,11 @@ use crate::walk::{Rendered, Walk, span_text};
 ///
 /// A text that does not read is returned unchanged, with no claim made about
 /// it: a broken file is still a file to copy, not a reason to fail.
-pub fn translate_text(text: &str, format: Format, walk: &mut Walk<'_>) -> Rendered {
+pub fn translate_text(
+    text: &str,
+    format: Format,
+    walk: &mut Walk<'_>,
+) -> Result<Rendered, crate::Error> {
     translate_text_with_source_fallback(text, format, walk, false)
 }
 
@@ -31,7 +35,7 @@ pub fn translate_text_with_source_fallback(
     format: Format,
     walk: &mut Walk<'_>,
     explicit_source: bool,
-) -> Rendered {
+) -> Result<Rendered, crate::Error> {
     match format {
         Format::Source(Source::Rust) => {
             let parsed = uast_grammar::parse_with_contents(
@@ -42,7 +46,7 @@ pub fn translate_text_with_source_fallback(
                 text,
             );
             parsed.map_or_else(
-                |_| unchanged(text),
+                |_| Ok(unchanged(text)),
                 |tree| source(&tree, text, walk, explicit_source),
             )
         }
@@ -55,7 +59,7 @@ pub fn translate_text_with_source_fallback(
                 text,
             );
             parsed.map_or_else(
-                |_| unchanged(text),
+                |_| Ok(unchanged(text)),
                 |tree| source(&tree, text, walk, explicit_source),
             )
         }
@@ -66,12 +70,12 @@ pub fn translate_text_with_source_fallback(
 }
 
 /// A whole plain text: one discourse tree over every byte.
-fn prose(text: &str, walk: &mut Walk<'_>, explicit_source: bool) -> Rendered {
+fn prose(text: &str, walk: &mut Walk<'_>, explicit_source: bool) -> Result<Rendered, crate::Error> {
     if text.trim().is_empty() {
-        return unchanged(text);
+        return Ok(unchanged(text));
     }
     let Ok(tree) = walk.reader().read_detected(text) else {
-        return unchanged(text);
+        return Ok(unchanged(text));
     };
     walk.render_run_with_source_fallback(&tree, text, explicit_source)
 }
@@ -212,7 +216,12 @@ pub(crate) fn subtree(tree: &Tree, id: uast_grammar::NodeId) -> Tree {
 
 /// A tree from a whole source file: every discourse subtree is a prose run,
 /// and the tree says which language each one is in.
-fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>, explicit_source: bool) -> Rendered {
+fn source(
+    tree: &Tree,
+    text: &str,
+    walk: &mut Walk<'_>,
+    explicit_source: bool,
+) -> Result<Rendered, crate::Error> {
     let mut runs = unchanged(text);
     let mut pieces = String::with_capacity(text.len());
     let mut cursor = 0usize;
@@ -246,10 +255,10 @@ fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>, explicit_source: bool) -
         // in its place — saying that uast itself did not, so a report never
         // claims a decision that was not made.
         let rendered = match walk.reader().detect_in(run, &context) {
-            Some(from) => walk.render_decided(&subtree(tree, id), run, &from, true),
+            Some(from) => walk.render_decided(&subtree(tree, id), run, &from, true)?,
             None if explicit_source => {
                 let source = walk.source().clone();
-                walk.render_with_explicit_source(&subtree(tree, id), run, &source)
+                walk.render_with_explicit_source(&subtree(tree, id), run, &source)?
             }
             None => Rendered::unchanged(run),
         };
@@ -262,7 +271,7 @@ fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>, explicit_source: bool) -
         }
     }
     if changed == 0 && !explicit_source {
-        return runs;
+        return Ok(runs);
     }
     pieces.push_str(&text[cursor..]);
     runs.text = pieces;
@@ -274,16 +283,21 @@ fn source(tree: &Tree, text: &str, walk: &mut Walk<'_>, explicit_source: bool) -
             detected: false,
         });
     }
-    runs
+    Ok(runs)
 }
 
 /// JSON and XML hold their prose in text leaves: a string literal's value, an
 /// element's character data. Each leaf is offered to the prose reader on its
 /// own; one that reads as prose is translated and one that does not — a key,
 /// an identifier, a path — is copied.
-fn markup(text: &str, walk: &mut Walk<'_>, reader: Reader, explicit_source: bool) -> Rendered {
+fn markup(
+    text: &str,
+    walk: &mut Walk<'_>,
+    reader: Reader,
+    explicit_source: bool,
+) -> Result<Rendered, crate::Error> {
     let Ok(tree) = reader.read(text) else {
-        return unchanged(text);
+        return Ok(unchanged(text));
     };
     let mut runs = unchanged(text);
     let mut pieces = String::with_capacity(text.len());
@@ -299,7 +313,7 @@ fn markup(text: &str, walk: &mut Walk<'_>, reader: Reader, explicit_source: bool
         }
         let (rendered, label, raw_original) = match raw {
             Some((value, original_raw)) => {
-                let (translated, label) = render_value(&value, walk, explicit_source);
+                let (translated, label) = render_value(&value, walk, explicit_source)?;
                 prose_runs += usize::from(label.is_some());
                 if translated == value {
                     (original_raw.clone(), label, original_raw)
@@ -322,12 +336,12 @@ fn markup(text: &str, walk: &mut Walk<'_>, reader: Reader, explicit_source: bool
         }
     }
     if prose_runs == 0 {
-        return runs;
+        return Ok(runs);
     }
     pieces.push_str(&text[cursor..]);
     runs.text = pieces;
     runs.rewritten = changed;
-    runs
+    Ok(runs)
 }
 
 /// A string or text-node value as prose, or unchanged when it is not prose.
@@ -335,16 +349,16 @@ fn render_value(
     value: &str,
     walk: &mut Walk<'_>,
     explicit_source: bool,
-) -> (String, Option<crate::walk::Label>) {
+) -> Result<(String, Option<crate::walk::Label>), crate::Error> {
     if value.trim().is_empty() {
-        return (value.to_string(), None);
+        return Ok((value.to_string(), None));
     }
     let Ok(tree) = walk.reader().read_detected(value) else {
-        return (value.to_string(), None);
+        return Ok((value.to_string(), None));
     };
-    let rendered = walk.render_run_with_source_fallback(&tree, value, explicit_source);
+    let rendered = walk.render_run_with_source_fallback(&tree, value, explicit_source)?;
     let label = rendered.label.first().cloned();
-    (rendered.text, label)
+    Ok((rendered.text, label))
 }
 /// A JSON string literal's value, with its quotes and escapes taken off.
 fn json_string(raw: &str) -> Option<String> {

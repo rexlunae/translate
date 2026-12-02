@@ -21,6 +21,7 @@ zip = ["dep:zip"]
 
 [dependencies]
 uast-grammar.workspace = true
+isolang.workspace = true
 zip = { workspace = true, optional = true }
 
 [dev-dependencies]
