@@ -12,8 +12,10 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-uast-grammar = { version = "=0.1.1", default-features = false, features = [
+# Pin the shared translation APIs until they are included in a crates.io release.
+uast-grammar = { git = "https://github.com/rexlunae/uast.git", rev = "e07398c6deca39bca4e4f734c00f153d3c2d318f", version = "=0.1.1", default-features = false, features = [
     "natural-language",
+    "apertium",
     "treesitter",
     "json",
     "xml",
@@ -23,7 +25,6 @@ uast-grammar = { version = "=0.1.1", default-features = false, features = [
 # that can deflate through a pure-Rust backend (`deflate-miniz`, miniz_oxide,
 # MIT); later releases hard-wire their own encoder.
 zip = { version = "=2.4.2", default-features = false, features = ["deflate-miniz"] }
-isolang = "2.4"
 clap = { version = "4.5", features = ["derive"] }
 thiserror = "2"
 assert_cmd = "2"

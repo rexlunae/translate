@@ -6,6 +6,10 @@ prose sentences into a dependency representation, transfers them, and realizes
 the result in the target language. Bytes outside translated sentences remain
 unchanged.
 
+Sentence analysis, target realization, seed phrase tables, language-data lookup
+and the optional Apertium adapter are shared APIs in `uast-natural-language`,
+re-exported by `uast-grammar`. This crate adds file traversal and reporting.
+
 The repository README covers formats, guarantees and known limits:
 <https://github.com/rexlunae/translate>. This file is what crates.io shows.
 

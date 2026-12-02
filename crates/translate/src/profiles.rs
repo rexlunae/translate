@@ -13,19 +13,7 @@ use crate::Language;
 /// uast's profile for `language`, matching a dialect to its bare language
 /// (`es-ES` reads as Spanish), or `None` when uast has no profile for it.
 pub fn of(language: &Language) -> Option<LanguageProfile> {
-    Some(match language.language().as_str() {
-        "en" => LanguageProfile::english(),
-        "es" => LanguageProfile::spanish(),
-        "de" => LanguageProfile::german(),
-        "ja" => LanguageProfile::japanese(),
-        "zh" => LanguageProfile::chinese(),
-        "ko" => LanguageProfile::korean(),
-        "id" => LanguageProfile::indonesian(),
-        "sw" => LanguageProfile::swahili(),
-        "ar" => LanguageProfile::arabic(),
-        "ru" => LanguageProfile::russian(),
-        _ => return None,
-    })
+    LanguageProfile::for_language(language.tag())
 }
 
 /// How `language` spells a number: `3,775.56` in English is `3.775,56` in
@@ -37,9 +25,9 @@ pub fn number_format(language: &Language) -> NumberFormat {
 
 /// The languages uast has a profile for, for a help message or a report.
 pub fn languages() -> Vec<Language> {
-    ["en", "es", "de", "ja", "zh", "ko", "id", "sw", "ar", "ru"]
+    LanguageProfile::languages()
         .into_iter()
-        .filter_map(|tag| tag.parse().ok())
+        .map(Language::from)
         .collect()
 }
 

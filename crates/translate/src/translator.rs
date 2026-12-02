@@ -56,7 +56,7 @@ impl Translator {
     /// A translator whose lemma mappings are the built-in table.
     pub fn builtin() -> Self {
         let mut translator = Self::default();
-        for (from, into, words) in crate::builtin::WORDS {
+        for (from, into, words) in uast_grammar::translation::BUILTIN_PHRASES {
             let source: Language = from.parse().expect("a language tag");
             let target: Language = into.parse().expect("a language tag");
             translator = translator.seal(Seal::of(source, target, words.iter().copied()));
@@ -73,7 +73,8 @@ impl Translator {
 
     /// Uses Apertium with the default executable name on `PATH`.
     pub fn with_apertium(mut self) -> Result<Self, Error> {
-        self.apertium = Some(Apertium::discover()?);
+        self.apertium =
+            Some(Apertium::discover().map_err(|error| Error::engine("Apertium", error))?);
         Ok(self)
     }
 
@@ -82,7 +83,9 @@ impl Translator {
         mut self,
         program: impl AsRef<std::ffi::OsStr>,
     ) -> Result<Self, Error> {
-        self.apertium = Some(Apertium::with_program(program)?);
+        self.apertium = Some(
+            Apertium::with_program(program).map_err(|error| Error::engine("Apertium", error))?,
+        );
         Ok(self)
     }
 
@@ -107,7 +110,7 @@ impl Translator {
     /// Whether there is a direction from `from` into `into`.
     pub fn speaks(&self, from: &Language, into: &Language) -> bool {
         if let Some(apertium) = &self.apertium {
-            apertium.supports(from, into)
+            apertium.supports(from.tag(), into.tag())
         } else {
             self.direction(from, into).is_some() || crate::semantic::supports_pair(from, into)
         }
@@ -124,7 +127,9 @@ impl Translator {
         into: &Language,
     ) -> Result<Option<String>, Error> {
         if let Some(apertium) = &self.apertium {
-            return apertium.translate(text, from, into);
+            return apertium
+                .translate(text, from.tag(), into.tag())
+                .map_err(|error| Error::engine("Apertium", error));
         }
         let words = self
             .direction(from, into)

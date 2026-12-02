@@ -913,7 +913,6 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 name = "translate"
 version = "0.1.0"
 dependencies = [
- "isolang",
  "tempfile",
  "uast-grammar",
  "zip",
@@ -1013,8 +1012,7 @@ dependencies = [
 [[package]]
 name = "uast-contents"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a54275a8bc596d2d077b3208269f66d24a16632ee24d670c2d9ed94920047056"
+source = "git+https://github.com/rexlunae/uast.git?rev=e07398c6deca39bca4e4f734c00f153d3c2d318f#e07398c6deca39bca4e4f734c00f153d3c2d318f"
 dependencies = [
  "regex-syntax",
  "serde",
@@ -1030,8 +1028,7 @@ dependencies = [
 [[package]]
 name = "uast-core"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e3fc5f43283fdfa8dd800cfa72ba56554835ab9e02f2f0bcf58e19e55a472e0"
+source = "git+https://github.com/rexlunae/uast.git?rev=e07398c6deca39bca4e4f734c00f153d3c2d318f#e07398c6deca39bca4e4f734c00f153d3c2d318f"
 dependencies = [
  "icu_casemap",
  "icu_properties",
@@ -1047,8 +1044,7 @@ dependencies = [
 [[package]]
 name = "uast-grammar"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "678a59361a80d120c78cc90f54b9e08d273bb126412bbd5ceeb3d76f5f5bfd65"
+source = "git+https://github.com/rexlunae/uast.git?rev=e07398c6deca39bca4e4f734c00f153d3c2d318f#e07398c6deca39bca4e4f734c00f153d3c2d318f"
 dependencies = [
  "uast-contents",
  "uast-core",
@@ -1062,8 +1058,7 @@ dependencies = [
 [[package]]
 name = "uast-json"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1cea9abd610973267302e7fd51dd6accacd1b92fb4d1035c261d5fdf409cd8be"
+source = "git+https://github.com/rexlunae/uast.git?rev=e07398c6deca39bca4e4f734c00f153d3c2d318f#e07398c6deca39bca4e4f734c00f153d3c2d318f"
 dependencies = [
  "serde",
  "uast-core",
@@ -1072,10 +1067,10 @@ dependencies = [
 [[package]]
 name = "uast-natural-language"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3c374d2446e4ed91e31dcc766fa661a9445440585b4c8b6a898f869d30cd62d"
+source = "git+https://github.com/rexlunae/uast.git?rev=e07398c6deca39bca4e4f734c00f153d3c2d318f#e07398c6deca39bca4e4f734c00f153d3c2d318f"
 dependencies = [
  "icu_segmenter",
+ "isolang",
  "serde",
  "serde_json",
  "uast-core",
@@ -1085,8 +1080,7 @@ dependencies = [
 [[package]]
 name = "uast-text"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0a2edf951d88521172abe3c56a20f52bc71ab686d0bbabc82218706e19b36ae"
+source = "git+https://github.com/rexlunae/uast.git?rev=e07398c6deca39bca4e4f734c00f153d3c2d318f#e07398c6deca39bca4e4f734c00f153d3c2d318f"
 dependencies = [
  "serde",
  "uast-core",
@@ -1095,8 +1089,7 @@ dependencies = [
 [[package]]
 name = "uast-treesitter"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3e46b02e06c918074bf23386a83d744c656ba3bfeef346411d5fe91db8464fa"
+source = "git+https://github.com/rexlunae/uast.git?rev=e07398c6deca39bca4e4f734c00f153d3c2d318f#e07398c6deca39bca4e4f734c00f153d3c2d318f"
 dependencies = [
  "serde",
  "stacker",
@@ -1113,8 +1106,7 @@ dependencies = [
 [[package]]
 name = "uast-xml"
 version = "0.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "738a4e8c9ecfbcde8eb32f26f3b12df5874578edde80d6494b6162984259a60e"
+source = "git+https://github.com/rexlunae/uast.git?rev=e07398c6deca39bca4e4f734c00f153d3c2d318f#e07398c6deca39bca4e4f734c00f153d3c2d318f"
 dependencies = [
  "serde",
  "uast-core",

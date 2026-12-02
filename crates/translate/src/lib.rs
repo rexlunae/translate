@@ -43,7 +43,6 @@
 
 pub mod ancestry;
 pub mod apertium;
-mod builtin;
 #[cfg(feature = "zip")]
 pub mod container;
 pub mod detect;

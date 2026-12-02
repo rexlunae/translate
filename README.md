@@ -89,6 +89,17 @@ The transfer keys are **lemmas** (`be`, not `is`), because that is how uast's
 translator looks them up. Library callers can extend the mappings with
 `ancestry::Seal`.
 
+The reusable implementation lives in `uast-natural-language` and is
+re-exported by `uast-grammar`: `SentenceAnalysis` separates source reading from
+target realization, `translation` provides sentence translation and seed
+phrase tables, and language profiles and catalogs can be looked up by tag.
+The optional `Apertium` adapter lives there too. `translate` supplies file
+traversal, source selection, reporting and the CLI, rather than a separate
+language engine.
+
+Until those APIs are released on crates.io, the workspace pins the upstream
+Git revision from [uast#386](https://github.com/rexlunae/uast/pull/386).
+
 For example, `The house is big.` becomes `La casa es grande.`: the target
 article agrees with the noun, the copula is realized in Spanish, and the
 sentence is ordered by the Spanish profile. uast's parser is deliberately
