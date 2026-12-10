@@ -11,8 +11,9 @@
 //! left intact.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
-use uast_grammar::{Number, NumberFormat};
+use uast_grammar::{Number, NumberFormat, PackStore};
 
 use crate::Language;
 use crate::ancestry::Seal;
@@ -50,6 +51,8 @@ pub struct Translator {
     /// Whether this translator may resolve shared semantic concepts from
     /// uast's built-in catalogs without an explicit pairwise `Seal`.
     builtin_concepts: bool,
+    /// Optional external language packs loaded at runtime.
+    packs: Option<Arc<PackStore>>,
 }
 
 impl Translator {
@@ -58,6 +61,7 @@ impl Translator {
         let mut translator = Self {
             directions: BTreeMap::new(),
             builtin_concepts: true,
+            packs: None,
         };
         for (from, into, words) in uast_grammar::translation::BUILTIN_PHRASES {
             let source: Language = from.parse().expect("a language tag");
@@ -65,6 +69,13 @@ impl Translator {
             translator = translator.seal(Seal::of(source, target, words.iter().copied()));
         }
         translator
+    }
+
+    /// Attaches a [`PackStore`] of external language packs for analysis and
+    /// realization across additional or extended languages.
+    pub fn with_packs(mut self, packs: Arc<PackStore>) -> Self {
+        self.packs = Some(packs);
+        self
     }
 
     /// Seals words into the translator.
@@ -88,6 +99,10 @@ impl Translator {
     /// Whether there is a direction from `from` into `into`.
     pub fn speaks(&self, from: &Language, into: &Language) -> bool {
         self.direction(from, into).is_some()
+            || self
+                .packs
+                .as_ref()
+                .is_some_and(|packs| packs.supports_pair(from.tag(), into.tag()))
             || (self.builtin_concepts && crate::semantic::supports_pair(from, into))
     }
 
@@ -106,6 +121,11 @@ impl Translator {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
+        if let Some(packs) = &self.packs {
+            return packs
+                .translate_sentence(text, from.tag(), into.tag(), &words)
+                .ok();
+        }
         crate::semantic::realize(text, from, into, &words, self.builtin_concepts)
     }
 

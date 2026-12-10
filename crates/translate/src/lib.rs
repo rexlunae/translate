@@ -64,6 +64,7 @@ pub use language::Language;
 pub use outcome::{Outcome, Run, Verdict};
 pub use reader::ProseReader;
 pub use translator::Translator;
+pub use uast_grammar::{LanguagePack, PackMetadata, PackStore};
 pub use walk::{Label, Rendered, Walk, detected_language};
 
 // The README's examples are compiled and run as doctests, as in uast itself:

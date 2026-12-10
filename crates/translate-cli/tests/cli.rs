@@ -560,3 +560,92 @@ fn standard_input_is_read_to_its_end_not_sampled() {
         .success()
         .stdout(format!("{SPANISH}\n{SPANISH}\n"));
 }
+
+#[test]
+fn external_language_pack_adds_a_new_language_to_the_cli() {
+    use uast_grammar::{
+        Agreement, CaseMarking, ClauseOrder, FeatureName, LanguagePack, LanguageProfile,
+        Linearization, NullSubject, NumberFormat, Orthography, PackMetadata, Rule, Side, UPos,
+        UniversalRelation,
+    };
+
+    let mut rules = vec![
+        Rule::before(UniversalRelation::Obj, 0).only(&["PronType=Rel"]),
+        Rule::after(UniversalRelation::Amod, 1),
+    ];
+    rules.extend(LanguageProfile::english().order.rules);
+    let fr_profile = LanguageProfile {
+        order: Linearization::new(rules, Side::After),
+        agreement: Agreement::new(
+            &[FeatureName::GENDER, FeatureName::NUMBER],
+            &[UniversalRelation::Det, UniversalRelation::Amod],
+        )
+        .taking_from(&[(UniversalRelation::Nsubj, UPos::Adj)]),
+        suffixes: Vec::new(),
+        fusions: Vec::new(),
+        relatives: vec!["que".to_string(), "qui".to_string()],
+        case: Vec::new(),
+        null_subject: NullSubject::when(&["Mood=Imp"]),
+        clause_order: ClauseOrder::SubjectFirst,
+        case_marking: CaseMarking::None,
+        orthography: Orthography::spaced(),
+        numbers: NumberFormat::spanish(),
+        inflects: ["Number", "Gender", "Tense", "Mood", "Person"]
+            .into_iter()
+            .map(|name| name.parse().expect("a UD feature name"))
+            .collect(),
+        ..LanguageProfile::spanish()
+    };
+    let mut pack = LanguagePack::new(PackMetadata {
+        name: "French CLI Test Pack".to_string(),
+        language: "fr".parse().expect("fr tag"),
+        version: "0.1.0".to_string(),
+        license: "CC-BY-SA-4.0".to_string(),
+        source: None,
+    })
+    .with_profile(fr_profile);
+    pack.import_unimorph(
+        "le\tle\tDET;MASC;SG\n\
+         le\tla\tDET;FEM;SG\n\
+         maison\tmaison\tN;FEM;SG\n\
+         être\test\tAUX;IND;PRS;3;SG\n\
+         grand\tgrand\tADJ;MASC;SG\n\
+         grand\tgrande\tADJ;FEM;SG\n",
+    )
+    .expect("unimorph");
+    pack.import_concept_tsv(
+        "le\tuast:definite_article\tDET\n\
+         maison\tuast:house\tNOUN\n\
+         être\tuast:copula\tAUX\n\
+         grand\tuast:big\tADJ\n",
+    )
+    .expect("concepts");
+
+    let dir = TempDir::new().expect("temp dir");
+    let pack_file = dir.path().join("fr.json");
+    pack.write_file(&pack_file).expect("writes pack");
+
+    // Translate English -> French using the external pack.
+    translate()
+        .args(["--pack", pack_file.to_str().unwrap(), "--lang", "fr"])
+        .write_stdin(ENGLISH)
+        .assert()
+        .success()
+        .stdout("La maison est grande.");
+
+    // Auto-detect French from the loaded pack directory and translate to German.
+    translate()
+        .args(["--pack", dir.path().to_str().unwrap(), "--lang", "de"])
+        .write_stdin("La maison est grande.")
+        .assert()
+        .success()
+        .stdout("Das Haus ist groß.");
+
+    // Missing pack path fails with exit status 1.
+    translate()
+        .args(["--pack", "/nonexistent/pack.json", "--lang", "fr"])
+        .write_stdin(ENGLISH)
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains("cannot read language pack"));
+}

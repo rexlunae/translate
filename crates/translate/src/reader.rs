@@ -7,7 +7,9 @@
 //! Token` tree this crate rewrites. Nothing here re-implements either: the
 //! reader exists so the rest of the crate can ask for both through one type.
 
-use uast_grammar::{DiscourseParser, Tree};
+use std::sync::Arc;
+
+use uast_grammar::{DiscourseParser, PackStore, Tree};
 
 use crate::Error;
 use crate::Language;
@@ -20,17 +22,28 @@ use crate::Language;
 /// let reader = ProseReader::new();
 /// assert_eq!(reader.detect("The colour was learnt quickly.").map(|l| l.to_string()), Some("en".to_string()));
 /// ```
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub struct ProseReader;
+#[derive(Debug, Default, Clone)]
+pub struct ProseReader {
+    packs: Option<Arc<PackStore>>,
+}
 
 impl ProseReader {
     /// A reader that detects and segments with uast's built-in catalog.
     pub const fn new() -> Self {
-        Self
+        Self { packs: None }
+    }
+
+    /// A reader backed by loaded external language packs in addition to any
+    /// built-ins configured on `packs`.
+    pub fn with_packs(packs: Arc<PackStore>) -> Self {
+        Self { packs: Some(packs) }
     }
 
     /// The language `text` is written in, when uast's detector decides.
     pub fn detect(&self, text: &str) -> Option<Language> {
+        if let Some(packs) = &self.packs {
+            return packs.detect_language(text).map(Language::from);
+        }
         crate::walk::detected_language(text)
     }
 
@@ -38,7 +51,17 @@ impl ProseReader {
     /// those are too few for uast's lexicon, on them together with the
     /// already-detected `context` of the file they were found in.
     pub fn detect_in(&self, value: &str, context: &str) -> Option<Language> {
-        crate::walk::detected_language_with(value, context)
+        if self.packs.is_none() {
+            return crate::walk::detected_language_with(value, context);
+        }
+        if let Some(detected) = self.detect(value) {
+            return Some(detected);
+        }
+        if context.trim().is_empty() {
+            return None;
+        }
+        let whole = format!("{context} {value}");
+        self.detect(&whole)
     }
 
     /// `text` read as `language` into uast's own discourse tree.

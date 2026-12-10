@@ -9,9 +9,10 @@ use std::ffi::OsString;
 use std::io::{Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use clap::Parser as _;
-use translate::{File, Language, Outcome, ProseReader, Translator};
+use translate::{File, Language, Outcome, PackStore, ProseReader, Translator};
 
 use crate::cli::Arguments;
 
@@ -42,8 +43,22 @@ pub fn main(
         return ExitCode::from(USAGE);
     };
 
-    let translator = Translator::builtin();
-    let reader = ProseReader::new();
+    let (translator, reader) = if arguments.packs.is_empty() {
+        (Translator::builtin(), ProseReader::new())
+    } else {
+        let mut store = PackStore::with_builtins();
+        for pack_path in &arguments.packs {
+            if let Err(load_error) = store.load_path(pack_path) {
+                let _ = writeln!(error, "translate: {load_error}");
+                return ExitCode::from(FAILED);
+            }
+        }
+        let store = Arc::new(store);
+        (
+            Translator::builtin().with_packs(Arc::clone(&store)),
+            ProseReader::with_packs(store),
+        )
+    };
     let code = if arguments.paths.is_empty() {
         stream(input, &target, &arguments, out, error, &reader, &translator)
     } else {
