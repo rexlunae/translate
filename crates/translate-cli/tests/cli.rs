@@ -649,3 +649,52 @@ fn external_language_pack_adds_a_new_language_to_the_cli() {
         .code(1)
         .stderr(predicate::str::contains("cannot read language pack"));
 }
+
+#[test]
+fn russian_copular_negation_and_attached_korean_translate_end_to_end() {
+    // English -> Russian: definite article & present copula omitted, gender agreement applied.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The book is big.")
+        .assert()
+        .success()
+        .stdout("Книга большая.");
+
+    // English -> Russian / German / Spanish with negation.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Дом не большой.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Das Haus ist nicht groß.");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("La casa no es grande.");
+
+    // Russian bare predicate -> English verbal predicate (auto-detected Russian).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Дом не большой.")
+        .assert()
+        .success()
+        .stdout("House is not big.");
+
+    // Real attached Korean josa (`아이가 책을 읽는다.`) auto-detected and lowered to English.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("아이가 책을 읽는다.")
+        .assert()
+        .success()
+        .stdout("Child read book.");
+}

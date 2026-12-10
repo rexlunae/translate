@@ -786,6 +786,55 @@ fn an_archive_inside_an_archive_is_translated_too() {
     assert_eq!(deepest[0].1, format!("{SPANISH}\n").into_bytes());
 }
 
+#[test]
+fn russian_copular_clauses_and_negation_lower_through_the_semantic_layer() {
+    let reader = ProseReader::new();
+    let translator = Translator::builtin();
+    let ru: Language = "ru".parse().expect("ru");
+    let en: Language = "en".parse().expect("en");
+    let es: Language = "es".parse().expect("es");
+    let de: Language = "de".parse().expect("de");
+    let ko: Language = "ko".parse().expect("ko");
+
+    let run = |text: &str, source: &Language, target: &Language| -> String {
+        let (bytes, _, _) = translate::translate_bytes(
+            "notes.txt",
+            text.as_bytes(),
+            &reader,
+            &translator,
+            Some(source),
+            target,
+        )
+        .expect("translates through semantic layer");
+        String::from_utf8(bytes).expect("utf-8 output")
+    };
+
+    // English -> Russian drops the definite article and present copula while
+    // agreeing the predicate adjective with the Russian noun's grammatical gender.
+    assert_eq!(run("The house is big.", &en, &ru), "Дом большой.");
+    assert_eq!(run("The book is big.", &en, &ru), "Книга большая.");
+
+    // Russian bare predicate -> verbal-predicate targets inserts the present copula.
+    assert_eq!(run("Дом большой.", &ru, &en), "House is big.");
+    assert_eq!(run("Дом большой.", &ru, &es), "Casa es grande.");
+    assert_eq!(run("Дом большой.", &ru, &de), "Haus ist groß.");
+
+    // Negation lowers cleanly across English, Spanish, German, and Russian.
+    assert_eq!(
+        run("The house is not big.", &en, &es),
+        "La casa no es grande."
+    );
+    assert_eq!(
+        run("The house is not big.", &en, &de),
+        "Das Haus ist nicht groß."
+    );
+    assert_eq!(run("The house is not big.", &en, &ru), "Дом не большой.");
+    assert_eq!(run("Дом не большой.", &ru, &en), "House is not big.");
+
+    // Attached Korean josa splits with batchim checking and lowers SOV -> SVO.
+    assert_eq!(run("아이가 책을 읽는다.", &ko, &en), "Child read book.");
+}
+
 // --- helpers -----------------------------------------------------------------
 
 /// A file laid on disk, or a tree of them.
