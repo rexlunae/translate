@@ -47,12 +47,18 @@ struct Direction {
 #[derive(Debug, Clone, Default)]
 pub struct Translator {
     directions: BTreeMap<String, Direction>,
+    /// Whether this translator may resolve shared semantic concepts from
+    /// uast's built-in catalogs without an explicit pairwise `Seal`.
+    builtin_concepts: bool,
 }
 
 impl Translator {
-    /// A translator whose lemma mappings are the built-in table.
+    /// A translator backed by uast's shared concept layer and built-in table.
     pub fn builtin() -> Self {
-        let mut translator = Self::default();
+        let mut translator = Self {
+            directions: BTreeMap::new(),
+            builtin_concepts: true,
+        };
         for (from, into, words) in uast_grammar::translation::BUILTIN_PHRASES {
             let source: Language = from.parse().expect("a language tag");
             let target: Language = into.parse().expect("a language tag");
@@ -81,7 +87,8 @@ impl Translator {
 
     /// Whether there is a direction from `from` into `into`.
     pub fn speaks(&self, from: &Language, into: &Language) -> bool {
-        self.direction(from, into).is_some() || crate::semantic::supports_pair(from, into)
+        self.direction(from, into).is_some()
+            || (self.builtin_concepts && crate::semantic::supports_pair(from, into))
     }
 
     /// Reads `text` into the dependency representation and realizes it in `into`.
@@ -99,7 +106,7 @@ impl Translator {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        crate::semantic::realize(text, from, into, &words)
+        crate::semantic::realize(text, from, into, &words, self.builtin_concepts)
     }
 
     /// `word`, written in `from`, as `into` writes it; `None` when the table

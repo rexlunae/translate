@@ -156,6 +156,7 @@ fn semantic_translation_realizes_articles_in_both_demo_directions() {
     for (source, target, expected) in [
         (ENGLISH, "de", "Das Haus ist groß."),
         (SPANISH, "en", ENGLISH),
+        (SPANISH, "de", "Das Haus ist groß."),
         ("Haus", "en", "House"),
     ] {
         translate()

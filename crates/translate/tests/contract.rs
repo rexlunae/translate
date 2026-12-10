@@ -244,6 +244,43 @@ fn the_semantic_company_phrase_lowers_through_each_builtin_target_profile() {
 }
 
 #[test]
+fn shared_concepts_translate_pairs_without_pairwise_phrase_tables() {
+    let reader = reader();
+    let translator = Translator::builtin();
+    let german: Language = "de".parse().expect("German is registered");
+    let outcome = translate::File::translate_named_bytes(
+        "stdin",
+        SPANISH.as_bytes(),
+        &reader,
+        &translator,
+        None,
+        &german,
+    )
+    .expect("Spanish to German translates through shared concepts");
+    assert_eq!(outcome.bytes(), "Das Haus ist groß.".as_bytes());
+    assert!(outcome.changed());
+
+    let russian: Language = "ru".parse().expect("Russian is registered");
+    for (target_tag, expected) in [("es", "Casa."), ("de", "Haus."), ("ja", "家.")] {
+        let target: Language = target_tag.parse().expect("target tag");
+        let outcome = translate::File::translate_named_bytes(
+            "stdin",
+            "Дом.".as_bytes(),
+            &reader,
+            &translator,
+            Some(&russian),
+            &target,
+        )
+        .expect("Russian word translates via shared concept");
+        assert_eq!(
+            std::str::from_utf8(outcome.bytes()).unwrap(),
+            expected,
+            "ru -> {target_tag}"
+        );
+    }
+}
+
+#[test]
 fn a_tree_whose_language_is_und_is_not_translated() {
     // uast leaves a text it cannot place `und`, and a run of prose with no
     // position in a file cannot be placed either. Nothing is guessed at: the

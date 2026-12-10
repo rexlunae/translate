@@ -11,8 +11,9 @@ pub(crate) fn realize(
     from: &Language,
     into: &Language,
     words: &[(String, String)],
+    use_concepts: bool,
 ) -> Option<String> {
-    if !supports_pair(from, into) && words.is_empty() {
+    if (!use_concepts || !supports_pair(from, into)) && words.is_empty() {
         return None;
     }
     uast_grammar::translation::translate_sentence(text, from.tag(), into.tag(), words)
