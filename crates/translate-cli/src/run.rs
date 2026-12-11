@@ -45,22 +45,60 @@ pub fn main(
     };
 
     let mut loaded_pack_files = LoadedPacks::default();
-    let (translator, reader) = if arguments.packs.is_empty() {
-        (Translator::builtin(), ProseReader::new())
-    } else {
-        let mut store = PackStore::with_builtins();
-        for pack_path in &arguments.packs {
-            if let Err(load_error) = store.load_path(pack_path) {
+    let mut store = PackStore::with_builtins();
+
+    // Load explicit `--pack` files in tier 0 (highest precedence), environment
+    // `TRANSLATE_PACK_DIR` files in tier 1, and default user pack directories
+    // in tier 2. Individual files are expanded and deduplicated across all
+    // sources so overlapping `--pack` and discovered directories never load
+    // or double-count the same pack file twice.
+    let mut tiered_sources: Vec<(usize, PathBuf, bool)> = arguments
+        .packs
+        .iter()
+        .cloned()
+        .map(|path| (0, path, true))
+        .collect();
+    if !arguments.no_default_packs {
+        tiered_sources.extend(
+            env_pack_paths(environment)
+                .into_iter()
+                .map(|path| (1, path, true)),
+        );
+        tiered_sources.extend(
+            default_pack_dirs(environment)
+                .into_iter()
+                .map(|path| (2, path, false)),
+        );
+    }
+
+    for (tier, source_path, must_exist) in tiered_sources {
+        let files = match expand_pack_files(&source_path, must_exist) {
+            Ok(files) => files,
+            Err(load_error) => {
                 let _ = writeln!(error, "translate: {load_error}");
                 return ExitCode::from(FAILED);
             }
-            loaded_pack_files.record(pack_path);
+        };
+        for file in files {
+            if loaded_pack_files.contains(&file) {
+                continue;
+            }
+            if let Err(load_error) = store.load_file_in_tier(tier, &file) {
+                let _ = writeln!(error, "translate: {load_error}");
+                return ExitCode::from(FAILED);
+            }
+            loaded_pack_files.insert_file(&file);
         }
+    }
+
+    let (translator, reader) = if store.has_loaded_packs() {
         let store = Arc::new(store);
         (
             Translator::builtin().with_packs(Arc::clone(&store)),
             ProseReader::with_packs(store),
         )
+    } else {
+        (Translator::builtin(), ProseReader::new())
     };
     let code = if arguments.paths.is_empty() {
         stream(input, &target, &arguments, out, error, &reader, &translator)
@@ -398,6 +436,85 @@ fn passthrough_loaded_pack(
     }
 }
 
+/// Expands a pack file or directory path into individual sorted `*.json` pack
+/// files, matching `PackStore::load_dir` order and filtering. When `must_exist`
+/// is `false` (for default user pack directories), a missing directory yields
+/// an empty list rather than an error.
+fn expand_pack_files(path: &Path, must_exist: bool) -> Result<Vec<PathBuf>, String> {
+    if !must_exist && !path.is_dir() {
+        return Ok(Vec::new());
+    }
+    if path.is_dir() {
+        let entries = std::fs::read_dir(path)
+            .map_err(|err| format!("cannot read pack directory {}: {err}", path.display()))?;
+        let mut files = Vec::new();
+        for entry in entries {
+            let entry = entry.map_err(|err| {
+                format!("cannot inspect pack directory {}: {err}", path.display())
+            })?;
+            let child = entry.path();
+            if child.is_file()
+                && child
+                    .extension()
+                    .and_then(std::ffi::OsStr::to_str)
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+            {
+                files.push(child);
+            }
+        }
+        files.sort();
+        Ok(files)
+    } else {
+        Ok(vec![path.to_path_buf()])
+    }
+}
+
+/// Paths configured in `TRANSLATE_PACK_DIR` (using the platform path-list
+/// separator, `:` on Unix and `;` on Windows). Empty entries are ignored.
+fn env_pack_paths(environment: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
+    let Some(raw) = environment("TRANSLATE_PACK_DIR") else {
+        return Vec::new();
+    };
+    if raw.trim().is_empty() {
+        return Vec::new();
+    }
+    std::env::split_paths(&raw)
+        .filter(|path| !path.as_os_str().is_empty())
+        .collect()
+}
+
+/// Platform default directories for automatically discovered user language
+/// packs. Missing directories are skipped quietly by the caller.
+fn default_pack_dirs(environment: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(xdg) = environment("XDG_DATA_HOME").filter(|v| !v.is_empty()) {
+        dirs.push(PathBuf::from(xdg).join("translate").join("packs"));
+    } else if let Some(home) = environment("HOME").filter(|v| !v.is_empty()) {
+        dirs.push(
+            PathBuf::from(&home)
+                .join(".local")
+                .join("share")
+                .join("translate")
+                .join("packs"),
+        );
+    }
+    #[cfg(target_os = "macos")]
+    if let Some(home) = environment("HOME").filter(|v| !v.is_empty()) {
+        dirs.push(
+            PathBuf::from(home)
+                .join("Library")
+                .join("Application Support")
+                .join("translate")
+                .join("packs"),
+        );
+    }
+    #[cfg(target_os = "windows")]
+    if let Some(appdata) = environment("APPDATA").filter(|v| !v.is_empty()) {
+        dirs.push(PathBuf::from(appdata).join("translate").join("packs"));
+    }
+    dirs
+}
+
 /// Tracks loaded JSON pack files by both canonical path and (on Unix)
 /// filesystem identity `(dev, ino)` so symlinks and hard links cannot bypass
 /// pack-overwrite protection.
@@ -409,26 +526,6 @@ struct LoadedPacks {
 }
 
 impl LoadedPacks {
-    fn record(&mut self, pack_path: &Path) {
-        if pack_path.is_dir() {
-            if let Ok(entries) = std::fs::read_dir(pack_path) {
-                for entry in entries.flatten() {
-                    let path = entry.path();
-                    if path.is_file()
-                        && path
-                            .extension()
-                            .and_then(std::ffi::OsStr::to_str)
-                            .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
-                    {
-                        self.insert_file(&path);
-                    }
-                }
-            }
-        } else {
-            self.insert_file(pack_path);
-        }
-    }
-
     fn insert_file(&mut self, path: &Path) {
         if let Ok(canonical) = std::fs::canonicalize(path) {
             self.paths.insert(canonical);
