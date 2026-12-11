@@ -1247,14 +1247,24 @@ fn questions_quoted_clauses_and_degree_adverbials_translate_end_to_end() {
         .success()
         .stdout("Why can child not say \"house is big\" more quietly?");
 
-    // Quoted Japanese question keeps inner `?` inside the closing English quote (`big?".`).
+    // Quoted Japanese question keeps inner `?` inside the closing English quote
+    // and suppresses the redundant trailing period (`big?"`), while preserving
+    // the matrix period when further words follow (`"is house big?" quietly.`).
     translate()
         .env("TRANSLATE_PACK_DIR", &packs)
         .args(["--lang", "en"])
         .write_stdin("子供は「家は大きいか？」と言う。")
         .assert()
         .success()
-        .stdout("Child says \"is house big?\".");
+        .stdout("Child says \"is house big?\"");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は静かに「家は大きいか？」と言う。")
+        .assert()
+        .success()
+        .stdout("Child says \"is house big?\" quietly.");
 }
 
 #[test]
