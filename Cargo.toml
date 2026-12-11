@@ -12,9 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to open PR rexlunae/uast#453 (LanguagePack / PackStore pipeline,
-# building on #451 and #452) until the next crates.io release.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "da1a652", default-features = false, features = [
+# Pinned to rexlunae/uast main (includes #451-#454 and #456: shared ConceptId
+# layer, 8,258-language registry, LanguagePack / PackStore, structural copula /
+# article transfer, negation, Korean josa & affix morphology) until the next
+# crates.io release.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "6fea473", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
