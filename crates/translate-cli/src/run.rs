@@ -5,13 +5,15 @@
 //! environment, the three streams — so the behaviour a shell sees is the
 //! behaviour the tests drive.
 
+use std::collections::HashSet;
 use std::ffi::OsString;
 use std::io::{Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use clap::Parser as _;
-use translate::{File, Language, Outcome, ProseReader, Translator};
+use translate::{File, Language, Outcome, PackStore, ProseReader, Translator};
 
 use crate::cli::Arguments;
 
@@ -42,12 +44,36 @@ pub fn main(
         return ExitCode::from(USAGE);
     };
 
-    let translator = Translator::builtin();
-    let reader = ProseReader::new();
+    let mut loaded_pack_files = LoadedPacks::default();
+    let (translator, reader) = if arguments.packs.is_empty() {
+        (Translator::builtin(), ProseReader::new())
+    } else {
+        let mut store = PackStore::with_builtins();
+        for pack_path in &arguments.packs {
+            if let Err(load_error) = store.load_path(pack_path) {
+                let _ = writeln!(error, "translate: {load_error}");
+                return ExitCode::from(FAILED);
+            }
+            loaded_pack_files.record(pack_path);
+        }
+        let store = Arc::new(store);
+        (
+            Translator::builtin().with_packs(Arc::clone(&store)),
+            ProseReader::with_packs(store),
+        )
+    };
     let code = if arguments.paths.is_empty() {
         stream(input, &target, &arguments, out, error, &reader, &translator)
     } else {
-        paths(&arguments, &target, out, error, &reader, &translator)
+        paths(
+            &arguments,
+            &target,
+            out,
+            error,
+            &reader,
+            &translator,
+            &loaded_pack_files,
+        )
     };
     ExitCode::from(code)
 }
@@ -99,6 +125,7 @@ fn paths(
     error: &mut dyn Write,
     reader: &ProseReader,
     translator: &Translator,
+    loaded_pack_files: &LoadedPacks,
 ) -> u8 {
     if arguments.output.is_some() && arguments.paths.len() > 1 {
         let _ = writeln!(
@@ -108,9 +135,29 @@ fn paths(
         );
         return USAGE;
     }
+    if let Some(output) = &arguments.output
+        && loaded_pack_files.contains(output)
+    {
+        return report(
+            error,
+            &format!(
+                "{}: refuses to overwrite loaded language pack",
+                output.display()
+            ),
+        );
+    }
     let mut code = 0;
     for path in &arguments.paths {
-        let this = one(path, arguments, target, out, error, reader, translator);
+        let this = one(
+            path,
+            arguments,
+            target,
+            out,
+            error,
+            reader,
+            translator,
+            loaded_pack_files,
+        );
         // Every path is tried; an I/O failure outranks an unchanged result.
         if this == FAILED || (this != 0 && code == 0) {
             code = this;
@@ -129,6 +176,7 @@ fn one(
     error: &mut dyn Write,
     reader: &ProseReader,
     translator: &Translator,
+    loaded_pack_files: &LoadedPacks,
 ) -> u8 {
     if !path.exists() {
         return report(
@@ -136,7 +184,11 @@ fn one(
             &format!("{}: no such file or directory", path.display()),
         );
     }
-    let results = if path.is_dir() {
+    let is_dir = path.is_dir();
+    if !is_dir && loaded_pack_files.contains(path) {
+        return passthrough_loaded_pack(path, arguments, out, error);
+    }
+    let results = if is_dir {
         translate::tree_results_with_source(
             path,
             reader,
@@ -162,7 +214,12 @@ fn one(
     };
     let mut code = 0;
     let mut outcomes = Vec::new();
+    let mut skipped_packs = 0usize;
     for (file, result) in results {
+        if loaded_pack_files.contains(&file) {
+            skipped_packs += 1;
+            continue;
+        }
         match result {
             Ok(outcome) => outcomes.push(outcome),
             Err(failure) => {
@@ -183,6 +240,16 @@ fn one(
             code = this;
         }
     }
+    if is_dir && outcomes.is_empty() && skipped_packs > 0 && code == 0 {
+        let _ = writeln!(
+            error,
+            "{}: skipped {skipped_packs} loaded language pack(s); no files translated",
+            path.display()
+        );
+        if !arguments.allow_unchanged {
+            code = UNCHANGED;
+        }
+    }
     if arguments.dry_run {
         return code;
     }
@@ -191,7 +258,7 @@ fn one(
     } else if code == FAILED {
         Ok(())
     } else {
-        emit(&outcomes, arguments, out, error)
+        emit(&outcomes, is_dir, arguments, out, error)
     };
     // A write failure outranks a "nothing translated" report: the file did not
     // get wherever it was meant to go.
@@ -211,6 +278,7 @@ fn one(
 ///   beside each source would modify a tree the user only asked about.
 fn emit(
     outcomes: &[Outcome],
+    is_dir: bool,
     arguments: &Arguments,
     out: &mut dyn Write,
     error: &mut dyn Write,
@@ -221,6 +289,9 @@ fn emit(
         };
         return std::fs::write(output, outcome.bytes())
             .map_err(|io_error| report(error, &format!("{}: {io_error}", output.display())));
+    }
+    if is_dir {
+        return Ok(());
     }
     let [single] = outcomes else {
         return Ok(());
@@ -291,4 +362,104 @@ fn report_runs(error: &mut dyn Write, arguments: &Arguments, outcome: &Outcome) 
 fn report(error: &mut dyn Write, message: &str) -> u8 {
     let _ = writeln!(error, "translate: {message}");
     FAILED
+}
+
+/// Reports a directly named loaded pack as skipped and honors the unchanged
+/// passthrough contract for stdout or a separate `--output` destination.
+fn passthrough_loaded_pack(
+    path: &Path,
+    arguments: &Arguments,
+    out: &mut dyn Write,
+    error: &mut dyn Write,
+) -> u8 {
+    let _ = writeln!(error, "{}: skipped (loaded language pack)", path.display());
+    let code = if arguments.allow_unchanged {
+        0
+    } else {
+        UNCHANGED
+    };
+    if arguments.dry_run || arguments.in_place {
+        return code;
+    }
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(io_error) => return report(error, &format!("{}: {io_error}", path.display())),
+    };
+    let write = if let Some(output) = &arguments.output {
+        std::fs::write(output, &bytes)
+            .map_err(|io_error| report(error, &format!("{}: {io_error}", output.display())))
+    } else {
+        out.write_all(&bytes)
+            .map_err(|io_error| report(error, &format!("standard output: {io_error}")))
+    };
+    match write {
+        Err(failure) => failure,
+        Ok(()) => code,
+    }
+}
+
+/// Tracks loaded JSON pack files by both canonical path and (on Unix)
+/// filesystem identity `(dev, ino)` so symlinks and hard links cannot bypass
+/// pack-overwrite protection.
+#[derive(Default)]
+struct LoadedPacks {
+    paths: HashSet<PathBuf>,
+    #[cfg(unix)]
+    file_ids: HashSet<(u64, u64)>,
+}
+
+impl LoadedPacks {
+    fn record(&mut self, pack_path: &Path) {
+        if pack_path.is_dir() {
+            if let Ok(entries) = std::fs::read_dir(pack_path) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_file()
+                        && path
+                            .extension()
+                            .and_then(std::ffi::OsStr::to_str)
+                            .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+                    {
+                        self.insert_file(&path);
+                    }
+                }
+            }
+        } else {
+            self.insert_file(pack_path);
+        }
+    }
+
+    fn insert_file(&mut self, path: &Path) {
+        if let Ok(canonical) = std::fs::canonicalize(path) {
+            self.paths.insert(canonical);
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt as _;
+            if let Ok(meta) = std::fs::metadata(path) {
+                self.file_ids.insert((meta.dev(), meta.ino()));
+            }
+        }
+    }
+
+    fn contains(&self, path: &Path) -> bool {
+        if self.paths.is_empty() {
+            #[cfg(unix)]
+            if self.file_ids.is_empty() {
+                return false;
+            }
+            #[cfg(not(unix))]
+            return false;
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt as _;
+            if let Ok(meta) = std::fs::metadata(path)
+                && self.file_ids.contains(&(meta.dev(), meta.ino()))
+            {
+                return true;
+            }
+        }
+        std::fs::canonicalize(path).is_ok_and(|canonical| self.paths.contains(&canonical))
+    }
 }

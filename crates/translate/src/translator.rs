@@ -11,8 +11,9 @@
 //! left intact.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
-use uast_grammar::{Number, NumberFormat};
+use uast_grammar::{Number, NumberFormat, PackStore};
 
 use crate::Language;
 use crate::ancestry::Seal;
@@ -25,8 +26,10 @@ struct Direction {
     numbers: NumberFormat,
     /// The target's, so `3,775.56` is written `3.775,56`.
     into_numbers: NumberFormat,
-    /// The words sealed for this direction, by lowercased source spelling.
-    words: BTreeMap<String, String>,
+    /// Built-in demo phrases for this direction, by lowercased source spelling.
+    builtin_words: BTreeMap<String, String>,
+    /// Caller-sealed overrides for this direction, by lowercased source spelling.
+    sealed_words: BTreeMap<String, String>,
 }
 
 /// Translates lemmas in uast's dependency representation, then lowers the
@@ -50,6 +53,8 @@ pub struct Translator {
     /// Whether this translator may resolve shared semantic concepts from
     /// uast's built-in catalogs without an explicit pairwise `Seal`.
     builtin_concepts: bool,
+    /// Optional external language packs loaded at runtime.
+    packs: Option<Arc<PackStore>>,
 }
 
 impl Translator {
@@ -58,13 +63,30 @@ impl Translator {
         let mut translator = Self {
             directions: BTreeMap::new(),
             builtin_concepts: true,
+            packs: None,
         };
         for (from, into, words) in uast_grammar::translation::BUILTIN_PHRASES {
             let source: Language = from.parse().expect("a language tag");
             let target: Language = into.parse().expect("a language tag");
-            translator = translator.seal(Seal::of(source, target, words.iter().copied()));
+            let key = format!("{}-{}", source.as_str(), target.as_str());
+            let direction = translator
+                .directions
+                .entry(key)
+                .or_insert_with(|| Direction::new(&source, &target));
+            for &(from_word, into_word) in *words {
+                direction
+                    .builtin_words
+                    .insert(from_word.to_lowercase(), into_word.to_string());
+            }
         }
         translator
+    }
+
+    /// Attaches a [`PackStore`] of external language packs for analysis and
+    /// realization across additional or extended languages.
+    pub fn with_packs(mut self, packs: Arc<PackStore>) -> Self {
+        self.packs = Some(packs);
+        self
     }
 
     /// Seals words into the translator.
@@ -79,7 +101,7 @@ impl Translator {
                 .entry(pair.key())
                 .or_insert_with(|| Direction::new(&pair.from, &pair.into));
             for (source, target) in words {
-                direction.words.insert(source.to_lowercase(), target);
+                direction.sealed_words.insert(source.to_lowercase(), target);
             }
         }
         self
@@ -88,6 +110,10 @@ impl Translator {
     /// Whether there is a direction from `from` into `into`.
     pub fn speaks(&self, from: &Language, into: &Language) -> bool {
         self.direction(from, into).is_some()
+            || self
+                .packs
+                .as_ref()
+                .is_some_and(|packs| packs.supports_pair(from.tag(), into.tag()))
             || (self.builtin_concepts && crate::semantic::supports_pair(from, into))
     }
 
@@ -96,17 +122,24 @@ impl Translator {
     /// Unsupported text is left to the caller to report as untranslated; it
     /// is never rewritten by substituting surface tokens.
     pub(crate) fn realize(&self, text: &str, from: &Language, into: &Language) -> Option<String> {
-        let words = self
+        let sealed_words = self
             .direction(from, into)
-            .map(|direction| {
-                direction
-                    .words
-                    .iter()
-                    .map(|(source, target)| (source.clone(), target.clone()))
-                    .collect::<Vec<_>>()
-            })
+            .map(Direction::sealed_pairs)
             .unwrap_or_default();
-        crate::semantic::realize(text, from, into, &words, self.builtin_concepts)
+        let all_words = self
+            .direction(from, into)
+            .map(Direction::all_pairs)
+            .unwrap_or_default();
+        if let Some(packs) = &self.packs {
+            // Resolve loaded pack vocabulary through the shared concept layer
+            // with caller-sealed overrides first, falling back to built-in demo
+            // phrases only when the concept path cannot realize the sentence.
+            return packs
+                .translate_sentence(text, from.tag(), into.tag(), &sealed_words)
+                .or_else(|_| packs.translate_sentence(text, from.tag(), into.tag(), &all_words))
+                .ok();
+        }
+        crate::semantic::realize(text, from, into, &all_words, self.builtin_concepts)
     }
 
     /// `word`, written in `from`, as `into` writes it; `None` when the table
@@ -118,9 +151,8 @@ impl Translator {
         let direction = self.direction(from, into)?;
         let lower = word.to_lowercase();
         let written = direction
-            .words
-            .get(&lower)
-            .or_else(|| crate::lemma::lemma(&lower).and_then(|lemma| direction.words.get(lemma)))?;
+            .lookup(&lower)
+            .or_else(|| crate::lemma::lemma(&lower).and_then(|lemma| direction.lookup(lemma)))?;
         Some(case_of(written, word))
     }
 
@@ -160,8 +192,30 @@ impl Direction {
         Self {
             numbers: crate::profiles::number_format(from),
             into_numbers: crate::profiles::number_format(into),
-            words: BTreeMap::new(),
+            builtin_words: BTreeMap::new(),
+            sealed_words: BTreeMap::new(),
         }
+    }
+
+    fn lookup(&self, key: &str) -> Option<&String> {
+        self.sealed_words
+            .get(key)
+            .or_else(|| self.builtin_words.get(key))
+    }
+
+    fn sealed_pairs(&self) -> Vec<(String, String)> {
+        self.sealed_words
+            .iter()
+            .map(|(source, target)| (source.clone(), target.clone()))
+            .collect()
+    }
+
+    fn all_pairs(&self) -> Vec<(String, String)> {
+        let mut merged = self.builtin_words.clone();
+        for (source, target) in &self.sealed_words {
+            merged.insert(source.clone(), target.clone());
+        }
+        merged.into_iter().collect()
     }
 }
 

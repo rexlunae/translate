@@ -23,6 +23,11 @@ pub struct Arguments {
     #[arg(long, value_name = "TAG")]
     pub source: Option<Language>,
 
+    /// External JSON language pack file or directory of `*.json` packs to load
+    /// (may be repeated).
+    #[arg(long = "pack", value_name = "PATH")]
+    pub packs: Vec<PathBuf>,
+
     /// Write the result here instead of beside the input. Only for one PATH
     /// that is a file.
     #[arg(short, long, value_name = "PATH")]
