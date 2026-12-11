@@ -16,7 +16,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # conjugation & DP lattice segmentation, cross-lingual clause transfer,
 # English do-support & potential modality, OMW tab importer) until merged
 # and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "59bfb8e", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "1ee5b3d", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
