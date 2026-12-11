@@ -135,6 +135,17 @@ fn paths(
         );
         return USAGE;
     }
+    if let Some(output) = &arguments.output
+        && is_loaded_pack_file(output, loaded_pack_files)
+    {
+        return report(
+            error,
+            &format!(
+                "{}: refuses to overwrite loaded language pack",
+                output.display()
+            ),
+        );
+    }
     let mut code = 0;
     for path in &arguments.paths {
         let this = one(
@@ -173,15 +184,11 @@ fn one(
             &format!("{}: no such file or directory", path.display()),
         );
     }
-    if !path.is_dir() && is_loaded_pack_file(path, loaded_pack_files) {
-        let _ = writeln!(error, "{}: skipped (loaded language pack)", path.display());
-        return if arguments.allow_unchanged {
-            0
-        } else {
-            UNCHANGED
-        };
+    let is_dir = path.is_dir();
+    if !is_dir && is_loaded_pack_file(path, loaded_pack_files) {
+        return passthrough_loaded_pack(path, arguments, out, error);
     }
-    let results = if path.is_dir() {
+    let results = if is_dir {
         translate::tree_results_with_source(
             path,
             reader,
@@ -207,8 +214,10 @@ fn one(
     };
     let mut code = 0;
     let mut outcomes = Vec::new();
+    let mut skipped_packs = 0usize;
     for (file, result) in results {
         if is_loaded_pack_file(&file, loaded_pack_files) {
+            skipped_packs += 1;
             continue;
         }
         match result {
@@ -231,6 +240,16 @@ fn one(
             code = this;
         }
     }
+    if is_dir && outcomes.is_empty() && skipped_packs > 0 && code == 0 {
+        let _ = writeln!(
+            error,
+            "{}: skipped {skipped_packs} loaded language pack(s); no files translated",
+            path.display()
+        );
+        if !arguments.allow_unchanged {
+            code = UNCHANGED;
+        }
+    }
     if arguments.dry_run {
         return code;
     }
@@ -239,7 +258,7 @@ fn one(
     } else if code == FAILED {
         Ok(())
     } else {
-        emit(&outcomes, arguments, out, error)
+        emit(&outcomes, is_dir, arguments, out, error)
     };
     // A write failure outranks a "nothing translated" report: the file did not
     // get wherever it was meant to go.
@@ -259,6 +278,7 @@ fn one(
 ///   beside each source would modify a tree the user only asked about.
 fn emit(
     outcomes: &[Outcome],
+    is_dir: bool,
     arguments: &Arguments,
     out: &mut dyn Write,
     error: &mut dyn Write,
@@ -269,6 +289,9 @@ fn emit(
         };
         return std::fs::write(output, outcome.bytes())
             .map_err(|io_error| report(error, &format!("{}: {io_error}", output.display())));
+    }
+    if is_dir {
+        return Ok(());
     }
     let [single] = outcomes else {
         return Ok(());
@@ -339,6 +362,40 @@ fn report_runs(error: &mut dyn Write, arguments: &Arguments, outcome: &Outcome) 
 fn report(error: &mut dyn Write, message: &str) -> u8 {
     let _ = writeln!(error, "translate: {message}");
     FAILED
+}
+
+/// Reports a directly named loaded pack as skipped and honors the unchanged
+/// passthrough contract for stdout or a separate `--output` destination.
+fn passthrough_loaded_pack(
+    path: &Path,
+    arguments: &Arguments,
+    out: &mut dyn Write,
+    error: &mut dyn Write,
+) -> u8 {
+    let _ = writeln!(error, "{}: skipped (loaded language pack)", path.display());
+    let code = if arguments.allow_unchanged {
+        0
+    } else {
+        UNCHANGED
+    };
+    if arguments.dry_run || arguments.in_place {
+        return code;
+    }
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(io_error) => return report(error, &format!("{}: {io_error}", path.display())),
+    };
+    let write = if let Some(output) = &arguments.output {
+        std::fs::write(output, &bytes)
+            .map_err(|io_error| report(error, &format!("{}: {io_error}", output.display())))
+    } else {
+        out.write_all(&bytes)
+            .map_err(|io_error| report(error, &format!("standard output: {io_error}")))
+    };
+    match write {
+        Err(failure) => failure,
+        Ok(()) => code,
+    }
 }
 
 /// Records the canonical paths of every JSON pack file loaded from `pack_path`

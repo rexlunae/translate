@@ -561,8 +561,7 @@ fn standard_input_is_read_to_its_end_not_sampled() {
         .stdout(format!("{SPANISH}\n{SPANISH}\n"));
 }
 
-#[test]
-fn external_language_pack_adds_a_new_language_to_the_cli() {
+fn write_italian_test_pack(dir: &std::path::Path) -> std::path::PathBuf {
     use uast_grammar::{
         Agreement, CaseMarking, ClauseOrder, FeatureName, LanguagePack, LanguageProfile,
         Linearization, NullSubject, NumberFormat, Orthography, PackMetadata, Rule, Side, UPos,
@@ -574,7 +573,7 @@ fn external_language_pack_adds_a_new_language_to_the_cli() {
         Rule::after(UniversalRelation::Amod, 1),
     ];
     rules.extend(LanguageProfile::english().order.rules);
-    let fr_profile = LanguageProfile {
+    let it_profile = LanguageProfile {
         order: Linearization::new(rules, Side::After),
         agreement: Agreement::new(
             &[FeatureName::GENDER, FeatureName::NUMBER],
@@ -583,7 +582,7 @@ fn external_language_pack_adds_a_new_language_to_the_cli() {
         .taking_from(&[(UniversalRelation::Nsubj, UPos::Adj)]),
         suffixes: Vec::new(),
         fusions: Vec::new(),
-        relatives: vec!["que".to_string(), "qui".to_string()],
+        relatives: vec!["che".to_string()],
         case: Vec::new(),
         null_subject: NullSubject::when(&["Mood=Imp"]),
         clause_order: ClauseOrder::SubjectFirst,
@@ -597,83 +596,65 @@ fn external_language_pack_adds_a_new_language_to_the_cli() {
         ..LanguageProfile::spanish()
     };
     let mut pack = LanguagePack::new(PackMetadata {
-        name: "French CLI Test Pack".to_string(),
-        language: "fr".parse().expect("fr tag"),
+        name: "Italian CLI Test Pack".to_string(),
+        language: "it".parse().expect("it tag"),
         version: "0.1.0".to_string(),
         license: "CC-BY-SA-4.0".to_string(),
         source: None,
     })
-    .with_profile(fr_profile);
+    .with_profile(it_profile);
     pack.import_unimorph(
-        "le\tle\tDET;MASC;SG\n\
-         le\tla\tDET;FEM;SG\n\
-         maison\tmaison\tN;FEM;SG\n\
-         être\test\tAUX;IND;PRS;3;SG\n\
-         grand\tgrand\tADJ;MASC;SG\n\
-         grand\tgrande\tADJ;FEM;SG\n",
+        "il\til\tDET;MASC;SG\n\
+         il\tla\tDET;FEM;SG\n\
+         dimora\tdimora\tN;FEM;SG\n\
+         essere\tè\tAUX;IND;PRS;3;SG\n\
+         vasto\tvasto\tADJ;MASC;SG\n\
+         vasto\tvasta\tADJ;FEM;SG\n",
     )
     .expect("unimorph");
     pack.import_concept_tsv(
-        "le\tuast:definite_article\tDET\n\
-         maison\tuast:house\tNOUN\n\
-         être\tuast:copula\tAUX\n\
-         grand\tuast:big\tADJ\n",
+        "il\tuast:definite_article\tDET\n\
+         dimora\tuast:house\tNOUN\n\
+         essere\tuast:copula\tAUX\n\
+         vasto\tuast:big\tADJ\n",
     )
     .expect("concepts");
 
-    let dir = TempDir::new().expect("temp dir");
-    let pack_file = dir.path().join("fr.json");
+    let pack_file = dir.join("it.json");
     pack.write_file(&pack_file).expect("writes pack");
+    pack_file
+}
 
-    // Translate English -> French using the external pack.
+#[test]
+fn external_language_pack_adds_a_new_language_to_the_cli() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    let dir = TempDir::new().expect("temp dir");
+    let pack_file = write_italian_test_pack(dir.path());
+
+    // Translate English -> Italian using the external pack.
     translate()
-        .args(["--pack", pack_file.to_str().unwrap(), "--lang", "fr"])
+        .args(["--pack", pack_file.to_str().unwrap(), "--lang", "it"])
         .write_stdin(ENGLISH)
         .assert()
         .success()
-        .stdout("La maison est grande.");
+        .stdout("La dimora è vasta.");
 
-    // Auto-detect French from the loaded pack directory and translate to German.
+    // Auto-detect Italian from the loaded pack directory and translate to German.
     translate()
         .args(["--pack", dir.path().to_str().unwrap(), "--lang", "de"])
-        .write_stdin("La maison est grande.")
+        .write_stdin("La dimora è vasta.")
         .assert()
         .success()
         .stdout("Das Haus ist groß.");
 
     // Missing pack path fails with exit status 1.
     translate()
-        .args(["--pack", "/nonexistent/pack.json", "--lang", "fr"])
+        .args(["--pack", "/nonexistent/pack.json", "--lang", "it"])
         .write_stdin(ENGLISH)
         .assert()
         .code(1)
         .stderr(predicate::str::contains("cannot read language pack"));
-
-    // In-place translation of a directory containing a loaded pack must leave
-    // the pack file byte-for-byte intact while translating sibling prose files.
-    let original_pack_bytes = std::fs::read(&pack_file).expect("reads pack bytes");
-    let prose_file = dir.path().join("notes.txt");
-    std::fs::write(&prose_file, ENGLISH).expect("writes prose file");
-    translate()
-        .args([
-            "--pack",
-            pack_file.to_str().unwrap(),
-            "--lang",
-            "fr",
-            "--in-place",
-            dir.path().to_str().unwrap(),
-        ])
-        .assert()
-        .success();
-    assert_eq!(
-        std::fs::read_to_string(&prose_file).expect("reads translated prose"),
-        "La maison est grande."
-    );
-    assert_eq!(
-        std::fs::read(&pack_file).expect("reads pack bytes after in-place"),
-        original_pack_bytes,
-        "loaded language pack must never be overwritten in place"
-    );
 
     // Loading a Russian vocabulary pack must not disable built-in Russian LLC translation.
     let mut ru_pack = LanguagePack::new(PackMetadata {
@@ -743,4 +724,131 @@ fn russian_copular_negation_and_attached_korean_translate_end_to_end() {
         .assert()
         .success()
         .stdout("Child read book.");
+}
+
+#[test]
+fn loaded_pack_passthrough_and_directory_skip_edge_cases() {
+    let dir = TempDir::new().expect("temp dir");
+    let pack_file = write_italian_test_pack(dir.path());
+    let original_pack_bytes = std::fs::read(&pack_file).expect("reads pack bytes");
+
+    // A pack-only directory reports unchanged (exit 3) without --allow-unchanged,
+    // and succeeds with --allow-unchanged.
+    translate()
+        .args([
+            "--pack",
+            dir.path().to_str().unwrap(),
+            "--lang",
+            "it",
+            "--in-place",
+            dir.path().to_str().unwrap(),
+        ])
+        .assert()
+        .code(3)
+        .stderr(predicate::str::contains("no files translated"));
+    translate()
+        .args([
+            "--pack",
+            dir.path().to_str().unwrap(),
+            "--lang",
+            "it",
+            "--allow-unchanged",
+            "--in-place",
+            dir.path().to_str().unwrap(),
+        ])
+        .assert()
+        .success();
+
+    // Passing a loaded pack file directly honors the unchanged-file passthrough
+    // contract for stdout and a separate --output destination, while refusing to
+    // overwrite the loaded pack itself.
+    let copy_path = dir.path().join("copy.json");
+    translate()
+        .args([
+            "--pack",
+            pack_file.to_str().unwrap(),
+            "--lang",
+            "it",
+            "--allow-unchanged",
+            "--output",
+            copy_path.to_str().unwrap(),
+            pack_file.to_str().unwrap(),
+        ])
+        .assert()
+        .success()
+        .stderr(predicate::str::contains("skipped (loaded language pack)"));
+    assert_eq!(
+        std::fs::read(&copy_path).expect("reads copied pack"),
+        original_pack_bytes
+    );
+    std::fs::remove_file(&copy_path).expect("removes temporary copy");
+
+    translate()
+        .args([
+            "--pack",
+            pack_file.to_str().unwrap(),
+            "--lang",
+            "it",
+            "--allow-unchanged",
+            pack_file.to_str().unwrap(),
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::eq(original_pack_bytes.as_slice()))
+        .stderr(predicate::str::contains("skipped (loaded language pack)"));
+
+    translate()
+        .args([
+            "--pack",
+            pack_file.to_str().unwrap(),
+            "--lang",
+            "it",
+            "--output",
+            pack_file.to_str().unwrap(),
+            pack_file.to_str().unwrap(),
+        ])
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains(
+            "refuses to overwrite loaded language pack",
+        ));
+
+    // A report-only directory scan containing one loaded pack and one document
+    // must not print that document's text to stdout.
+    let prose_file = dir.path().join("notes.txt");
+    std::fs::write(&prose_file, ENGLISH).expect("writes prose file");
+    translate()
+        .args([
+            "--pack",
+            pack_file.to_str().unwrap(),
+            "--lang",
+            "it",
+            dir.path().to_str().unwrap(),
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::is_empty());
+
+    // In-place translation of a directory containing a loaded pack leaves the
+    // pack file byte-for-byte intact while translating sibling prose files.
+    translate()
+        .args([
+            "--pack",
+            pack_file.to_str().unwrap(),
+            "--lang",
+            "it",
+            "--in-place",
+            dir.path().to_str().unwrap(),
+        ])
+        .assert()
+        .success();
+    assert_eq!(
+        std::fs::read_to_string(&prose_file).expect("reads translated prose"),
+        "La dimora è vasta."
+    );
+    assert_eq!(
+        std::fs::read(&pack_file).expect("reads pack bytes after in-place"),
+        original_pack_bytes,
+        "loaded language pack must never be overwritten in place"
+    );
 }
