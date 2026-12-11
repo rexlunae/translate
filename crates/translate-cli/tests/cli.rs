@@ -852,3 +852,68 @@ fn loaded_pack_passthrough_and_directory_skip_edge_cases() {
         "loaded language pack must never be overwritten in place"
     );
 }
+
+#[test]
+fn external_pack_overrides_builtin_french_vocabulary_and_blocks_hard_link_overwrite() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    let dir = TempDir::new().expect("temp dir");
+    let it_pack_file = write_italian_test_pack(dir.path());
+
+    // A French pack binding `uast:house` to `demeure` must take precedence over
+    // built-in `maison` rather than being shadowed by built-in demo phrases.
+    let mut fr_pack = LanguagePack::new(PackMetadata {
+        name: "French Override Pack".to_string(),
+        language: "fr".parse().expect("fr tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: None,
+    });
+    fr_pack
+        .import_unimorph("demeure\tdemeure\tN;FEM;SG\n")
+        .expect("french unimorph");
+    fr_pack
+        .import_concept_tsv("demeure\tuast:house\tNOUN\n")
+        .expect("french concept");
+    let fr_pack_file = dir.path().join("fr.json");
+    fr_pack.write_file(&fr_pack_file).expect("writes fr pack");
+
+    translate()
+        .args(["--pack", fr_pack_file.to_str().unwrap(), "--lang", "fr"])
+        .write_stdin(ENGLISH)
+        .assert()
+        .success()
+        .stdout("La demeure est grande.");
+
+    // A hard link aliasing another loaded pack must be refused as an `--output`
+    // destination before truncating the target pack.
+    #[cfg(unix)]
+    {
+        let original_fr_bytes = std::fs::read(&fr_pack_file).expect("reads fr pack");
+        let hard_link = dir.path().join("french-copy.json");
+        std::fs::hard_link(&fr_pack_file, &hard_link).expect("creates hard link");
+        translate()
+            .args([
+                "--pack",
+                it_pack_file.to_str().unwrap(),
+                "--pack",
+                fr_pack_file.to_str().unwrap(),
+                "--lang",
+                "fr",
+                "--allow-unchanged",
+                "--output",
+                hard_link.to_str().unwrap(),
+                it_pack_file.to_str().unwrap(),
+            ])
+            .assert()
+            .code(1)
+            .stderr(predicate::str::contains(
+                "refuses to overwrite loaded language pack",
+            ));
+        assert_eq!(
+            std::fs::read(&fr_pack_file).expect("reads fr pack after refusal"),
+            original_fr_bytes,
+            "hard-linked loaded pack must remain intact"
+        );
+    }
+}

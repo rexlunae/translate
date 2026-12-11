@@ -44,7 +44,7 @@ pub fn main(
         return ExitCode::from(USAGE);
     };
 
-    let mut loaded_pack_files = HashSet::new();
+    let mut loaded_pack_files = LoadedPacks::default();
     let (translator, reader) = if arguments.packs.is_empty() {
         (Translator::builtin(), ProseReader::new())
     } else {
@@ -54,7 +54,7 @@ pub fn main(
                 let _ = writeln!(error, "translate: {load_error}");
                 return ExitCode::from(FAILED);
             }
-            record_loaded_pack_files(pack_path, &mut loaded_pack_files);
+            loaded_pack_files.record(pack_path);
         }
         let store = Arc::new(store);
         (
@@ -125,7 +125,7 @@ fn paths(
     error: &mut dyn Write,
     reader: &ProseReader,
     translator: &Translator,
-    loaded_pack_files: &HashSet<PathBuf>,
+    loaded_pack_files: &LoadedPacks,
 ) -> u8 {
     if arguments.output.is_some() && arguments.paths.len() > 1 {
         let _ = writeln!(
@@ -136,7 +136,7 @@ fn paths(
         return USAGE;
     }
     if let Some(output) = &arguments.output
-        && is_loaded_pack_file(output, loaded_pack_files)
+        && loaded_pack_files.contains(output)
     {
         return report(
             error,
@@ -176,7 +176,7 @@ fn one(
     error: &mut dyn Write,
     reader: &ProseReader,
     translator: &Translator,
-    loaded_pack_files: &HashSet<PathBuf>,
+    loaded_pack_files: &LoadedPacks,
 ) -> u8 {
     if !path.exists() {
         return report(
@@ -185,7 +185,7 @@ fn one(
         );
     }
     let is_dir = path.is_dir();
-    if !is_dir && is_loaded_pack_file(path, loaded_pack_files) {
+    if !is_dir && loaded_pack_files.contains(path) {
         return passthrough_loaded_pack(path, arguments, out, error);
     }
     let results = if is_dir {
@@ -216,7 +216,7 @@ fn one(
     let mut outcomes = Vec::new();
     let mut skipped_packs = 0usize;
     for (file, result) in results {
-        if is_loaded_pack_file(&file, loaded_pack_files) {
+        if loaded_pack_files.contains(&file) {
             skipped_packs += 1;
             continue;
         }
@@ -398,30 +398,68 @@ fn passthrough_loaded_pack(
     }
 }
 
-/// Records the canonical paths of every JSON pack file loaded from `pack_path`
-/// so directory walks and `--in-place` never overwrite loaded language packs.
-fn record_loaded_pack_files(pack_path: &Path, loaded: &mut HashSet<PathBuf>) {
-    if pack_path.is_dir() {
-        if let Ok(entries) = std::fs::read_dir(pack_path) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.is_file()
-                    && path
-                        .extension()
-                        .and_then(std::ffi::OsStr::to_str)
-                        .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
-                    && let Ok(canonical) = std::fs::canonicalize(&path)
-                {
-                    loaded.insert(canonical);
-                }
-            }
-        }
-    } else if let Ok(canonical) = std::fs::canonicalize(pack_path) {
-        loaded.insert(canonical);
-    }
+/// Tracks loaded JSON pack files by both canonical path and (on Unix)
+/// filesystem identity `(dev, ino)` so symlinks and hard links cannot bypass
+/// pack-overwrite protection.
+#[derive(Default)]
+struct LoadedPacks {
+    paths: HashSet<PathBuf>,
+    #[cfg(unix)]
+    file_ids: HashSet<(u64, u64)>,
 }
 
-fn is_loaded_pack_file(path: &Path, loaded: &HashSet<PathBuf>) -> bool {
-    !loaded.is_empty()
-        && std::fs::canonicalize(path).is_ok_and(|canonical| loaded.contains(&canonical))
+impl LoadedPacks {
+    fn record(&mut self, pack_path: &Path) {
+        if pack_path.is_dir() {
+            if let Ok(entries) = std::fs::read_dir(pack_path) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_file()
+                        && path
+                            .extension()
+                            .and_then(std::ffi::OsStr::to_str)
+                            .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+                    {
+                        self.insert_file(&path);
+                    }
+                }
+            }
+        } else {
+            self.insert_file(pack_path);
+        }
+    }
+
+    fn insert_file(&mut self, path: &Path) {
+        if let Ok(canonical) = std::fs::canonicalize(path) {
+            self.paths.insert(canonical);
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt as _;
+            if let Ok(meta) = std::fs::metadata(path) {
+                self.file_ids.insert((meta.dev(), meta.ino()));
+            }
+        }
+    }
+
+    fn contains(&self, path: &Path) -> bool {
+        if self.paths.is_empty() {
+            #[cfg(unix)]
+            if self.file_ids.is_empty() {
+                return false;
+            }
+            #[cfg(not(unix))]
+            return false;
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt as _;
+            if let Ok(meta) = std::fs::metadata(path)
+                && self.file_ids.contains(&(meta.dev(), meta.ino()))
+            {
+                return true;
+            }
+        }
+        std::fs::canonicalize(path).is_ok_and(|canonical| self.paths.contains(&canonical))
+    }
 }
