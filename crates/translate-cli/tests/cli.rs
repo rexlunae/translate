@@ -648,4 +648,50 @@ fn external_language_pack_adds_a_new_language_to_the_cli() {
         .assert()
         .code(1)
         .stderr(predicate::str::contains("cannot read language pack"));
+
+    // In-place translation of a directory containing a loaded pack must leave
+    // the pack file byte-for-byte intact while translating sibling prose files.
+    let original_pack_bytes = std::fs::read(&pack_file).expect("reads pack bytes");
+    let prose_file = dir.path().join("notes.txt");
+    std::fs::write(&prose_file, ENGLISH).expect("writes prose file");
+    translate()
+        .args([
+            "--pack",
+            pack_file.to_str().unwrap(),
+            "--lang",
+            "fr",
+            "--in-place",
+            dir.path().to_str().unwrap(),
+        ])
+        .assert()
+        .success();
+    assert_eq!(
+        std::fs::read_to_string(&prose_file).expect("reads translated prose"),
+        "La maison est grande."
+    );
+    assert_eq!(
+        std::fs::read(&pack_file).expect("reads pack bytes after in-place"),
+        original_pack_bytes,
+        "loaded language pack must never be overwritten in place"
+    );
+
+    // Loading a Russian vocabulary pack must not disable built-in Russian LLC translation.
+    let mut ru_pack = LanguagePack::new(PackMetadata {
+        name: "Russian Extra".to_string(),
+        language: "ru".parse().expect("ru tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: None,
+    });
+    ru_pack
+        .import_unimorph("дом\tдома\tN;MASC;NOM;PL\n")
+        .expect("russian unimorph");
+    let ru_pack_file = dir.path().join("ru.json");
+    ru_pack.write_file(&ru_pack_file).expect("writes ru pack");
+    translate()
+        .args(["--pack", ru_pack_file.to_str().unwrap(), "--lang", "en"])
+        .write_stdin("Общество с ограниченной ответственностью «ИБС Экспертиза»")
+        .assert()
+        .success()
+        .stdout("Company with limited liability «IBS Expertise»");
 }

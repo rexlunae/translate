@@ -5,9 +5,10 @@
 //! environment, the three streams — so the behaviour a shell sees is the
 //! behaviour the tests drive.
 
+use std::collections::HashSet;
 use std::ffi::OsString;
 use std::io::{Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 
@@ -43,6 +44,7 @@ pub fn main(
         return ExitCode::from(USAGE);
     };
 
+    let mut loaded_pack_files = HashSet::new();
     let (translator, reader) = if arguments.packs.is_empty() {
         (Translator::builtin(), ProseReader::new())
     } else {
@@ -52,6 +54,7 @@ pub fn main(
                 let _ = writeln!(error, "translate: {load_error}");
                 return ExitCode::from(FAILED);
             }
+            record_loaded_pack_files(pack_path, &mut loaded_pack_files);
         }
         let store = Arc::new(store);
         (
@@ -62,7 +65,15 @@ pub fn main(
     let code = if arguments.paths.is_empty() {
         stream(input, &target, &arguments, out, error, &reader, &translator)
     } else {
-        paths(&arguments, &target, out, error, &reader, &translator)
+        paths(
+            &arguments,
+            &target,
+            out,
+            error,
+            &reader,
+            &translator,
+            &loaded_pack_files,
+        )
     };
     ExitCode::from(code)
 }
@@ -114,6 +125,7 @@ fn paths(
     error: &mut dyn Write,
     reader: &ProseReader,
     translator: &Translator,
+    loaded_pack_files: &HashSet<PathBuf>,
 ) -> u8 {
     if arguments.output.is_some() && arguments.paths.len() > 1 {
         let _ = writeln!(
@@ -125,7 +137,16 @@ fn paths(
     }
     let mut code = 0;
     for path in &arguments.paths {
-        let this = one(path, arguments, target, out, error, reader, translator);
+        let this = one(
+            path,
+            arguments,
+            target,
+            out,
+            error,
+            reader,
+            translator,
+            loaded_pack_files,
+        );
         // Every path is tried; an I/O failure outranks an unchanged result.
         if this == FAILED || (this != 0 && code == 0) {
             code = this;
@@ -144,12 +165,21 @@ fn one(
     error: &mut dyn Write,
     reader: &ProseReader,
     translator: &Translator,
+    loaded_pack_files: &HashSet<PathBuf>,
 ) -> u8 {
     if !path.exists() {
         return report(
             error,
             &format!("{}: no such file or directory", path.display()),
         );
+    }
+    if !path.is_dir() && is_loaded_pack_file(path, loaded_pack_files) {
+        let _ = writeln!(error, "{}: skipped (loaded language pack)", path.display());
+        return if arguments.allow_unchanged {
+            0
+        } else {
+            UNCHANGED
+        };
     }
     let results = if path.is_dir() {
         translate::tree_results_with_source(
@@ -178,6 +208,9 @@ fn one(
     let mut code = 0;
     let mut outcomes = Vec::new();
     for (file, result) in results {
+        if is_loaded_pack_file(&file, loaded_pack_files) {
+            continue;
+        }
         match result {
             Ok(outcome) => outcomes.push(outcome),
             Err(failure) => {
@@ -306,4 +339,32 @@ fn report_runs(error: &mut dyn Write, arguments: &Arguments, outcome: &Outcome) 
 fn report(error: &mut dyn Write, message: &str) -> u8 {
     let _ = writeln!(error, "translate: {message}");
     FAILED
+}
+
+/// Records the canonical paths of every JSON pack file loaded from `pack_path`
+/// so directory walks and `--in-place` never overwrite loaded language packs.
+fn record_loaded_pack_files(pack_path: &Path, loaded: &mut HashSet<PathBuf>) {
+    if pack_path.is_dir() {
+        if let Ok(entries) = std::fs::read_dir(pack_path) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_file()
+                    && path
+                        .extension()
+                        .and_then(std::ffi::OsStr::to_str)
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+                    && let Ok(canonical) = std::fs::canonicalize(&path)
+                {
+                    loaded.insert(canonical);
+                }
+            }
+        }
+    } else if let Ok(canonical) = std::fs::canonicalize(pack_path) {
+        loaded.insert(canonical);
+    }
+}
+
+fn is_loaded_pack_file(path: &Path, loaded: &HashSet<PathBuf>) -> bool {
+    !loaded.is_empty()
+        && std::fs::canonicalize(path).is_ok_and(|canonical| loaded.contains(&canonical))
 }
