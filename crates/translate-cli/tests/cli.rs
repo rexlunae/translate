@@ -1246,4 +1246,37 @@ fn questions_quoted_clauses_and_degree_adverbials_translate_end_to_end() {
         .assert()
         .success()
         .stdout("Why can child not say \"house is big\" more quietly?");
+
+    // Quoted Japanese question keeps inner `?` inside the closing English quote (`big?".`).
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は「家は大きいか？」と言う。")
+        .assert()
+        .success()
+        .stdout("Child says \"is house big?\".");
+}
+
+#[test]
+fn german_verb_first_english_copular_and_first_person_questions_translate_end_to_end() {
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("Does the dog see the house?")
+        .assert()
+        .success()
+        .stdout("Sieht der Hund das Haus?");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("Is the house big?")
+        .assert()
+        .success()
+        .stdout("Ist das Haus groß?");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("私は本を読むか。")
+        .assert()
+        .success()
+        .stdout("Do I read book?");
 }

@@ -15,7 +15,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # Pinned to rexlunae/uast PR #459 (Milestone 6, stacked on #458: cross-lingual
 # yes/no & wh-questions, direct quoted clauses, degree adverbials, build_pack)
 # until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "e8071b8", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "c849da7", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
