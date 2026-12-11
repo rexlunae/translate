@@ -1150,3 +1150,143 @@ fn pack_directories_are_auto_discovered_via_env_and_xdg_and_disabled_by_flag() {
         .success()
         .stdout("Child can not say word calmly.");
 }
+
+#[test]
+fn questions_quoted_clauses_and_degree_adverbials_translate_end_to_end() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    // 1. Japanese yes/no & wh-questions -> English & German.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読むか。")
+        .assert()
+        .success()
+        .stdout("Does child read book?");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("なぜ家は大きいか？")
+        .assert()
+        .success()
+        .stdout("Why is house big?");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("なぜ家は大きいか？")
+        .assert()
+        .success()
+        .stdout("Warum ist Haus groß?");
+
+    // 2. English wh-question -> Japanese.
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("Why does the child not read the book?")
+        .assert()
+        .success()
+        .stdout("なぜ子供が本を読まないか？");
+
+    // 3. Combined wh-question + degree adverbial (`もっと静かに`) + direct
+    // quoted clause (`「家は大きい」と`) + potential negative (`言えない`) via
+    // auto-discovered OMW packs in `TRANSLATE_PACK_DIR`.
+    let dir = TempDir::new().expect("temp dir");
+    let packs = dir.path().join("omw-packs");
+    std::fs::create_dir_all(&packs).expect("creates packs dir");
+
+    let mut ja_pack = LanguagePack::new(PackMetadata {
+        name: "OMW Japanese Quotes CLI".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: Some("Open Multilingual Wordnet".to_string()),
+    });
+    ja_pack
+        .import_omw_tab(
+            "01009240-v\tjpn:lemma\t言う\n\
+             01908923-a\tjpn:lemma\t静か\n",
+        )
+        .expect("imports ja omw");
+    ja_pack.catalog.lexicon.push(uast_grammar::Lexeme {
+        headword: "の".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        upos: Some(uast_grammar::UPos::Part),
+        ..uast_grammar::Lexeme::default()
+    });
+    ja_pack
+        .write_file(packs.join("ja-omw.json"))
+        .expect("writes ja pack");
+
+    let mut en_pack = LanguagePack::new(PackMetadata {
+        name: "OMW English Quotes CLI".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "WordNet".to_string(),
+        source: Some("Princeton WordNet".to_string()),
+    });
+    en_pack
+        .import_omw_tab(
+            "01009240-v\teng:lemma\tsay\n\
+             01908923-a\teng:lemma\tquietly\n",
+        )
+        .expect("imports en omw");
+    en_pack
+        .import_unimorph(
+            "say\tsay\tV;NFIN\n\
+             say\tsays\tV;PRS;3;SG\n\
+             say\tsaid\tV;PST\n",
+        )
+        .expect("imports say unimorph");
+    en_pack
+        .write_file(packs.join("en-omw.json"))
+        .expect("writes en pack");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("なぜ子供はもっと静かに「家は大きい」と言えないの？")
+        .assert()
+        .success()
+        .stdout("Why can child not say \"house is big\" more quietly?");
+
+    // Quoted Japanese question keeps inner `?` inside the closing English quote
+    // and suppresses the redundant trailing period (`big?"`), while preserving
+    // the matrix period when further words follow (`"is house big?" quietly.`).
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は「家は大きいか？」と言う。")
+        .assert()
+        .success()
+        .stdout("Child says \"is house big?\"");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は静かに「家は大きいか？」と言う。")
+        .assert()
+        .success()
+        .stdout("Child says \"is house big?\" quietly.");
+}
+
+#[test]
+fn german_verb_first_english_copular_and_first_person_questions_translate_end_to_end() {
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("Does the dog see the house?")
+        .assert()
+        .success()
+        .stdout("Sieht der Hund das Haus?");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("Is the house big?")
+        .assert()
+        .success()
+        .stdout("Ist das Haus groß?");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("私は本を読むか。")
+        .assert()
+        .success()
+        .stdout("Do I read book?");
+}
