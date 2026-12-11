@@ -1012,6 +1012,14 @@ fn pack_directories_are_auto_discovered_via_env_and_xdg_and_disabled_by_flag() {
              word\twords\tN;PL\n",
         )
         .expect("imports word unimorph");
+    // Give auto-discovered `quietly` a higher corpus frequency (20) than the
+    // explicit `--pack` override `softly` (10) below to verify that discovery
+    // tier precedence outranks frequency across tiers.
+    for lexeme in &mut en_pack.catalog.lexicon {
+        if lexeme.headword == "quietly" {
+            lexeme.frequency = 20;
+        }
+    }
     en_pack
         .write_file(env_packs.join("en-omw.json"))
         .expect("writes en pack");
@@ -1047,7 +1055,8 @@ fn pack_directories_are_auto_discovered_via_env_and_xdg_and_disabled_by_flag() {
         .success()
         .stdout("La dimora è vasta.");
 
-    // 4. Explicit `--pack` overrides a pack auto-discovered in `TRANSLATE_PACK_DIR`.
+    // 4. Explicit `--pack` overrides a pack auto-discovered in `TRANSLATE_PACK_DIR`
+    // even when the auto-discovered word has higher corpus frequency (20 > 10).
     let override_dir = dir.path().join("override");
     std::fs::create_dir_all(&override_dir).expect("creates override dir");
     let mut en_override = LanguagePack::new(PackMetadata {
@@ -1060,6 +1069,11 @@ fn pack_directories_are_auto_discovered_via_env_and_xdg_and_disabled_by_flag() {
     en_override
         .import_omw_tab("01908923-a\teng:lemma\tsoftly\n")
         .expect("imports override omw");
+    for lexeme in &mut en_override.catalog.lexicon {
+        if lexeme.headword == "softly" {
+            lexeme.frequency = 10;
+        }
+    }
     let override_file = override_dir.join("en-override.json");
     en_override
         .write_file(&override_file)
@@ -1071,4 +1085,68 @@ fn pack_directories_are_auto_discovered_via_env_and_xdg_and_disabled_by_flag() {
         .assert()
         .success()
         .stdout("Child can not say word softly.");
+
+    // 5. Overlapping pack file + directory arguments deduplicate individual
+    // files so a pack's corpus frequency is never double-counted. Here `a.json`
+    // has freq 10 (`softly`) and `b.json` has freq 15 (`calmly`); loading both
+    // the directory and `a.json` in the same tier must keep `a.json` at 10 (not
+    // 20) so `calmly` (15) still wins.
+    let overlap_dir = dir.path().join("overlap");
+    std::fs::create_dir_all(&overlap_dir).expect("creates overlap dir");
+    ja_pack
+        .write_file(overlap_dir.join("ja-omw.json"))
+        .expect("writes ja pack in overlap dir");
+    let mut en_a = LanguagePack::new(PackMetadata {
+        name: "Overlap A".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: None,
+    });
+    en_a.import_omw_tab(
+        "01009240-v\teng:lemma\tsay\n\
+         01908923-a\teng:lemma\tsoftly\n\
+         06286395-n\teng:lemma\tword\n",
+    )
+    .expect("imports en_a omw");
+    en_a.import_unimorph("word\tword\tN;SG\nword\twords\tN;PL\n")
+        .expect("imports word unimorph");
+    for lexeme in &mut en_a.catalog.lexicon {
+        if lexeme.headword == "softly" {
+            lexeme.frequency = 10;
+        }
+    }
+    let a_file = overlap_dir.join("en-a.json");
+    en_a.write_file(&a_file).expect("writes en-a");
+
+    let mut en_b = LanguagePack::new(PackMetadata {
+        name: "Overlap B".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: None,
+    });
+    en_b.import_omw_tab("01908923-a\teng:lemma\tcalmly\n")
+        .expect("imports en_b omw");
+    for lexeme in &mut en_b.catalog.lexicon {
+        if lexeme.headword == "calmly" {
+            lexeme.frequency = 15;
+        }
+    }
+    en_b.write_file(overlap_dir.join("en-b.json"))
+        .expect("writes en-b");
+
+    translate()
+        .args([
+            "--pack",
+            overlap_dir.to_str().unwrap(),
+            "--pack",
+            a_file.to_str().unwrap(),
+            "--lang",
+            "en",
+        ])
+        .write_stdin("子供は静かに言葉を言えないよ。")
+        .assert()
+        .success()
+        .stdout("Child can not say word calmly.");
 }
