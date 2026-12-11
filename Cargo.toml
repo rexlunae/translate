@@ -14,7 +14,7 @@ authors = ["Erica Stith"]
 translate = { path = "crates/translate", version = "0.1.0" }
 # Pinned to open PR rexlunae/uast#451 (shared ConceptId semantic layer) until
 # the next crates.io release.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "56092f4", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "5f9cf87", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
