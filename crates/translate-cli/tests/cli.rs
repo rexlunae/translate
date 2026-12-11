@@ -12,15 +12,20 @@ use tempfile::TempDir;
 const ENGLISH: &str = "The house is big.";
 const SPANISH: &str = "La casa es grande.";
 
-/// The binary, with the locale cleared so a machine's own settings never
-/// decide a test's outcome.
+/// The binary, with the locale and pack discovery environment variables
+/// cleared so a machine's own settings or installed packs never decide a
+/// test's outcome.
 fn translate() -> Command {
     let mut command = Command::cargo_bin("translate").expect("the binary is built");
     command
         .env_remove("LC_ALL")
         .env_remove("LC_CTYPE")
         .env_remove("LANG")
-        .env_remove("LANGUAGE");
+        .env_remove("LANGUAGE")
+        .env_remove("TRANSLATE_PACK_DIR")
+        .env_remove("XDG_DATA_HOME")
+        .env_remove("HOME")
+        .env_remove("APPDATA");
     command
 }
 
@@ -916,4 +921,154 @@ fn external_pack_overrides_builtin_french_vocabulary_and_blocks_hard_link_overwr
             "hard-linked loaded pack must remain intact"
         );
     }
+}
+
+#[test]
+fn japanese_conjugated_clauses_and_english_do_support_translate_end_to_end() {
+    // Japanese negative i-adjective (`家は大きくない。`) -> English.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("家は大きくない。")
+        .assert()
+        .success()
+        .stdout("House is not big.");
+
+    // Japanese negative verb (`子供は本を読まない。`) -> English do-support.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読まない。")
+        .assert()
+        .success()
+        .stdout("Child does not read book.");
+
+    // Japanese potential negative (`子供は本を読めない。`) -> English modal `can`.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読めない。")
+        .assert()
+        .success()
+        .stdout("Child can not read book.");
+
+    // Reverse direction: English `do`-support -> Japanese inflectional negation.
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("The child does not read the book.")
+        .assert()
+        .success()
+        .stdout("子供が本を読まない。");
+}
+
+#[test]
+fn pack_directories_are_auto_discovered_via_env_and_xdg_and_disabled_by_flag() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    let dir = TempDir::new().expect("temp dir");
+    let env_packs = dir.path().join("env-packs");
+    std::fs::create_dir_all(&env_packs).expect("creates env-packs dir");
+
+    // Build Japanese & English packs from OMW 3-column tab data and save to
+    // `TRANSLATE_PACK_DIR` — no `--pack` flag required!
+    let mut ja_pack = LanguagePack::new(PackMetadata {
+        name: "OMW Japanese CLI Test".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: Some("Open Multilingual Wordnet".to_string()),
+    });
+    ja_pack
+        .import_omw_tab(
+            "01009240-v\tjpn:lemma\t言う\n\
+             01908923-a\tjpn:lemma\t静か\n\
+             06286395-n\tjpn:lemma\t言葉\n",
+        )
+        .expect("imports ja omw");
+    ja_pack.catalog.lexicon.push(uast_grammar::Lexeme {
+        headword: "よ".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        upos: Some(uast_grammar::UPos::Part),
+        ..uast_grammar::Lexeme::default()
+    });
+    ja_pack
+        .write_file(env_packs.join("ja-omw.json"))
+        .expect("writes ja pack");
+
+    let mut en_pack = LanguagePack::new(PackMetadata {
+        name: "OMW English CLI Test".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "WordNet".to_string(),
+        source: Some("Princeton WordNet".to_string()),
+    });
+    en_pack
+        .import_omw_tab(
+            "01009240-v\teng:lemma\tsay\n\
+             01908923-a\teng:lemma\tquietly\n\
+             06286395-n\teng:lemma\tword\n",
+        )
+        .expect("imports en omw");
+    en_pack
+        .import_unimorph(
+            "word\tword\tN;SG\n\
+             word\twords\tN;PL\n",
+        )
+        .expect("imports word unimorph");
+    en_pack
+        .write_file(env_packs.join("en-omw.json"))
+        .expect("writes en pack");
+
+    // 1. Auto-discovered via `TRANSLATE_PACK_DIR` without `--pack`.
+    translate()
+        .env("TRANSLATE_PACK_DIR", &env_packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は静かに言葉を言えないよ。")
+        .assert()
+        .success()
+        .stdout("Child can not say word quietly.");
+
+    // 2. `--no-default-packs` suppresses `TRANSLATE_PACK_DIR`.
+    translate()
+        .env("TRANSLATE_PACK_DIR", &env_packs)
+        .args(["--no-default-packs", "--lang", "en"])
+        .write_stdin("子供は静かに言葉を言えないよ。")
+        .assert()
+        .code(3)
+        .stdout("子供は静かに言葉を言えないよ。");
+
+    // 3. Auto-discovered via `$XDG_DATA_HOME/translate/packs` without `--pack`.
+    let xdg_root = dir.path().join("xdg");
+    let xdg_packs = xdg_root.join("translate").join("packs");
+    std::fs::create_dir_all(&xdg_packs).expect("creates xdg packs dir");
+    write_italian_test_pack(&xdg_packs);
+    translate()
+        .env("XDG_DATA_HOME", &xdg_root)
+        .args(["--lang", "it"])
+        .write_stdin(ENGLISH)
+        .assert()
+        .success()
+        .stdout("La dimora è vasta.");
+
+    // 4. Explicit `--pack` overrides a pack auto-discovered in `TRANSLATE_PACK_DIR`.
+    let override_dir = dir.path().join("override");
+    std::fs::create_dir_all(&override_dir).expect("creates override dir");
+    let mut en_override = LanguagePack::new(PackMetadata {
+        name: "OMW English Override".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: None,
+    });
+    en_override
+        .import_omw_tab("01908923-a\teng:lemma\tsoftly\n")
+        .expect("imports override omw");
+    let override_file = override_dir.join("en-override.json");
+    en_override
+        .write_file(&override_file)
+        .expect("writes override pack");
+    translate()
+        .env("TRANSLATE_PACK_DIR", &env_packs)
+        .args(["--pack", override_file.to_str().unwrap(), "--lang", "en"])
+        .write_stdin("子供は静かに言葉を言えないよ。")
+        .assert()
+        .success()
+        .stdout("Child can not say word softly.");
 }

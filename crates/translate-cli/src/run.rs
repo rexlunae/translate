@@ -45,22 +45,59 @@ pub fn main(
     };
 
     let mut loaded_pack_files = LoadedPacks::default();
-    let (translator, reader) = if arguments.packs.is_empty() {
-        (Translator::builtin(), ProseReader::new())
-    } else {
-        let mut store = PackStore::with_builtins();
-        for pack_path in &arguments.packs {
-            if let Err(load_error) = store.load_path(pack_path) {
+    let mut store = PackStore::with_builtins();
+    let mut seen_pack_paths: HashSet<PathBuf> = HashSet::new();
+
+    // Load explicit `--pack` paths first so they take highest precedence in
+    // `LanguagePack::merge` over environment and default user pack directories.
+    for pack_path in &arguments.packs {
+        let key = std::fs::canonicalize(pack_path).unwrap_or_else(|_| pack_path.clone());
+        if !seen_pack_paths.insert(key) {
+            continue;
+        }
+        if let Err(load_error) = store.load_path(pack_path) {
+            let _ = writeln!(error, "translate: {load_error}");
+            return ExitCode::from(FAILED);
+        }
+        loaded_pack_files.record(pack_path);
+    }
+
+    if !arguments.no_default_packs {
+        for pack_path in env_pack_paths(environment) {
+            let key = std::fs::canonicalize(&pack_path).unwrap_or_else(|_| pack_path.clone());
+            if !seen_pack_paths.insert(key) {
+                continue;
+            }
+            if let Err(load_error) = store.load_path(&pack_path) {
                 let _ = writeln!(error, "translate: {load_error}");
                 return ExitCode::from(FAILED);
             }
-            loaded_pack_files.record(pack_path);
+            loaded_pack_files.record(&pack_path);
         }
+        for pack_dir in default_pack_dirs(environment) {
+            if !pack_dir.is_dir() {
+                continue;
+            }
+            let key = std::fs::canonicalize(&pack_dir).unwrap_or_else(|_| pack_dir.clone());
+            if !seen_pack_paths.insert(key) {
+                continue;
+            }
+            if let Err(load_error) = store.load_dir(&pack_dir) {
+                let _ = writeln!(error, "translate: {load_error}");
+                return ExitCode::from(FAILED);
+            }
+            loaded_pack_files.record(&pack_dir);
+        }
+    }
+
+    let (translator, reader) = if store.has_loaded_packs() {
         let store = Arc::new(store);
         (
             Translator::builtin().with_packs(Arc::clone(&store)),
             ProseReader::with_packs(store),
         )
+    } else {
+        (Translator::builtin(), ProseReader::new())
     };
     let code = if arguments.paths.is_empty() {
         stream(input, &target, &arguments, out, error, &reader, &translator)
@@ -396,6 +433,52 @@ fn passthrough_loaded_pack(
         Err(failure) => failure,
         Ok(()) => code,
     }
+}
+
+/// Paths configured in `TRANSLATE_PACK_DIR` (using the platform path-list
+/// separator, `:` on Unix and `;` on Windows). Empty entries are ignored.
+fn env_pack_paths(environment: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
+    let Some(raw) = environment("TRANSLATE_PACK_DIR") else {
+        return Vec::new();
+    };
+    if raw.trim().is_empty() {
+        return Vec::new();
+    }
+    std::env::split_paths(&raw)
+        .filter(|path| !path.as_os_str().is_empty())
+        .collect()
+}
+
+/// Platform default directories for automatically discovered user language
+/// packs. Missing directories are skipped quietly by the caller.
+fn default_pack_dirs(environment: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(xdg) = environment("XDG_DATA_HOME").filter(|v| !v.is_empty()) {
+        dirs.push(PathBuf::from(xdg).join("translate").join("packs"));
+    } else if let Some(home) = environment("HOME").filter(|v| !v.is_empty()) {
+        dirs.push(
+            PathBuf::from(&home)
+                .join(".local")
+                .join("share")
+                .join("translate")
+                .join("packs"),
+        );
+    }
+    #[cfg(target_os = "macos")]
+    if let Some(home) = environment("HOME").filter(|v| !v.is_empty()) {
+        dirs.push(
+            PathBuf::from(home)
+                .join("Library")
+                .join("Application Support")
+                .join("translate")
+                .join("packs"),
+        );
+    }
+    #[cfg(target_os = "windows")]
+    if let Some(appdata) = environment("APPDATA").filter(|v| !v.is_empty()) {
+        dirs.push(PathBuf::from(appdata).join("translate").join("packs"));
+    }
+    dirs
 }
 
 /// Tracks loaded JSON pack files by both canonical path and (on Unix)

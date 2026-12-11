@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast main (includes #451-#454 and #456: shared ConceptId
-# layer, 8,258-language registry, LanguagePack / PackStore, structural copula /
-# article transfer, negation, Korean josa & affix morphology) until the next
-# crates.io release.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "6fea473", default-features = false, features = [
+# Pinned to rexlunae/uast PR #458 (Milestone 5: deterministic Japanese
+# conjugation & DP lattice segmentation, cross-lingual clause transfer,
+# English do-support & potential modality, OMW tab importer) until merged
+# and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "5437460", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
