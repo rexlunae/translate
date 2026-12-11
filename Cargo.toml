@@ -12,10 +12,10 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #459 (Milestone 6, stacked on #458: cross-lingual
-# yes/no & wh-questions, direct quoted clauses, degree adverbials, build_pack)
-# until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ef9db7a", default-features = false, features = [
+# Pinned to rexlunae/uast PR #460 (Milestone 7, stacked on #459: subordinate
+# clauses, Japanese na-adj predicates, additive focus, bidirectional quotes,
+# Japanese progressive aspect) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ebb7866", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

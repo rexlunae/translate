@@ -728,7 +728,7 @@ fn russian_copular_negation_and_attached_korean_translate_end_to_end() {
         .write_stdin("아이가 책을 읽는다.")
         .assert()
         .success()
-        .stdout("Child read book.");
+        .stdout("Child reads book.");
 }
 
 #[test]
@@ -1289,4 +1289,117 @@ fn german_verb_first_english_copular_and_first_person_questions_translate_end_to
         .assert()
         .success()
         .stdout("Do I read book?");
+}
+
+#[test]
+fn subordinate_clauses_na_adj_predicates_additive_focus_and_bidirectional_quotes() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    // 1. Japanese causal subordinate clause, German verb-final subordinate
+    // clauses (both directions), and additive focus `も` <-> `also`.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読むから、家は大きい。")
+        .assert()
+        .success()
+        .stdout("House is big because child reads book.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Das Haus ist groß, weil der Hund den Mann sieht.")
+        .assert()
+        .success()
+        .stdout("The house is big because the dog sees the man.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house is big because the dog sees the man.")
+        .assert()
+        .success()
+        .stdout("Das Haus ist groß weil der Hund den Mann sieht.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("私も本を読む。")
+        .assert()
+        .success()
+        .stdout("I also read book.");
+
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("I also read the book.")
+        .assert()
+        .success()
+        .stdout("私も本を読む。");
+
+    // 2. Japanese `na`-adjective predicates (`静かだ`/`静かじゃない`/`静かではなかった`),
+    // leading English `Because ..., ...`, and bidirectional direct quotes via OMW packs.
+    let dir = TempDir::new().expect("temp dir");
+    let packs = dir.path().join("m7-packs");
+    std::fs::create_dir_all(&packs).expect("creates packs dir");
+
+    let mut ja_pack = LanguagePack::new(PackMetadata {
+        name: "OMW Ja M7 CLI".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: Some("Open Multilingual Wordnet".to_string()),
+    });
+    ja_pack
+        .import_omw_tab(
+            "01009240-v\tjpn:lemma\t言う\n\
+             01908923-a\tjpn:lemma\t静か\n",
+        )
+        .expect("imports ja omw");
+    ja_pack
+        .write_file(packs.join("ja-m7.json"))
+        .expect("writes ja pack");
+
+    let mut en_pack = LanguagePack::new(PackMetadata {
+        name: "OMW En M7 CLI".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "WordNet".to_string(),
+        source: Some("Princeton WordNet".to_string()),
+    });
+    en_pack
+        .import_omw_tab(
+            "01009240-v\teng:lemma\tsay\n\
+             01908923-a\teng:lemma\tquiet\n",
+        )
+        .expect("imports en omw");
+    en_pack
+        .import_unimorph(
+            "say\tsay\tV;NFIN\n\
+             say\tsays\tV;PRS;3;SG\n\
+             quiet\tquiet\tADJ\n",
+        )
+        .expect("imports en unimorph");
+    en_pack
+        .write_file(packs.join("en-m7.json"))
+        .expect("writes en pack");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("家は静かじゃない。")
+        .assert()
+        .success()
+        .stdout("House is not quiet.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("Because the house is quiet, the child reads the book.")
+        .assert()
+        .success()
+        .stdout("家が静かだから子供が本を読む。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The child says \"the house is quiet\".")
+        .assert()
+        .success()
+        .stdout("子供が「家が静かだ」と言う。");
 }
