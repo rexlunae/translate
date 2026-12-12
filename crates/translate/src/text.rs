@@ -125,7 +125,10 @@ impl Reader {
         let mut leaves = Vec::new();
         for id in tree.pre_order_ids() {
             let node = tree.node(id);
-            if !node.is_leaf() || node.span.is_empty() {
+            if node.span.is_empty() {
+                continue;
+            }
+            if matches!(self, Self::Json) && !node.is_leaf() {
                 continue;
             }
             let Some(raw) = span_text(text, node.span) else {
@@ -158,7 +161,7 @@ impl Reader {
                             .to_string(),
                         raw.to_string(),
                     )),
-                    _ => None,
+                    _ => continue,
                 },
             };
             leaves.push((node.span, value));
@@ -198,7 +201,8 @@ pub(crate) fn subtree(tree: &Tree, id: uast_grammar::NodeId) -> Tree {
     // moved so that its first byte is zero, because `render_as` addresses
     // the run from its own start.
     if offset != 0 {
-        let Ok(body) = builder.graft(tree, id, 0u64.wrapping_sub(offset), Vec::new()) else {
+        let Ok(body) = builder.graft_mapped(tree, id, &|at| at.checked_sub(offset), Vec::new())
+        else {
             return tree.clone();
         };
         let Ok(root) = builder.push(

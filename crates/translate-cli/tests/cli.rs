@@ -2378,4 +2378,48 @@ fn indefinites_russian_datives_plurals_and_wave3_languages_translate_end_to_end(
         .assert()
         .success()
         .stdout("Hunden vil se huset.");
+
+    // 4. Pass-2 regressions: Hungarian indefinite conjugation, Russian Obj+Iobj,
+    //    Russian animate accusative, English `children`, Hebrew `את` and definite `Amod`.
+    translate()
+        .args(["--lang", "hu"])
+        .write_stdin("A dog sees a house.")
+        .assert()
+        .success()
+        .stdout("Egy kutya lát egy házat.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Человек даёт книгу ребёнку.")
+        .assert()
+        .success()
+        .stdout("Man gives child book.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees the big child.")
+        .assert()
+        .success()
+        .stdout("Собака видит большого ребёнка.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Дети читают книги.")
+        .assert()
+        .success()
+        .stdout("Children read books.");
+
+    translate()
+        .args(["--lang", "he"])
+        .write_stdin("The dog sees the house.")
+        .assert()
+        .success()
+        .stdout("הכלב רואה את הבית.");
+
+    translate()
+        .args(["--lang", "he"])
+        .write_stdin("The big house is big.")
+        .assert()
+        .success()
+        .stdout("הבית הגדול גדול.");
 }

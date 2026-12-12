@@ -16,7 +16,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # indefinite articles, Russian datives/plurals/6-case prepositions, and 8 Wave-3
 # profiles: bn, ta, th, he, ro, hu, nb, da — 31 built-in languages) until merged
 # and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "03c468e", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "c3d10d1", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
