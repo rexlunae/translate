@@ -4125,3 +4125,98 @@ fn indirect_polar_li_psych_like_and_wave15_150_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn wh_questions_russian_instrumental_manage_and_wave16_160_world_languages() {
+    // 1. Subject and object `wh`-questions across EN, RU, DE, FR, ES, EO.
+    for (lang, input, expected) in [
+        ("ru", "Who sees the house?", "Кто видит дом?"),
+        ("de", "Who sees the house?", "Wer sieht das Haus?"),
+        ("de", "What does the dog see?", "Was sieht der Hund?"),
+        ("es", "Who does the dog see?", "A quién ve el perro?"),
+        ("en", "Что видит собака?", "What does dog see?"),
+        ("en", "Кому нравится книга?", "Who likes book?"),
+        ("en", "¿A quién ve el perro?", "Who does the dog see?"),
+        ("en", "Wem hilft das Kind?", "Who does the child help?"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Russian instrumental-governing verb `управлять` (`uast:manage`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The man manages the house.",
+            "Человек управляет домом.",
+        ),
+        (
+            "ru",
+            "The man manages two houses.",
+            "Человек управляет двумя домами.",
+        ),
+        ("en", "Кем управляет человек?", "Who does man manage?"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Wave-16 world languages (160 built-ins, 21st script Thaana!):
+    //    vec, wa, szl, rue, av, lez, inh, kaa, gag, dv.
+    for (lang, input, expected) in [
+        ("vec", "The house is big.", "La casa xe granda."),
+        ("wa", "The house is not big.", "Li måjhon est nén grande."),
+        ("szl", "The dog sees the house.", "Pies widzi chałpã."),
+        ("rue", "The dog sees the house.", "Пес видить хыжу."),
+        ("av", "The dog sees the house.", "Гьвеялда рукъ бихьула."),
+        ("lez", "The dog sees the house.", "Кицӏиз кӏвал аквазва."),
+        ("inh", "The dog sees the house.", "Жӏаьлена цӏа гу."),
+        (
+            "kaa",
+            "The dog does not see the house.",
+            "Iyt úydi kórmeydi.",
+        ),
+        (
+            "gag",
+            "The dog does not see the house.",
+            "Köpek evi görmez.",
+        ),
+        ("dv", "The dog sees the house.", "ކުއްތާ ގެ ދެކޭ."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection across Wave-16 languages (including Thaana `dv`).
+    for (input, expected) in [
+        ("La casa xe granda.", "The house is big."),
+        ("Li tchén voet li måjhon.", "The dog sees the house."),
+        ("Chałpa niy je wielgŏ.", "House is not big."),
+        ("Пес видить хыжу.", "Dog sees house."),
+        ("Гьвеялда рукъ бихьула.", "Dog sees house."),
+        ("Кицӏиз кӏвал аквазва.", "Dog sees house."),
+        ("Жӏаьлена цӏа гу.", "Dog sees house."),
+        ("Iyt úydi kóredi.", "Dog sees house."),
+        ("Köpek evi görer.", "Dog sees house."),
+        ("ކުއްތާ ގެ ދެކޭ.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
