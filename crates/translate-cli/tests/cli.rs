@@ -2641,3 +2641,174 @@ fn pronouns_imperatives_and_wave4_languages_translate_end_to_end() {
         .success()
         .stdout("Rumah akan besar.");
 }
+
+#[test]
+fn relatives_passive_voice_and_wave5_languages_translate_end_to_end() {
+    // 1. Cross-lingual subject & object relative clauses (EN, RU, DE V2, FR, EO).
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog which sees the house is big.")
+        .assert()
+        .success()
+        .stdout("Собака, которая видит дом, большая.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The dog which sees the house is big.")
+        .assert()
+        .success()
+        .stdout("Der Hund, der das Haus sieht, ist groß.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house which the dog sees is big.")
+        .assert()
+        .success()
+        .stdout("La maison que le chien voit est grande.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Der Hund, der das Haus sieht, ist groß.")
+        .assert()
+        .success()
+        .stdout("The dog which sees the house is big.");
+
+    // 2. Bidirectional analytic <-> synthetic passive voice.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The house is seen by the dog.")
+        .assert()
+        .success()
+        .stdout("Дом видится собакой.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house was seen by the dog.")
+        .assert()
+        .success()
+        .stdout("Das Haus wurde von dem Hund gesehen.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house is seen by the dog.")
+        .assert()
+        .success()
+        .stdout("La maison est vue par le chien.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Книга читается ребёнком.")
+        .assert()
+        .success()
+        .stdout("Book is read by child.");
+
+    // 3. Wave-5 world languages (50 built-ins total): Georgian, Armenian, Kazakh,
+    //    Uzbek, Slovenian, Latvian, Icelandic, Welsh VSO, Esperanto, Afrikaans V2.
+    translate()
+        .args(["--lang", "ka"])
+        .write_stdin("The dog sees the house.")
+        .assert()
+        .success()
+        .stdout("ძაღლი სახლს ხედავს.");
+
+    translate()
+        .args(["--lang", "hy"])
+        .write_stdin("The house is big.")
+        .assert()
+        .success()
+        .stdout("Տունը մեծ է։");
+
+    translate()
+        .args(["--lang", "kk"])
+        .write_stdin("The dog sees the house.")
+        .assert()
+        .success()
+        .stdout("Ит үйді көреді.");
+
+    translate()
+        .args(["--lang", "uz"])
+        .write_stdin("The dog sees the house.")
+        .assert()
+        .success()
+        .stdout("It uyni koʻradi.");
+
+    translate()
+        .args(["--lang", "sl"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Hiša ni velika.");
+
+    translate()
+        .args(["--lang", "lv"])
+        .write_stdin("The dog does not see the house.")
+        .assert()
+        .success()
+        .stdout("Suns neredz māju.");
+
+    translate()
+        .args(["--lang", "is"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("Hundurinn mun sjá húsið.");
+
+    translate()
+        .args(["--lang", "cy"])
+        .write_stdin("The dog sees the house.")
+        .assert()
+        .success()
+        .stdout("Gwêl y ci y tŷ.");
+
+    translate()
+        .args(["--lang", "eo"])
+        .write_stdin("The house is seen by the dog.")
+        .assert()
+        .success()
+        .stdout("La domo estas vidata de la hundo.");
+
+    translate()
+        .args(["--lang", "af"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("Die hond sal die huis sien.");
+
+    // 4. Review fixes: German verb-agreement relative disambiguation,
+    //    supplementary (non-restrictive) relatives, passive subject relatives,
+    //    future passives, and Georgian ergative aorist.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Das Haus, das die Hunde sehen, ist groß.")
+        .assert()
+        .success()
+        .stdout("The house which the dogs see is big.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house, which the dog sees, is big.")
+        .assert()
+        .success()
+        .stdout("La maison, que le chien voit, est grande.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house which is seen by the dog is big.")
+        .assert()
+        .success()
+        .stdout("La maison qui est vue par le chien est grande.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("La maison sera vue par le chien.")
+        .assert()
+        .success()
+        .stdout("The house will be seen by the dog.");
+
+    translate()
+        .args(["--lang", "ka"])
+        .write_stdin("The dog saw the house.")
+        .assert()
+        .success()
+        .stdout("ძაღლმა სახლი ნახა.");
+}
