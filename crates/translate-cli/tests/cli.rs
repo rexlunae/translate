@@ -1440,4 +1440,12 @@ fn subordinate_clauses_na_adj_predicates_additive_focus_and_bidirectional_quotes
         .assert()
         .success()
         .stdout("家が静かなら子供が本を読む。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("I read if the house is quiet.")
+        .assert()
+        .success()
+        .stdout("家が静かなら私が読む。");
 }
