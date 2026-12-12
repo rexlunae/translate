@@ -16,7 +16,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # clauses, bidirectional analytic/synthetic passive voice, and 10 Wave-5
 # profiles: ka, hy, kk, uz, sl, lv, is, cy, eo, af — 50 built-in languages)
 # until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "116ee03", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "f98b277", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

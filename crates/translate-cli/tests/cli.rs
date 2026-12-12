@@ -2773,4 +2773,42 @@ fn relatives_passive_voice_and_wave5_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("Die hond sal die huis sien.");
+
+    // 4. Review fixes: German verb-agreement relative disambiguation,
+    //    supplementary (non-restrictive) relatives, passive subject relatives,
+    //    future passives, and Georgian ergative aorist.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Das Haus, das die Hunde sehen, ist groß.")
+        .assert()
+        .success()
+        .stdout("The house which the dogs see is big.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house, which the dog sees, is big.")
+        .assert()
+        .success()
+        .stdout("La maison, que le chien voit, est grande.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house which is seen by the dog is big.")
+        .assert()
+        .success()
+        .stdout("La maison qui est vue par le chien est grande.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("La maison sera vue par le chien.")
+        .assert()
+        .success()
+        .stdout("The house will be seen by the dog.");
+
+    translate()
+        .args(["--lang", "ka"])
+        .write_stdin("The dog saw the house.")
+        .assert()
+        .success()
+        .stdout("ძაღლმა სახლი ნახა.");
 }
