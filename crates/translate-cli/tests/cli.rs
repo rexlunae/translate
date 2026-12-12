@@ -3795,7 +3795,11 @@ fn want_reflexive_verbs_and_wave13_130_languages_translate_end_to_end() {
             "The dog wants to be in the house.",
             "Собака хочет быть в доме.",
         ),
-        ("en", "Собака хочет быть в доме.", "Dog wants to be in house."),
+        (
+            "en",
+            "Собака хочет быть в доме.",
+            "Dog wants to be in house.",
+        ),
         (
             "en",
             "Собака хочет не видеть дом.",
@@ -3907,14 +3911,22 @@ fn possession_ccomp_dative_help_and_wave14_140_languages_translate_end_to_end() 
     //    with transitive `have`/`haben`/`avoir`/`tener`/`havi`.
     for (lang, input, expected) in [
         ("ru", "The dog has the house.", "У собаки есть дом."),
-        ("ru", "The dog does not have the house.", "У собаки нет дома."),
+        (
+            "ru",
+            "The dog does not have the house.",
+            "У собаки нет дома.",
+        ),
         ("ru", "The child had the book.", "У ребёнка была книга."),
         (
             "ru",
             "The child did not have the book.",
             "У ребёнка не было книги.",
         ),
-        ("ru", "The dog will have the houses.", "У собаки будут дома."),
+        (
+            "ru",
+            "The dog will have the houses.",
+            "У собаки будут дома.",
+        ),
         ("ru", "He has the house.", "У него есть дом."),
         ("en", "У собаки есть дом.", "Dog has house."),
         ("en", "У собаки нет дома.", "Dog does not have house."),
@@ -3969,7 +3981,11 @@ fn possession_ccomp_dative_help_and_wave14_140_languages_translate_end_to_end() 
         ("ast", "The dog sees the house.", "El perru ve la casa."),
         ("hsb", "The house is not big.", "Chěža njeje wulka."),
         ("tet", "The dog sees the house.", "Asu haree uma."),
-        ("bem", "The child reads the book.", "Umwana abelenga icitabo."),
+        (
+            "bem",
+            "The child reads the book.",
+            "Umwana abelenga icitabo.",
+        ),
         ("tum", "The house is not big.", "Nyumba njikuru yayi."),
         (
             "ug",
@@ -3979,7 +3995,11 @@ fn possession_ccomp_dative_help_and_wave14_140_languages_translate_end_to_end() 
         ("ce", "The dog sees the house.", "Жӏаьлина цӏа го."),
         ("ce", "The child reads the book.", "Беро книга йоьшу."),
         ("ab", "The dog does not see the house.", "Ала аҩны абом."),
-        ("tyv", "The dog does not see the house.", "Ыт бажыңны көрбес."),
+        (
+            "tyv",
+            "The dog does not see the house.",
+            "Ыт бажыңны көрбес.",
+        ),
         ("myv", "The dog sees the house.", "Кискась неи кудонть."),
     ] {
         translate()
@@ -3998,6 +4018,104 @@ fn possession_ccomp_dative_help_and_wave14_140_languages_translate_end_to_end() 
         ("Ала аҩны абоит.", "Dog sees house."),
         ("Ыт бажыңны көөр.", "Dog sees house."),
         ("Кискась неи кудонть.", "The dog sees the house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn indirect_polar_li_psych_like_and_wave15_150_world_languages() {
+    // 1. Indirect polar questions with Russian Wackernagel `ли` <-> `whether` <-> `ob` <-> `ĉu`.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child asks whether the dog sees the house.",
+            "Ребёнок спрашивает, видит ли собака дом.",
+        ),
+        (
+            "de",
+            "The child asks whether the dog sees the house.",
+            "Das Kind fragt, ob der Hund das Haus sieht.",
+        ),
+        (
+            "en",
+            "Ребёнок спрашивает, видит ли собака дом.",
+            "Child asks whether dog sees house.",
+        ),
+        (
+            "ru",
+            "The child asks whether the house is big.",
+            "Ребёнок спрашивает, большой ли дом.",
+        ),
+        (
+            "en",
+            "Das Kind fragt, ob der Hund das Haus sieht.",
+            "The child asks whether the dog sees the house.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Russian dative-experiencer psych-verb `нравиться` (`uast:like`).
+    for (lang, input, expected) in [
+        ("ru", "The child likes the book.", "Ребёнку нравится книга."),
+        ("ru", "I like books.", "Мне нравятся книги."),
+        ("en", "Мне нравятся книги.", "I like books."),
+        ("de", "Мне нравятся книги.", "Ich mag Bücher."),
+        ("fr", "Ребёнку нравится книга.", "Enfant aime livre."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Wave-15 world languages (150 built-ins!): an, scn, dsb, csb, krl, mdf, xal, alt, sg, war.
+    for (lang, input, expected) in [
+        ("an", "The dog sees the house.", "O can veye a casa."),
+        ("scn", "The house is not big.", "A casa nun è granni."),
+        ("dsb", "The dog sees the house.", "Pjas wiźi wjažu."),
+        ("csb", "The child reads the book.", "Dzecko czëtô ksążkã."),
+        ("krl", "The house is not big.", "Kodi ei ole suuri."),
+        ("mdf", "The dog sees the house.", "Пинесь няйсы кудть."),
+        ("xal", "The dog sees the house.", "Ноха гер үзнә."),
+        (
+            "alt",
+            "The dog does not see the house.",
+            "Ийт тураны кӧрбӧйт.",
+        ),
+        ("sg", "The house is not big.", "Da ayeke kota pepe."),
+        ("war", "The house is not big.", "Diri dako an balay."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection across Wave-15 languages.
+    for (input, expected) in [
+        ("O can veye a casa.", "The dog sees the house."),
+        ("Dzecko czëtô ksążkã.", "Child reads book."),
+        ("Пинесь няйсы кудть.", "The dog sees the house."),
+        ("Ноха гер үзнә.", "Dog sees house."),
+        ("Ийт тураны кӧрбӧйт.", "Dog does not see house."),
+        ("Da ayeke kota pepe.", "House is not big."),
+        ("Nakakita an ayam han balay.", "The dog sees the house."),
     ] {
         translate()
             .args(["--lang", "en"])
