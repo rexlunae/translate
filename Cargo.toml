@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #478 (Milestone 23, stacked on #477: desiderative
-# control verb `want` + infinitival/nominal complements across EN/RU/DE/FR/ES/EO,
-# Russian reflexive/middle & genitive-governing verbs `бояться`/`смеяться`/`учиться`,
-# and 10 Wave-13 profiles: rm, co, gv, kw, chm, udm, kv, bua, ff, nah — 130 built-in
+# Pinned to rexlunae/uast PR #479 (Milestone 24, stacked on #478: cross-lingual
+# possession bridging Russian `у + Gen + есть / нет + Gen` with EN/DE/FR/ES/EO,
+# `Ccomp` `know`/`think` `that` clauses, dative-governing `help` (`помогать`/`helfen`),
+# and 10 Wave-14 profiles: ast, hsb, tet, bem, tum, ug, ce, ab, tyv, myv — 140 built-in
 # languages) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "909a0d8", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "b628d2b", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
