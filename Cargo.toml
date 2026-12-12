@@ -12,11 +12,10 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #463 (Milestone 10, stacked on #462: LexiconMorphology
-# for unspaced scripts, Arabic proclitic al- + morphological definiteness, and
-# cross-family Chinese/Indonesian/Arabic negation, modals, and questions) until
-# merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "4466b13", default-features = false, features = [
+# Pinned to rexlunae/uast PR #464 (Milestone 11, stacked on #463: Korean Hangul
+# conjugation/de-inflection, general SOV clause reader, and 6 new world language
+# profiles: pt, nl, pl, uk, tr, hi) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ab87db9", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

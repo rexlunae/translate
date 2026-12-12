@@ -378,6 +378,11 @@ impl<'a> Walk<'a> {
                         break;
                     }
                     let next_sentence = &text[next_start..next_end];
+                    // Never fold standalone symbol/divider lines (e.g. `***`,
+                    // `---`) into a preceding unpunctuated prose line.
+                    if !next_sentence.chars().any(char::is_alphanumeric) {
+                        break;
+                    }
                     combined.push_str(joiner);
                     combined.push_str(next_sentence);
                     if let Some(replacement) = self.translator.realize(&combined, from, self.target)
