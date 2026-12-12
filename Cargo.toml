@@ -12,12 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #482 (Milestone 27, stacked on #481: indirect
-# `wh`-complement clauses across EN/RU/DE/FR/ES/EO with Russian `что` valency
-# disambiguation, and 10 Wave-17 profiles: iu, syr, nap, srn, kri, min, ace,
-# ban, hil, pam — 170 built-in languages, 22nd/23rd scripts Canadian Aboriginal
-# Syllabics & Syriac) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "1cac8a6", default-features = false, features = [
+# Pinned to rexlunae/uast PR #483 (Milestone 28, stacked on #482: direct and
+# indirect locative `where` copular clauses, cross-lingual indirect adverbial
+# `wh`-clauses `why`/`where`/`when`/`how` across EN/RU/DE/FR/ES/EO, and 10
+# Wave-18 profiles: bo, ilo, bik, pag, mad, fur, pms, lmo, bm, ts — 180
+# built-in languages, 24th script Tibetan) until merged and published to
+# crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "110a519", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
