@@ -2473,7 +2473,8 @@ fn pronouns_imperatives_and_wave4_languages_translate_end_to_end() {
         .success()
         .stdout("You see the house.");
 
-    // German `sie` disambiguates singular (`She`) vs plural (`They`) via verb agreement.
+    // German `sie` disambiguates singular (`She`) vs mid-sentence lowercase plural (`they`)
+    // and mid-sentence capitalized formal (`Sie`).
     translate()
         .args(["--lang", "en"])
         .write_stdin("Sie liest das Buch.")
@@ -2483,10 +2484,17 @@ fn pronouns_imperatives_and_wave4_languages_translate_end_to_end() {
 
     translate()
         .args(["--lang", "en"])
-        .write_stdin("Sie lesen das Buch.")
+        .write_stdin("Lesen sie das Buch?")
         .assert()
         .success()
-        .stdout("They read the book.");
+        .stdout("Do they read the book?");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Lesen Sie das Buch?")
+        .assert()
+        .success()
+        .stdout("Do you read the book?");
 
     // French object pronouns use pre-verbal accusative clitics (`L'enfant le voit.`).
     translate()
@@ -2496,13 +2504,13 @@ fn pronouns_imperatives_and_wave4_languages_translate_end_to_end() {
         .success()
         .stdout("L'enfant le voit.");
 
-    // Finnish connegative verb (`ei näe`) and Lithuanian fused negation (`nėra`).
+    // Finnish connegative verb with partitive object (`ei näe taloa`) and Lithuanian fused negation (`nėra`).
     translate()
         .args(["--lang", "fi"])
         .write_stdin("The dog does not see the house.")
         .assert()
         .success()
-        .stdout("Koira ei näe talon.");
+        .stdout("Koira ei näe taloa.");
 
     translate()
         .args(["--lang", "lt"])
@@ -2811,4 +2819,131 @@ fn relatives_passive_voice_and_wave5_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("ძაღლმა სახლი ნახა.");
+}
+
+#[test]
+fn comparatives_demonstratives_possessives_clitics_and_wave6_languages_translate_end_to_end() {
+    // 1. Comparatives (`Degree=Cmp`, `than` <-> Russian bare genitive of comparison).
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The house is bigger than the book.")
+        .assert()
+        .success()
+        .stdout("Дом больше книги.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house is bigger than the book.")
+        .assert()
+        .success()
+        .stdout("Das Haus ist größer als das Buch.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house is bigger than the book.")
+        .assert()
+        .success()
+        .stdout("La maison est plus grande que le livre.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Дом больше книги.")
+        .assert()
+        .success()
+        .stdout("House is bigger than book.");
+
+    // 2. Demonstratives (`this`/`that`) & all-person possessives (`his`/`our`/`their`).
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("This child is big.")
+        .assert()
+        .success()
+        .stdout("Cet enfant est grand.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("Our houses are big.")
+        .assert()
+        .success()
+        .stdout("Наши дома большие.");
+
+    // 3. French pre-verbal clitic round-trip, `j'` elision, affirmative imperative enclitics,
+    //    and honest ambiguity refusals (`le`/`la` animacy, `cet` proximal/distal distance,
+    //    missing comparative forms in target languages like Azerbaijani).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("L'enfant ne peut pas nous voir.")
+        .assert()
+        .success()
+        .stdout("The child can not see us.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("L'enfant ne peut pas le voir.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("L'enfant ne peut pas le voir.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Cet enfant est grand.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("Cet enfant est grand.");
+
+    translate()
+        .args(["--lang", "az"])
+        .write_stdin("The house is bigger.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("The house is bigger.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Tá an teach mór.")
+        .assert()
+        .success()
+        .stdout("The house is big.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("See him!")
+        .assert()
+        .success()
+        .stdout("Vois-le!");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("J'étais un homme.")
+        .assert()
+        .success()
+        .stdout("I was a man.");
+
+    // 4. Wave-6 world languages (60 built-ins total): be, mk, sr, sq, ga, eu, az, te, mr, am.
+    for (lang, input, expected) in [
+        ("be", "The house is big.", "Дом вялікі."),
+        (
+            "mk",
+            "The dog will see the house.",
+            "Кучето ќе гледа куќата.",
+        ),
+        ("sr", "The house is not big.", "Кућа није велика."),
+        ("sq", "The house is big.", "Shtëpia është e madhe."),
+        ("ga", "The house is not big.", "Níl an teach mór."),
+        ("eu", "The dog sees the house.", "Txakurrak etxea dakusa."),
+        ("az", "The dog will see the house.", "İt evi görəcək."),
+        ("te", "The dog sees the house.", "కుక్క ఇంటిని చూస్తుంది."),
+        ("mr", "The dog sees the house.", "कुत्रा घर पाहतो."),
+        ("am", "The dog sees the house.", "ውሻው ቤቱን ያያል።"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
 }
