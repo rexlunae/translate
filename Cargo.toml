@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #470 (Milestone 16, stacked on #468: comparatives
-# & than / Russian genitive of comparison, demonstratives, all-person
-# possessives, French clitics & imperative enclitics, polarity cases, German
-# formal Sie, and 10 Wave-6 profiles: be, mk, sr, sq, ga, eu, az, te, mr, am —
-# 60 built-in languages) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "8f98bff", default-features = false, features = [
+# Pinned to rexlunae/uast PR #472 (Milestone 17, stacked on #470: perfect
+# aspect & pluperfect <-> Russian perfective past, synthetic <-> analytic
+# superlatives including agreeing Russian самый & French la plus, and 10 Wave-7
+# profiles: gu, pa, ml, kn, ne, si, my, km, lo, ha — 70 built-in languages)
+# until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "f5ba354", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
