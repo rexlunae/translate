@@ -2455,12 +2455,61 @@ fn pronouns_imperatives_and_wave4_languages_translate_end_to_end() {
         .success()
         .stdout("Wir werden das Haus sehen.");
 
+    // English `you` leaves number/formality unresolved, so translating it to
+    // French reports it as untranslated (exit 3) and leaves the sentence intact
+    // rather than guessing informal singular `tu`.
     translate()
         .args(["--lang", "fr"])
         .write_stdin("You see the house.")
         .assert()
+        .code(3)
+        .stdout("You see the house.")
+        .stderr(predicate::str::contains("no sentence could be translated"));
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Tu vois la maison.")
+        .assert()
         .success()
-        .stdout("Tu vois la maison.");
+        .stdout("You see the house.");
+
+    // German `sie` disambiguates singular (`She`) vs plural (`They`) via verb agreement.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Sie liest das Buch.")
+        .assert()
+        .success()
+        .stdout("She reads the book.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Sie lesen das Buch.")
+        .assert()
+        .success()
+        .stdout("They read the book.");
+
+    // French object pronouns use pre-verbal accusative clitics (`L'enfant le voit.`).
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The child sees him.")
+        .assert()
+        .success()
+        .stdout("L'enfant le voit.");
+
+    // Finnish connegative verb (`ei näe`) and Lithuanian fused negation (`nėra`).
+    translate()
+        .args(["--lang", "fi"])
+        .write_stdin("The dog does not see the house.")
+        .assert()
+        .success()
+        .stdout("Koira ei näe talon.");
+
+    translate()
+        .args(["--lang", "lt"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Namas nėra didelis.");
 
     // 2. Cross-lingual imperatives (`Mood=Imp`).
     translate()
@@ -2555,6 +2604,20 @@ fn pronouns_imperatives_and_wave4_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("Собака видит дом.");
+
+    translate()
+        .args(["--lang", "tl"])
+        .write_stdin("The dog saw the house.")
+        .assert()
+        .success()
+        .stdout("Nakakita ang aso ng bahay.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Nakakita ang aso ng bahay.")
+        .assert()
+        .success()
+        .stdout("The dog saw the house.");
 
     translate()
         .args(["--lang", "ur"])
