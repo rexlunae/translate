@@ -17,7 +17,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # with German `im` fusion & Spanish `estar`, and 10 Wave-8 profiles: yo, ig,
 # zu, so, mn, ky, tg, ps, or, ceb — 80 built-in languages)
 # until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7b4b68c", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "9ab8661", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

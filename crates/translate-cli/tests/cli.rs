@@ -3133,6 +3133,20 @@ fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
 
     translate()
         .args(["--lang", "ru"])
+        .write_stdin("The dog sees two big houses.")
+        .assert()
+        .success()
+        .stdout("Собака видит два больших дома.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака видит два больших дома.")
+        .assert()
+        .success()
+        .stdout("Dog sees two big houses.");
+
+    translate()
+        .args(["--lang", "ru"])
         .write_stdin("The dog sees two children.")
         .assert()
         .failure()
@@ -3171,6 +3185,20 @@ fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
 
     translate()
         .args(["--lang", "ru"])
+        .write_stdin("Der Hund ist im Haus.")
+        .assert()
+        .success()
+        .stdout("Собака в доме.");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("O livro é de um homem.")
+        .assert()
+        .success()
+        .stdout("El libro es de un hombre.");
+
+    translate()
+        .args(["--lang", "ru"])
         .write_stdin("El perro está en la casa.")
         .assert()
         .success()
@@ -3190,7 +3218,7 @@ fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
         (
             "ceb",
             "The dog sees the house.",
-            "Nakakita ang iro sa balay.",
+            "Nagakita ang iro sa balay.",
         ),
     ] {
         translate()
@@ -3218,8 +3246,15 @@ fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
 
     translate()
         .args(["--lang", "en"])
-        .write_stdin("Nakakita ang iro sa balay.")
+        .write_stdin("Nagakita ang iro sa balay.")
         .assert()
         .success()
         .stdout("The dog sees the house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Nakakita ang iro sa balay.")
+        .assert()
+        .success()
+        .stdout("The dog saw the house.");
 }
