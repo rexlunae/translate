@@ -17,7 +17,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # Russian dative-experiencer psych-verb `нравиться` (`uast:like`), and 10 Wave-15
 # profiles: an, scn, dsb, csb, krl, mdf, xal, alt, sg, war — 150 built-in
 # languages) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "eb7abc1", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "fee0fcd", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
