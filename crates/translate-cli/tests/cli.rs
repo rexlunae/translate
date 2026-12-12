@@ -4535,3 +4535,109 @@ fn directional_motion_two_way_prepositions_and_wave19_190_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn spanish_gustar_and_wave20_200_world_languages() {
+    // 1. Cross-lingual Spanish dative-experiencer `gustar` (`uast:like`).
+    for (lang, input, expected) in [
+        ("es", "I like the book.", "Me gusta el libro."),
+        ("es", "I like the books.", "Me gustan los libros."),
+        ("es", "I do not like the book.", "No me gusta el libro."),
+        (
+            "es",
+            "The child likes the book.",
+            "Al niño le gusta el libro.",
+        ),
+        (
+            "es",
+            "The children like the books.",
+            "A los niños les gustan los libros.",
+        ),
+        (
+            "es",
+            "The child does not like the book.",
+            "Al niño no le gusta el libro.",
+        ),
+        ("es", "He likes the book.", "A él le gusta el libro."),
+        ("es", "She likes the book.", "A ella le gusta el libro."),
+        ("es", "Who likes the book?", "A quién le gusta el libro?"),
+        ("es", "What does the child like?", "Qué le gusta al niño?"),
+        (
+            "en",
+            "Al niño le gustan los libros.",
+            "The child likes the books.",
+        ),
+        (
+            "ru",
+            "Al niño le gustan los libros.",
+            "Ребёнку нравятся книги.",
+        ),
+        ("de", "Me gusta el libro.", "Ich mag das Buch."),
+        ("en", "El libro me gusta.", "I like the book."),
+        (
+            "es",
+            "They like the books.",
+            "A ellos les gustan los libros.",
+        ),
+        ("en", "¿A quién le gusta el libro?", "Who likes the book?"),
+        ("en", "¿Qué te gusta?", "What do you like?"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-20 world languages (200 built-ins, 27th & 28th scripts N'Ko & Yi!):
+    //    nqo, ii, dz, ext, pap, luo, din, kmb, umb, tiv.
+    for (lang, input, expected) in [
+        ("nqo", "The house is not big.", "ߓߏ߲ ߡߊ߲ ߓߏ߲߬ߓߊ."),
+        ("nqo", "The dog sees the house.", "ߥߎ߬ߟߎ ߓߏ߲ ߦߋ."),
+        ("ii", "The house is not big.", "ꑳꀋꃆ。"),
+        ("ii", "The dog sees the house.", "ꈌꑳꂿ。"),
+        ("dz", "The house is not big.", "ཁྱིམ་སྦོམ་མེན།"),
+        ("dz", "The dog sees the house.", "རོ་ཁྱི་ཁྱིམ་མཐོང་ཨིན།"),
+        ("ext", "The house is not big.", "La casa nu es grandi."),
+        ("pap", "The dog sees the house.", "E kachó ta mira e kas."),
+        (
+            "pap",
+            "The dog saw the house.",
+            "E kachó tabata mira e kas.",
+        ),
+        ("luo", "The house is not big.", "Ot ok duong."),
+        ("din", "The house is not big.", "Ɣöt acie dït."),
+        ("kmb", "The dog sees the house.", "Imbwa imona inzo."),
+        ("umb", "The dog sees the house.", "Ombwa yimola onjo."),
+        ("tiv", "The house is not big.", "Iyou vese ga."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-20 languages (including N'Ko, Yi, and Dzongkha!).
+    for (input, expected) in [
+        ("ߥߎ߬ߟߎ ߓߏ߲ ߦߋ.", "Dog sees house."),
+        ("ꈌꑳꂿ。", "Dog sees house."),
+        ("རོ་ཁྱི་ཁྱིམ་མཐོང་ཨིན།", "Dog sees house."),
+        ("El perru vei la casa.", "The dog sees the house."),
+        ("E kachó ta mira e kas.", "The dog sees the house."),
+        ("Guok neno ot.", "Dog sees house."),
+        ("Jɔŋ tïŋ ɣöt.", "Dog sees house."),
+        ("Imbwa imona inzo.", "Dog sees house."),
+        ("Ombwa yimola onjo.", "Dog sees house."),
+        ("Iwa nenge iyou.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
