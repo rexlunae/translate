@@ -12,10 +12,10 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #461 (Milestone 8, stacked on #460: reverse suffix
-# analysis, bidirectional progressive, temporal after, comitative with, without
-# V-ing, and change-of-state become) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "3754b83", default-features = false, features = [
+# Pinned to rexlunae/uast PR #462 (Milestone 9, stacked on #461: Russian past
+# copula/verbs/case, French bipartite ne...pas negation & elision, and
+# cross-lingual V2 modals) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "8a0476e", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

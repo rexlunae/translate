@@ -1637,3 +1637,149 @@ fn progressive_temporal_comitative_without_and_become_translate_end_to_end() {
         .success()
         .stdout("Der Mann sieht das Haus mit den Hunden.");
 }
+
+#[test]
+fn russian_past_copula_french_bipartite_negation_and_v2_modals_translate_end_to_end() {
+    // 1. Russian past copula (`быть`: `был`/`была`/`были`), past verb gender
+    // agreement (`видела`/`видел`), instrumental comitative (`с собакой`), and
+    // change-of-state (`стал большим`).
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The house was not big.")
+        .assert()
+        .success()
+        .stdout("Дом не был большой.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The book was big.")
+        .assert()
+        .success()
+        .stdout("Книга была большая.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("家は大きかった。")
+        .assert()
+        .success()
+        .stdout("Дом был большой.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog saw the house.")
+        .assert()
+        .success()
+        .stdout("Собака видела дом.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The man sees the house with the dog.")
+        .assert()
+        .success()
+        .stdout("Человек видит дом с собакой.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The house became big.")
+        .assert()
+        .success()
+        .stdout("Дом стал большим.");
+
+    // 2. French bipartite negation (`ne ... pas`) + vowel elision (`n'est`,
+    // `n'était`) across copular, verbal, and modal clauses in both directions.
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("La maison n'est pas grande.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The house was not big.")
+        .assert()
+        .success()
+        .stdout("La maison n'était pas grande.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("La maison n'est pas grande.")
+        .assert()
+        .success()
+        .stdout("The house is not big.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("La maison n'est pas grande.")
+        .assert()
+        .success()
+        .stdout("Дом не большой.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The dog does not see the house.")
+        .assert()
+        .success()
+        .stdout("Le chien ne voit pas la maison.");
+
+    // 3. Cross-lingual modals including German V2 & subordinate sentence brackets
+    // and Japanese potential <-> Russian `мочь`.
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The dog can not see the house.")
+        .assert()
+        .success()
+        .stdout("Der Hund kann das Haus nicht sehen.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Kann der Hund den Mann sehen?")
+        .assert()
+        .success()
+        .stdout("Can the dog see the man?");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Das Haus ist groß, weil der Hund den Mann sehen kann.")
+        .assert()
+        .success()
+        .stdout("The house is big because the dog can see the man.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("私は本を読めない。")
+        .assert()
+        .success()
+        .stdout("Я не могу читать книгу.");
+
+    // 4. Review-driven edge cases: literary French sole `ne`, unknown speaker
+    // gender refusal in Russian past modals, French `l'homme`, and Spanish
+    // personal `a` (`al hombre`).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Le chien ne peut voir la maison.")
+        .assert()
+        .success()
+        .stdout("The dog can not see the house.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("I could see the house.")
+        .assert()
+        .code(3)
+        .stdout("I could see the house.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The dog can see the man.")
+        .assert()
+        .success()
+        .stdout("Le chien peut voir l'homme.");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("The dog can see the man.")
+        .assert()
+        .success()
+        .stdout("El perro puede ver al hombre.");
+}
