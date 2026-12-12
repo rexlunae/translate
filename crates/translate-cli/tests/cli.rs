@@ -1618,4 +1618,22 @@ fn progressive_temporal_comitative_without_and_become_translate_end_to_end() {
         .assert()
         .success()
         .stdout("家が大きくなる。");
+
+    // Subjectless Japanese `〜てから` with a stative matrix clause must be
+    // refused rather than attributing the action to an inanimate matrix subject.
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("走ってから、家は静かだった。")
+        .assert()
+        .code(3)
+        .stdout("走ってから、家は静かだった。");
+
+    // German dative plural comitative agreement (`mit den Hunden`).
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The man sees the house with the dogs.")
+        .assert()
+        .success()
+        .stdout("Der Mann sieht das Haus mit den Hunden.");
 }
