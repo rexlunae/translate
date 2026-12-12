@@ -12,13 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #485 (Milestone 30, stacked on #484: Spanish
-# dative-experiencer `gustar` (`uast:like`) with pronominal clitics, stressed
-# `a él`/`a ella`, full-NP `a ... le/les`, and `wh` questions, plus 10 Wave-20
-# profiles: nqo, ii, dz, ext, pap, luo, din, kmb, umb, tiv — 200 built-in
-# languages across 28 world scripts, adding N'Ko & Yi) until merged and
-# published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "6778164", default-features = false, features = [
+# Pinned to rexlunae/uast PR #486 (Milestone 31, stacked on #485: cross-lingual
+# ablative `uast:from` (`from`/`из + Gen`/`aus + Dat`/`de`/`el`) & topic
+# `uast:about` (`about`/`о + Loc`/`über + Acc`/`sobre`/`pri`) with `uast:come`
+# and `uast:speak`, plus 10 Wave-21 profiles: cop, vai, arn, nds, gsw, pcd,
+# frp, krc, kum, nog — 210 built-in languages across 30 world scripts, adding
+# Coptic & Vai) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ca2462c", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

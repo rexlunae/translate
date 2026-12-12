@@ -4641,3 +4641,148 @@ fn spanish_gustar_and_wave20_200_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn prepositions_from_about_and_wave21_210_world_languages() {
+    // 1. Cross-lingual ablative `uast:from` + `uast:come` and topic `uast:about`
+    //    + `uast:speak` (Russian `из + Gen` & `о + Loc`, German `aus + Dat` &
+    //    `über + Acc`, French `de`/`du`/`des`/`de l'homme`, Spanish `de`/`del`/
+    //    `sobre`, Esperanto `el`/`pri`/`kun`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog comes from the house.",
+            "Собака приходит из дома.",
+        ),
+        (
+            "de",
+            "The dog comes from the house.",
+            "Der Hund kommt aus dem Haus.",
+        ),
+        (
+            "fr",
+            "The dog comes from the house.",
+            "Le chien vient de la maison.",
+        ),
+        (
+            "fr",
+            "The dog comes from the man.",
+            "Le chien vient de l'homme.",
+        ),
+        (
+            "es",
+            "The dog comes from the book.",
+            "El perro viene del libro.",
+        ),
+        (
+            "eo",
+            "The dog comes from the house.",
+            "La hundo venas el la domo.",
+        ),
+        (
+            "ru",
+            "The child speaks about the book.",
+            "Ребёнок говорит о книге.",
+        ),
+        (
+            "de",
+            "The child speaks about the book.",
+            "Das Kind spricht über das Buch.",
+        ),
+        (
+            "es",
+            "The child speaks about the book.",
+            "El niño habla sobre el libro.",
+        ),
+        (
+            "eo",
+            "The child speaks about the book.",
+            "La infano parolas pri la libro.",
+        ),
+        (
+            "ru",
+            "The child speaks with the man about the book.",
+            "Ребёнок говорит с человеком о книге.",
+        ),
+        ("en", "Собака приходит из дома.", "Dog comes from house."),
+        ("en", "Ребёнок говорит о книге.", "Child speaks about book."),
+        (
+            "en",
+            "El gato está sobre el libro.",
+            "The cat is on the book.",
+        ),
+        (
+            "ru",
+            "Das Kind spricht über das Buch.",
+            "Ребёнок говорит о книге.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-21 world languages (210 built-ins, 29th & 30th scripts Coptic & Vai!):
+    //    cop, vai, arn, nds, gsw, pcd, frp, krc, kum, nog.
+    for (lang, input, expected) in [
+        ("cop", "The house is not big.", "Ⲡⲓ ⲏⲓ ⲛⲓϣϯ ⲁⲛ ⲡⲉ."),
+        ("cop", "The dog sees the house.", "Ⲡⲓ ⲟⲩϩⲟⲣ ⲛⲁⲩ ⲡⲓ ⲏⲓ."),
+        ("vai", "The house is not big.", "ꗬꘋ ꕮꖃ ꕑꕌ."),
+        ("vai", "The dog sees the house.", "ꖕꖨ ꗬꘋ ꗟ."),
+        ("arn", "The house is not big.", "Ruka fütra ngelay."),
+        (
+            "nds",
+            "The dog does not see the house.",
+            "De Hund süht dat Huus nich.",
+        ),
+        (
+            "gsw",
+            "The dog does not see the house.",
+            "Dr Hund gseht ds Huus nid.",
+        ),
+        (
+            "pcd",
+            "The house is not big.",
+            "El moaison est point grande.",
+        ),
+        (
+            "frp",
+            "The dog does not see the house.",
+            "Lo chin vêt pas la mêson.",
+        ),
+        ("krc", "The dog sees the house.", "Ит юйню кёреди."),
+        ("kum", "The dog sees the house.", "Ит уьйню гёре."),
+        ("nog", "The dog sees the house.", "Ийт уьйди коьреди."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-21 languages (including Coptic & Vai!).
+    for (input, expected) in [
+        ("Ⲡⲓ ⲟⲩϩⲟⲣ ⲛⲁⲩ ⲡⲓ ⲏⲓ.", "The dog sees the house."),
+        ("ꖕꖨ ꗬꘋ ꗟ.", "Dog sees house."),
+        ("Trewa pefi ruka.", "Dog sees house."),
+        ("De Hund süht dat Huus.", "The dog sees the house."),
+        ("Dr Hund gseht ds Huus.", "The dog sees the house."),
+        ("Ech quien voét el moaison.", "The dog sees the house."),
+        ("Lo chin vêt la mêson.", "The dog sees the house."),
+        ("Ит юйню кёреди.", "Dog sees house."),
+        ("Ит уьйню гёре.", "Dog sees house."),
+        ("Ийт уьйди коьреди.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
