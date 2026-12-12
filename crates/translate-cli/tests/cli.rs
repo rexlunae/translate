@@ -1316,7 +1316,21 @@ fn subordinate_clauses_na_adj_predicates_additive_focus_and_bidirectional_quotes
         .write_stdin("The house is big because the dog sees the man.")
         .assert()
         .success()
-        .stdout("Das Haus ist groß weil der Hund den Mann sieht.");
+        .stdout("Das Haus ist groß, weil der Hund den Mann sieht.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Weil der Hund den Mann sieht, sieht der Mann den Hund.")
+        .assert()
+        .success()
+        .stdout("The man sees the dog because the dog sees the man.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読んでいなかった。")
+        .assert()
+        .success()
+        .stdout("Child was not reading book.");
 
     translate()
         .args(["--lang", "en"])
@@ -1402,4 +1416,28 @@ fn subordinate_clauses_na_adj_predicates_additive_focus_and_bidirectional_quotes
         .assert()
         .success()
         .stdout("子供が「家が静かだ」と言う。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("Because the child says \"the house is quiet\", I read the book.")
+        .assert()
+        .success()
+        .stdout("子供が「家が静かだ」と言うから私が本を読む。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("家が静かなら、子供が本を読む。")
+        .assert()
+        .success()
+        .stdout("Child reads book if house is quiet.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The child reads the book if the house is quiet.")
+        .assert()
+        .success()
+        .stdout("家が静かなら子供が本を読む。");
 }
