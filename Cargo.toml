@@ -17,7 +17,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # superlatives including agreeing Russian самый & French la plus, and 10 Wave-7
 # profiles: gu, pa, ml, kn, ne, si, my, km, lo, ha — 70 built-in languages)
 # until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "78638dd", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "27c4bda", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

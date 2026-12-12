@@ -3018,6 +3018,20 @@ fn perfect_aspect_superlatives_and_wave7_languages_translate_end_to_end() {
         .stdout("El perro ve la casa más grande.");
 
     translate()
+        .args(["--lang", "en"])
+        .write_stdin("El perro ve la casa más grande.")
+        .assert()
+        .success()
+        .stdout("The dog sees the biggest house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Le chien voit la maison la plus grande.")
+        .assert()
+        .success()
+        .stdout("The dog sees the biggest house.");
+
+    translate()
         .args(["--lang", "eo"])
         .write_stdin("The dog sees the biggest house.")
         .assert()
