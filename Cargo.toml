@@ -15,7 +15,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # Pinned to rexlunae/uast PR #460 (Milestone 7, stacked on #459: subordinate
 # clauses, Japanese na-adj predicates, additive focus, bidirectional quotes,
 # Japanese progressive aspect) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "9c4bdaa", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "2ddf967", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
