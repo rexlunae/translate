@@ -2072,4 +2072,57 @@ fn korean_morphology_and_six_new_world_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("किताब बड़ी थी।");
+
+    // 4. Pass-2 regressions: Turkish bare indefinite objects, Japanese -> Korean
+    //    batchim-aware particles, Korean adjective predicates, Hindi habitual
+    //    auxiliaries, Dutch copular negation/attributive `grote`, and Polish
+    //    genitive of negation.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Köpek kitap okuyor.")
+        .assert()
+        .success()
+        .stdout("Dog reads book.");
+
+    translate()
+        .args(["--lang", "ko"])
+        .write_stdin("子供が本を読む。")
+        .assert()
+        .success()
+        .stdout("아이 가 책 을 읽는다.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("집이 컸다.")
+        .assert()
+        .success()
+        .stdout("House was big.");
+
+    translate()
+        .args(["--lang", "hi"])
+        .write_stdin("The child reads the book.")
+        .assert()
+        .success()
+        .stdout("बच्चा किताब पढ़ता है।");
+
+    translate()
+        .args(["--lang", "nl"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Het huis is niet groot.");
+
+    translate()
+        .args(["--lang", "nl"])
+        .write_stdin("The big dog sees the house.")
+        .assert()
+        .success()
+        .stdout("De grote hond ziet het huis.");
+
+    translate()
+        .args(["--lang", "pl"])
+        .write_stdin("The dog does not see the house.")
+        .assert()
+        .success()
+        .stdout("Pies nie widzi domu.");
 }

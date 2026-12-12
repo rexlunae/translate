@@ -15,7 +15,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # Pinned to rexlunae/uast PR #464 (Milestone 11, stacked on #463: Korean Hangul
 # conjugation/de-inflection, general SOV clause reader, and 6 new world language
 # profiles: pt, nl, pl, uk, tr, hi) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "211c7f8", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ab87db9", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
