@@ -18,7 +18,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # and `uast:speak`, plus 10 Wave-21 profiles: cop, vai, arn, nds, gsw, pcd,
 # frp, krc, kum, nog — 210 built-in languages across 30 world scripts, adding
 # Coptic & Vai) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "85b5b92", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ca2462c", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

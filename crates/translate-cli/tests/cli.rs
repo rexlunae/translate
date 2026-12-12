@@ -4707,6 +4707,11 @@ fn prepositions_from_about_and_wave21_210_world_languages() {
         ("en", "Собака приходит из дома.", "Dog comes from house."),
         ("en", "Ребёнок говорит о книге.", "Child speaks about book."),
         (
+            "en",
+            "El gato está sobre el libro.",
+            "The cat is on the book.",
+        ),
+        (
             "ru",
             "Das Kind spricht über das Buch.",
             "Ребёнок говорит о книге.",
@@ -4723,7 +4728,7 @@ fn prepositions_from_about_and_wave21_210_world_languages() {
     // 2. Wave-21 world languages (210 built-ins, 29th & 30th scripts Coptic & Vai!):
     //    cop, vai, arn, nds, gsw, pcd, frp, krc, kum, nog.
     for (lang, input, expected) in [
-        ("cop", "The house is not big.", "Ⲡⲓ ⲏⲓ ⲙⲡⲉ ⲛⲓϣϯ ⲡⲉ."),
+        ("cop", "The house is not big.", "Ⲡⲓ ⲏⲓ ⲛⲓϣϯ ⲁⲛ ⲡⲉ."),
         ("cop", "The dog sees the house.", "Ⲡⲓ ⲟⲩϩⲟⲣ ⲛⲁⲩ ⲡⲓ ⲏⲓ."),
         ("vai", "The house is not big.", "ꗬꘋ ꕮꖃ ꕑꕌ."),
         ("vai", "The dog sees the house.", "ꖕꖨ ꗬꘋ ꗟ."),
