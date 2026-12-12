@@ -4995,3 +4995,123 @@ fn ditransitive_give_and_wave23_230_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn adj_xcomp_and_wave24_240_world_languages() {
+    // 1. Predicate adjectives with infinitival `Xcomp` (`ready`/`happy`) across
+    //    EN, RU (`готов`/`рад`), DE (extraposed `zu`), FR, ES (`estar`), EO.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child is ready to read the book.",
+            "Ребёнок готов читать книгу.",
+        ),
+        (
+            "ru",
+            "The dog is ready to see the house.",
+            "Собака готова видеть дом.",
+        ),
+        (
+            "ru",
+            "The children are happy to see the dog.",
+            "Дети рады видеть собаку.",
+        ),
+        (
+            "ru",
+            "The child is not ready to read the book.",
+            "Ребёнок не готов читать книгу.",
+        ),
+        (
+            "de",
+            "The child is ready to read the book.",
+            "Das Kind ist bereit, das Buch zu lesen.",
+        ),
+        (
+            "de",
+            "The child is not ready to read the book.",
+            "Das Kind ist nicht bereit, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child is ready to read the book.",
+            "L'enfant est prêt à lire le livre.",
+        ),
+        (
+            "fr",
+            "The child is happy to see the dog.",
+            "L'enfant est content de voir le chien.",
+        ),
+        (
+            "es",
+            "The child is ready to read the book.",
+            "El niño está listo para leer el libro.",
+        ),
+        (
+            "eo",
+            "The child is ready to read the book.",
+            "La infano estas preta legi la libron.",
+        ),
+        (
+            "en",
+            "Ребёнок готов читать книгу.",
+            "Child is ready to read book.",
+        ),
+        (
+            "en",
+            "Das Kind ist bereit, das Buch zu lesen.",
+            "The child is ready to read the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-24 world languages (240 built-ins, 35th & 36th scripts Limbu & Tai Le!):
+    //    lif, tdd, ty, ss, nd, kg, kr, hz, mh, oj.
+    for (lang, input, expected) in [
+        ("lif", "The house is not big.", "ᤜᤡᤶ ᤕᤢᤶᤒᤠ ᤔᤣᤴ ᤘᤠ."),
+        ("lif", "The dog sees the house.", "ᤁᤥᤆᤢ ᤜᤡᤶ ᤏᤡᤛᤢ."),
+        ("tdd", "The house is not big.", "ᥞᥫᥢᥰ ᥟᥛᥱ ᥕᥬᥱ."),
+        ("tdd", "The dog sees the house.", "ᥛᥣᥴ ᥞᥢᥴ ᥞᥫᥢᥰ."),
+        ("ty", "The house is not big.", "Aita rahi te fare."),
+        ("ss", "The house is not big.", "Indlu ayi inkhulu."),
+        ("nd", "The house is not big.", "Umuzi kawu mkhulu."),
+        ("kg", "The house is not big.", "Nzo ke nene ve."),
+        ("kr", "The house is not big.", "Fatto kura gənyi."),
+        ("hz", "The house is not big.", "Ondjuwo ka ri onene."),
+        ("mh", "The house is not big.", "Em̧ ejjab kilep."),
+        ("oj", "The house is not big.", "Wiigiwaam gaawiin micha."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-24 languages (including Limbu & Tai Le!).
+    for (input, expected) in [
+        ("ᤁᤥᤆᤢ ᤜᤡᤶ ᤏᤡᤛᤢ.", "Dog sees house."),
+        ("ᥛᥣᥴ ᥞᥢᥴ ᥞᥫᥢᥰ.", "Dog sees house."),
+        ("Ite te urī te fare.", "The dog sees the house."),
+        ("Umntfwana ufundza incwadzi.", "Child reads book."),
+        ("Inja ibona umuzi.", "Dog sees house."),
+        ("Mbwa mona nzo.", "Dog sees house."),
+        ("Keri fatto curin.", "Dog sees house."),
+        ("Ombwa muna ondjuwo.", "Dog sees house."),
+        ("Kidu lale em̧.", "Dog sees house."),
+        ("Animosh waabandaan wiigiwaam.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
