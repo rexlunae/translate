@@ -3139,6 +3139,13 @@ fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
         .stdout("Собака видит два больших дома.");
 
     translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees two biggest houses.")
+        .assert()
+        .success()
+        .stdout("Собака видит два самых больших дома.");
+
+    translate()
         .args(["--lang", "en"])
         .write_stdin("Собака видит два больших дома.")
         .assert()
@@ -3189,6 +3196,13 @@ fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("Собака в доме.");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("The dog is with the man.")
+        .assert()
+        .success()
+        .stdout("El perro está con el hombre.");
 
     translate()
         .args(["--lang", "es"])
