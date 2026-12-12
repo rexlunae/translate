@@ -305,6 +305,15 @@ impl<'a> Walk<'a> {
     }
 
     /// Translates supported sentences, copying the rest verbatim.
+    ///
+    /// When a sentence is line-wrapped across single line breaks within the
+    /// same paragraph (without terminal punctuation at the wrap), UAX #29
+    /// splits each line into its own `Sentence` node. If the leading line
+    /// does not translate on its own, this tries joining up to four
+    /// contiguous wrapped lines (with `""` for unspaced scripts and `" "`
+    /// for spaced scripts) and commits the joined span only when the whole
+    /// wrapped sentence translates cleanly. Untranslatable lines and all
+    /// bytes outside rewritten spans remain verbatim.
     fn render_sentences(
         &mut self,
         tree: &Tree,
@@ -312,9 +321,8 @@ impl<'a> Walk<'a> {
         from: &Language,
         detected: bool,
     ) -> Rendered {
-        let mut translated = String::with_capacity(text.len());
-        let mut cursor = 0usize;
-        let mut changed = false;
+        let mut sentences: Vec<(usize, usize)> = Vec::new();
+        let mut last_end = 0usize;
         for id in tree.pre_order_ids() {
             let node = tree.node(id);
             if node.node_type != NodeType::SENTENCE {
@@ -326,21 +334,76 @@ impl<'a> Walk<'a> {
             let Some(end) = usize::try_from(node.span.end).ok() else {
                 continue;
             };
-            let Some(sentence) = text.get(start..end) else {
-                continue;
-            };
-            if start < cursor {
+            if start < last_end || text.get(start..end).is_none() {
                 continue;
             }
+            sentences.push((start, end));
+            last_end = end;
+        }
+
+        let joiner = if is_unspaced_source(from) { "" } else { " " };
+        let mut translated = String::with_capacity(text.len());
+        let mut cursor = 0usize;
+        let mut changed = false;
+        let mut idx = 0usize;
+        while idx < sentences.len() {
+            let (start, end) = sentences[idx];
+            let sentence = &text[start..end];
             translated.push_str(&text[cursor..start]);
-            match self.translator.realize(sentence, from, self.target) {
-                Some(replacement) if replacement != sentence => {
+            if let Some(replacement) = self.translator.realize(sentence, from, self.target) {
+                if replacement != sentence {
                     translated.push_str(&replacement);
                     changed = true;
+                } else {
+                    translated.push_str(sentence);
                 }
-                _ => translated.push_str(sentence),
+                cursor = end;
+                idx += 1;
+                continue;
             }
-            cursor = end;
+
+            // Try joining contiguous unwrapped lines in the same paragraph
+            // when the opening line has no sentence-terminal punctuation.
+            let mut merged = None;
+            if !ends_with_terminal_punct(sentence) {
+                let mut combined = sentence.to_string();
+                let max_end_idx = (idx + 3).min(sentences.len() - 1);
+                for next_idx in (idx + 1)..=max_end_idx {
+                    let prev_end = sentences[next_idx - 1].1;
+                    let (next_start, next_end) = sentences[next_idx];
+                    let gap = &text[prev_end..next_start];
+                    if !is_single_line_wrap(gap) {
+                        break;
+                    }
+                    let next_sentence = &text[next_start..next_end];
+                    combined.push_str(joiner);
+                    combined.push_str(next_sentence);
+                    if let Some(replacement) = self.translator.realize(&combined, from, self.target)
+                    {
+                        merged = Some((next_idx, next_end, replacement));
+                        break;
+                    }
+                    if ends_with_terminal_punct(next_sentence) {
+                        break;
+                    }
+                }
+            }
+
+            if let Some((merged_idx, merged_end, replacement)) = merged {
+                let original = &text[start..merged_end];
+                if replacement != original {
+                    translated.push_str(&replacement);
+                    changed = true;
+                } else {
+                    translated.push_str(original);
+                }
+                cursor = merged_end;
+                idx = merged_idx + 1;
+            } else {
+                translated.push_str(sentence);
+                cursor = end;
+                idx += 1;
+            }
         }
         translated.push_str(&text[cursor..]);
         let mut out = Rendered {
@@ -358,6 +421,50 @@ impl<'a> Walk<'a> {
         }
         out
     }
+}
+
+/// Whether `from` writes adjacent words without spaces (e.g. Japanese, Chinese).
+fn is_unspaced_source(from: &Language) -> bool {
+    uast_grammar::LanguageProfile::for_language(from.tag())
+        .is_some_and(|profile| !profile.orthography.separates())
+}
+
+/// Whether `gap` consists purely of whitespace containing exactly one line break
+/// (so two adjacent lines belong to the same paragraph rather than separate
+/// paragraphs or separate code-comment tokens).
+fn is_single_line_wrap(gap: &str) -> bool {
+    if gap.is_empty() || !gap.chars().all(char::is_whitespace) {
+        return false;
+    }
+    let mut breaks = 0usize;
+    let mut chars = gap.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '\r' => {
+                if chars.peek() == Some(&'\n') {
+                    chars.next();
+                }
+                breaks += 1;
+            }
+            '\n' | '\u{2028}' => {
+                breaks += 1;
+            }
+            '\u{2029}' => {
+                return false;
+            }
+            _ => {}
+        }
+    }
+    breaks == 1
+}
+
+/// Whether `text` already ends with sentence-terminal punctuation (allowing
+/// trailing closing quotes or brackets).
+fn ends_with_terminal_punct(text: &str) -> bool {
+    let trimmed = text.trim_end_matches(|ch: char| {
+        ch.is_whitespace() || matches!(ch, '"' | '\'' | '”' | '’' | '」' | '』' | ')' | ']' | '）')
+    });
+    trimmed.ends_with(['.', '!', '?', '。', '！', '？', '؟', '।', '॥'])
 }
 
 /// The bytes `span` covers in `text`, when they are inside it.
