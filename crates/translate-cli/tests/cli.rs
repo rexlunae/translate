@@ -3272,3 +3272,153 @@ fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
         .success()
         .stdout("The dog saw the house.");
 }
+
+#[test]
+fn coordination_reflexives_and_wave9_languages_translate_end_to_end() {
+    // 1. Clause & NP coordination (`and`, `or`, `but`) with compound subject
+    //    agreement and coordinated object case inheritance.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog and the child see the house.")
+        .assert()
+        .success()
+        .stdout("Собака и ребёнок видят дом.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The house and the book are big.")
+        .assert()
+        .success()
+        .stdout("Дом и книга большие.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house is big, but the book is not big.")
+        .assert()
+        .success()
+        .stdout("Das Haus ist groß, aber das Buch ist nicht groß.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Дом большой, но книга не большая.")
+        .assert()
+        .success()
+        .stdout("House is big, but book is not big.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog or the child sees the house.")
+        .assert()
+        .success()
+        .stdout("Собака или ребёнок видит дом.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees the house or the child reads the book.")
+        .assert()
+        .success()
+        .stdout("Собака видит дом или ребёнок читает книгу.");
+
+    // 2. Reflexive pronouns (`uast:self`, `Reflex=Yes`), Principle A/B binding,
+    //    and honest natural-gender refusal for `Ребёнок видит себя.` -> `en`.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees itself.")
+        .assert()
+        .success()
+        .stdout("Собака видит себя.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The dog sees itself.")
+        .assert()
+        .success()
+        .stdout("Le chien se voit.");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("I see myself.")
+        .assert()
+        .success()
+        .stdout("Yo me veo.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Yo me veo.")
+        .assert()
+        .success()
+        .stdout("I see myself.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака видит себя.")
+        .assert()
+        .success()
+        .stdout("Dog sees itself.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Ich sehe mich.")
+        .assert()
+        .success()
+        .stdout("I see myself.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Er sieht mich.")
+        .assert()
+        .success()
+        .stdout("He sees me.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Ребёнок видит себя.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("Ребёнок видит себя.");
+
+    // 3. Wave-9 world languages (90 built-ins total): jv, su, mg (VOS), mi (VSO),
+    //    qu (SOV), gn, ht (post-nominal `la`), rw (`ni`/`si`), sn, ku (SOV).
+    for (lang, input, expected) in [
+        ("jv", "The house is not big.", "Omah ora gedhe."),
+        ("su", "The dog sees the house.", "Anjing ningali imah."),
+        ("mg", "The dog sees the house.", "Mahita ny trano ny alika."),
+        ("mi", "The dog sees the house.", "Kite te kurī te whare."),
+        ("qu", "The dog saw the house.", "Allqu wasita rikurqan."),
+        ("gn", "The dog sees the house.", "Jagua ohecha óga."),
+        ("ht", "The house is not big.", "Kay la pa gwo."),
+        ("rw", "The house is not big.", "Inzu si nini."),
+        ("sn", "The dog sees the house.", "Imbwa inoona imba."),
+        ("ku", "The house is not big.", "Xanî mezin nîne."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection across VOS Malagasy (`mg`), Quechua (`qu`), and Kurdish (`ku`).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Mahita ny trano ny alika.")
+        .assert()
+        .success()
+        .stdout("The dog sees the house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Allqu wasita rikurqan.")
+        .assert()
+        .success()
+        .stdout("Dog saw house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Xanî mezin nîne.")
+        .assert()
+        .success()
+        .stdout("House is not big.");
+}
