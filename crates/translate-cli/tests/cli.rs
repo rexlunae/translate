@@ -4332,3 +4332,113 @@ fn indirect_wh_clauses_and_wave17_170_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn locative_where_adverbial_wh_clauses_and_wave18_180_world_languages() {
+    // 1. Direct and indirect locative `where` + adverbial `wh`-clauses across EN/RU/DE/FR/ES/EO.
+    for (lang, input, expected) in [
+        ("ru", "Where is the house?", "Где дом?"),
+        ("es", "Where is the house?", "Dónde está la casa?"),
+        ("de", "Where are the houses?", "Wo sind die Häuser?"),
+        (
+            "ru",
+            "The child knows where the house is.",
+            "Ребёнок знает, где дом.",
+        ),
+        (
+            "de",
+            "The child knows where the house is.",
+            "Das Kind weiß, wo das Haus ist.",
+        ),
+        (
+            "fr",
+            "The child knows where the house is.",
+            "L'enfant sait où est la maison.",
+        ),
+        (
+            "es",
+            "The child knows where the house is.",
+            "El niño sabe dónde está la casa.",
+        ),
+        (
+            "de",
+            "The child asks when the dog reads the book.",
+            "Das Kind fragt, wann der Hund das Buch liest.",
+        ),
+        (
+            "de",
+            "The dog sees the house when the child reads the book.",
+            "Der Hund sieht das Haus, wenn das Kind das Buch liest.",
+        ),
+        ("en", "Где дом?", "Where is house?"),
+        (
+            "en",
+            "Das Kind weiß, dass der Mann weiß, wo das Haus ist.",
+            "The child knows that the man knows where the house is.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-18 world languages (180 built-ins, 24th script Tibetan!):
+    //    bo, ilo, bik, pag, mad, fur, pms, lmo, bm, ts.
+    for (lang, input, expected) in [
+        ("bo", "The house is not big.", "ཁང་པ་ཆེན་པོ་མ་རེད།"),
+        ("bo", "The dog sees the house.", "ཁྱིས་ཁང་པ་མཐོང།"),
+        (
+            "ilo",
+            "The dog sees the house.",
+            "Makakita ti aso ti balay.",
+        ),
+        (
+            "bik",
+            "The dog sees the house.",
+            "Nakahiling an ayam nin harong.",
+        ),
+        (
+            "pag",
+            "The dog sees the house.",
+            "Makanengneng say aso na abong.",
+        ),
+        ("mad", "The dog sees the house.", "Patek nangale roma."),
+        ("fur", "The dog sees the house.", "Il cjan viôt la cjase."),
+        ("pms", "The house is not big.", "La ca é nen granda."),
+        ("lmo", "The house is not big.", "La cà è minga granda."),
+        ("bm", "The house is not big.", "So man bon."),
+        ("bm", "The dog sees the house.", "Wulu so ye."),
+        ("ts", "The dog sees the house.", "Mbyana yivona yindlu."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-18 languages (including Tibetan `bo`).
+    for (input, expected) in [
+        ("ཁྱིས་ཁང་པ་མཐོང།", "Dog sees house."),
+        ("Makakita ti aso ti balay.", "The dog sees the house."),
+        ("Nakahiling an ayam nin harong.", "The dog sees the house."),
+        ("Makanengneng say aso na abong.", "The dog sees the house."),
+        ("Patek nangale roma.", "Dog sees house."),
+        ("Il cjan viôt la cjase.", "The dog sees the house."),
+        ("Ël can vëd la ca.", "The dog sees the house."),
+        ("El can ved la cà.", "The dog sees the house."),
+        ("Wulu so ye.", "Dog sees house."),
+        ("Mbyana yivona yindlu.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
