@@ -3900,3 +3900,110 @@ fn want_reflexive_verbs_and_wave13_130_languages_translate_end_to_end() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn possession_ccomp_dative_help_and_wave14_140_languages_translate_end_to_end() {
+    // 1. Cross-lingual possession (`uast:have`) bridging Russian `у + Gen + есть / нет + Gen`
+    //    with transitive `have`/`haben`/`avoir`/`tener`/`havi`.
+    for (lang, input, expected) in [
+        ("ru", "The dog has the house.", "У собаки есть дом."),
+        ("ru", "The dog does not have the house.", "У собаки нет дома."),
+        ("ru", "The child had the book.", "У ребёнка была книга."),
+        (
+            "ru",
+            "The child did not have the book.",
+            "У ребёнка не было книги.",
+        ),
+        ("ru", "The dog will have the houses.", "У собаки будут дома."),
+        ("ru", "He has the house.", "У него есть дом."),
+        ("en", "У собаки есть дом.", "Dog has house."),
+        ("en", "У собаки нет дома.", "Dog does not have house."),
+        ("de", "У собаки есть дом.", "Hund hat Haus."),
+        ("fr", "У собаки нет дома.", "Chien n'a pas maison."),
+        ("en", "У ребёнка не было книги.", "Child did not have book."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Complement clauses (`know that` / `think that`) and dative-governing `help`.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child knows that the dog sees the house.",
+            "Ребёнок знает, что собака видит дом.",
+        ),
+        (
+            "de",
+            "The child knows that the dog sees the house.",
+            "Das Kind weiß, dass der Hund das Haus sieht.",
+        ),
+        (
+            "en",
+            "Das Kind weiß, dass der Hund das Haus sieht.",
+            "The child knows that the dog sees the house.",
+        ),
+        (
+            "ru",
+            "The dog thinks that the house is big.",
+            "Собака думает, что дом большой.",
+        ),
+        ("ru", "The child helps the dog.", "Ребёнок помогает собаке."),
+        ("de", "The child helps the dog.", "Das Kind hilft dem Hund."),
+        ("en", "Das Kind hilft dem Hund.", "The child helps the dog."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Wave-14 world languages (140 built-ins!): ast, hsb, tet, bem, tum, ug, ce, ab, tyv, myv.
+    for (lang, input, expected) in [
+        ("ast", "The dog sees the house.", "El perru ve la casa."),
+        ("hsb", "The house is not big.", "Chěža njeje wulka."),
+        ("tet", "The dog sees the house.", "Asu haree uma."),
+        ("bem", "The child reads the book.", "Umwana abelenga icitabo."),
+        ("tum", "The house is not big.", "Nyumba njikuru yayi."),
+        (
+            "ug",
+            "The dog does not see the house.",
+            "ئىت ئۆينى كۆرمەيدۇ.",
+        ),
+        ("ce", "The dog sees the house.", "Жӏаьлина цӏа го."),
+        ("ce", "The child reads the book.", "Беро книга йоьшу."),
+        ("ab", "The dog does not see the house.", "Ала аҩны абом."),
+        ("tyv", "The dog does not see the house.", "Ыт бажыңны көрбес."),
+        ("myv", "The dog sees the house.", "Кискась неи кудонть."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection across Wave-14 languages.
+    for (input, expected) in [
+        ("Chěža njeje wulka.", "House is not big."),
+        ("ئىت ئۆينى كۆرىدۇ.", "Dog sees house."),
+        ("Жӏаьлина цӏа го.", "Dog sees house."),
+        ("Ала аҩны абоит.", "Dog sees house."),
+        ("Ыт бажыңны көөр.", "Dog sees house."),
+        ("Кискась неи кудонть.", "The dog sees the house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
