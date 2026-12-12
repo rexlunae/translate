@@ -1951,4 +1951,32 @@ fn wrapped_multiline_sentences_and_mixed_verse_translate_losslessly() {
         .assert()
         .success()
         .stdout("Why can child not say \"house is big\" more quietly?\n");
+
+    // 4. Three-line wrapped sentence whose two-line prefix is also a valid
+    //    clause commits the full wrapped sentence rather than leaving its
+    //    subordinate clause untranslated.
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house is\nbig\nbecause the dog sees the man.\n")
+        .assert()
+        .success()
+        .stdout("Das Haus ist groß, weil der Hund den Mann sieht.\n");
+
+    // 5. Form-feed after newline (`\n\x0c`) is a paragraph break in the
+    //    discourse parser and must never be joined or erased.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog can not\n\x0csee the house.")
+        .assert()
+        .code(3)
+        .stdout("The dog can not\n\x0csee the house.");
+
+    // 6. Unpunctuated Chinese polar question ending in `吗` lowers cleanly
+    //    into Russian with `?`.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("我能读书吗")
+        .assert()
+        .success()
+        .stdout("Я могу читать книгу?");
 }

@@ -350,22 +350,24 @@ impl<'a> Walk<'a> {
             let (start, end) = sentences[idx];
             let sentence = &text[start..end];
             translated.push_str(&text[cursor..start]);
-            if let Some(replacement) = self.translator.realize(sentence, from, self.target) {
-                if replacement != sentence {
-                    translated.push_str(&replacement);
-                    changed = true;
-                } else {
-                    translated.push_str(sentence);
-                }
-                cursor = end;
-                idx += 1;
-                continue;
-            }
+            let single = self.translator.realize(sentence, from, self.target);
 
             // Try joining contiguous unwrapped lines in the same paragraph
             // when the opening line has no sentence-terminal punctuation.
-            let mut merged = None;
-            if !ends_with_terminal_punct(sentence) {
+            // Keep scanning past a valid non-terminal prefix so a three-line
+            // wrapped sentence (e.g. `The house is\nbig\nbecause ...`) commits
+            // as one complete sentence instead of leaving its tail behind.
+            let mut merged: Option<(usize, usize, String)> = None;
+            let should_try_wrap = !ends_with_terminal_punct(sentence)
+                && (single.is_none()
+                    || sentences.get(idx + 1).is_some_and(|&(ns, ne)| {
+                        is_single_line_wrap(&text[end..ns])
+                            && self
+                                .translator
+                                .realize(&text[ns..ne], from, self.target)
+                                .is_none()
+                    }));
+            if should_try_wrap {
                 let mut combined = sentence.to_string();
                 let max_end_idx = (idx + 3).min(sentences.len() - 1);
                 for next_idx in (idx + 1)..=max_end_idx {
@@ -381,7 +383,6 @@ impl<'a> Walk<'a> {
                     if let Some(replacement) = self.translator.realize(&combined, from, self.target)
                     {
                         merged = Some((next_idx, next_end, replacement));
-                        break;
                     }
                     if ends_with_terminal_punct(next_sentence) {
                         break;
@@ -399,6 +400,15 @@ impl<'a> Walk<'a> {
                 }
                 cursor = merged_end;
                 idx = merged_idx + 1;
+            } else if let Some(replacement) = single {
+                if replacement != sentence {
+                    translated.push_str(&replacement);
+                    changed = true;
+                } else {
+                    translated.push_str(sentence);
+                }
+                cursor = end;
+                idx += 1;
             } else {
                 translated.push_str(sentence);
                 cursor = end;
@@ -446,7 +456,7 @@ fn is_single_line_wrap(gap: &str) -> bool {
                 }
                 breaks += 1;
             }
-            '\n' | '\u{2028}' => {
+            '\n' | '\u{000B}' | '\u{000C}' | '\u{0085}' | '\u{2028}' => {
                 breaks += 1;
             }
             '\u{2029}' => {
