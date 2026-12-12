@@ -18,7 +18,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # profiles: nqo, ii, dz, ext, pap, luo, din, kmb, umb, tiv — 200 built-in
 # languages across 28 world scripts, adding N'Ko & Yi) until merged and
 # published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "d463b09", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "6778164", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
