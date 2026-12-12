@@ -4220,3 +4220,115 @@ fn wh_questions_russian_instrumental_manage_and_wave16_160_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn indirect_wh_clauses_and_wave17_170_world_languages() {
+    // 1. Indirect `wh`-complement clauses across EN, RU, DE, FR, ES, EO.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child knows who sees the house.",
+            "Ребёнок знает, кто видит дом.",
+        ),
+        (
+            "de",
+            "The child knows what the dog sees.",
+            "Das Kind weiß, was der Hund sieht.",
+        ),
+        (
+            "es",
+            "The child knows what the dog does not see.",
+            "El niño sabe qué no ve el perro.",
+        ),
+        (
+            "fr",
+            "The child knows who sees the house.",
+            "L'enfant sait qui voit la maison.",
+        ),
+        (
+            "eo",
+            "The child asks what the dog can see.",
+            "La infano demandas kion la hundo povas vidi.",
+        ),
+        (
+            "en",
+            "Ребёнок знает, что собака видит.",
+            "Child knows what dog sees.",
+        ),
+        (
+            "en",
+            "Ребёнок знает, что собака видит дом.",
+            "Child knows that dog sees house.",
+        ),
+        (
+            "en",
+            "Das Kind weiß, was die Hunde sehen.",
+            "The child knows what the dogs see.",
+        ),
+        (
+            "ru",
+            "El niño sabe a quién ve el perro.",
+            "Ребёнок знает, кого собака видит.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-17 world languages (170 built-ins, 22nd/23rd scripts Canadian
+    //    Aboriginal Syllabics & Syriac!): iu, syr, nap, srn, kri, min, ace, ban, hil, pam.
+    for (lang, input, expected) in [
+        ("iu", "The house is not big.", "ᐃᒡᓗ ᐊᖏᙱᑦᑐᖅ."),
+        ("iu", "The dog sees the house.", "ᕿᒻᒥᖅ ᐃᒡᓗᒥᒃ ᑕᑯᔪᖅ."),
+        ("syr", "The house is not big.", "ܒܝܬܐ ܠܐ ܪܒܐ."),
+        ("syr", "The dog sees the house.", "ܟܠܒܐ ܚܙܐ ܒܝܬܐ."),
+        ("nap", "The dog sees the house.", "O cane vede a casa."),
+        ("srn", "The dog sees the house.", "A dagu si a oso."),
+        ("kri", "The dog sees the house.", "Di dog si di os."),
+        ("min", "The dog sees the house.", "Anjiang maliek rumah."),
+        ("ace", "The dog sees the house.", "Asèë kalon rumoh."),
+        ("ban", "The dog sees the house.", "Cicing ningalin umah."),
+        (
+            "hil",
+            "The dog sees the house.",
+            "Nakakita ang ido sang balay.",
+        ),
+        (
+            "pam",
+            "The dog sees the house.",
+            "Manakit ing asu king bale.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-17 languages (including Syllabics `iu` & Syriac `syr`).
+    for (input, expected) in [
+        ("ᕿᒻᒥᖅ ᐃᒡᓗᒥᒃ ᑕᑯᔪᖅ.", "Dog sees house."),
+        ("ܟܠܒܐ ܚܙܐ ܒܝܬܐ.", "Dog sees house."),
+        ("O cane vede a casa.", "The dog sees the house."),
+        ("A dagu si a oso.", "The dog sees the house."),
+        ("Di dog si di os.", "The dog sees the house."),
+        ("Anjiang maliek rumah.", "Dog sees house."),
+        ("Asèë kalon rumoh.", "Dog sees house."),
+        ("Cicing ningalin umah.", "Dog sees house."),
+        ("Nakakita ang ido sang balay.", "The dog sees the house."),
+        ("Manakit ing asu king bale.", "The dog sees the house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
