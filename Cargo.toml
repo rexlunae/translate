@@ -18,7 +18,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # Wave-18 profiles: bo, ilo, bik, pag, mad, fur, pms, lmo, bm, ts — 180
 # built-in languages, 24th script Tibetan) until merged and published to
 # crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "1c97754", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "110a519", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
