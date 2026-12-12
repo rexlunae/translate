@@ -3156,9 +3156,8 @@ fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
         .args(["--lang", "ru"])
         .write_stdin("The dog sees two children.")
         .assert()
-        .failure()
-        .code(3)
-        .stdout("The dog sees two children.");
+        .success()
+        .stdout("Собака видит двух детей.");
 
     // 2. Locative prepositions (`in`/`в` + `Case=Loc`/German `im` fusion/French `dans`),
     //    and Spanish `estar` for locative predicates.
@@ -3421,4 +3420,125 @@ fn coordination_reflexives_and_wave9_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("House is not big.");
+}
+
+#[test]
+fn oblique_numerals_necessity_modals_and_100_languages_translate_end_to_end() {
+    // 1. Russian oblique numerals (`двух`, `двумя`, `трёх`, `пяти`) & animate
+    //    accusative resolution, plus rejection of case-mismatched oblique numerals.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees three children.")
+        .assert()
+        .success()
+        .stdout("Собака видит трёх детей.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog is in two houses.")
+        .assert()
+        .success()
+        .stdout("Собака в двух домах.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The man sees the house with two dogs.")
+        .assert()
+        .success()
+        .stdout("Человек видит дом с двумя собаками.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака видит двух детей.")
+        .assert()
+        .success()
+        .stdout("Dog sees two children.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака в два домах.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("Собака в два домах.");
+
+    // 2. Necessity modal (`must` / agreeing Russian `должен`/`должна`/`должны` /
+    //    German `müssen` V2 / French `ne doit pas` / Spanish `deber` / EO `devi`).
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog must see the house.")
+        .assert()
+        .success()
+        .stdout("Собака должна видеть дом.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The child must read the book.")
+        .assert()
+        .success()
+        .stdout("Ребёнок должен читать книгу.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The dog must not see the house.")
+        .assert()
+        .success()
+        .stdout("Der Hund darf das Haus nicht sehen.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The dog must not see the house.")
+        .assert()
+        .success()
+        .stdout("Le chien ne doit pas voir la maison.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака должна видеть дом.")
+        .assert()
+        .success()
+        .stdout("Dog must see house.");
+
+    // 3. Wave-10 world languages (100 built-ins total!): tk, tt, mt, sm, to, fj, ny, ln, om, wo.
+    for (lang, input, expected) in [
+        ("tk", "The house is not big.", "Öý uly däl."),
+        ("tt", "The house is not big.", "Өй зур түгел."),
+        ("mt", "The dog sees the house.", "Kelb jara dar."),
+        ("sm", "The dog sees the house.", "Vaai le taifau le fale."),
+        ("to", "The dog sees the house.", "Sio he kulī he fale."),
+        ("fj", "The dog sees the house.", "Raica na vale na koli."),
+        ("ny", "The dog sees the house.", "Galu amaona nyumba."),
+        ("ln", "The house is big.", "Ndako ezali monene."),
+        ("om", "The house is not big.", "Mana guddaa miti."),
+        ("wo", "The dog sees the house.", "Xaj gi gis kër gi."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection across Tatar (`tt`), Fijian VOS (`fj`), and Wolof (`wo`).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Өй зур түгел.")
+        .assert()
+        .success()
+        .stdout("House is not big.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Raica na vale na koli.")
+        .assert()
+        .success()
+        .stdout("The dog sees the house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Xaj gi gis kër gi.")
+        .assert()
+        .success()
+        .stdout("The dog sees the house.");
 }
