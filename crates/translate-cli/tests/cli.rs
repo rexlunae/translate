@@ -3098,3 +3098,128 @@ fn perfect_aspect_superlatives_and_wave7_languages_translate_end_to_end() {
         .success()
         .stdout("House is big.");
 }
+
+#[test]
+fn numerals_locatives_and_wave8_languages_translate_end_to_end() {
+    // 1. Cardinal numerals & Russian paucal/plural genitive agreement, plus
+    //    honest refusal for Russian animate accusative paucal (`два ребёнка`).
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees two houses.")
+        .assert()
+        .success()
+        .stdout("Собака видит два дома.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees two books.")
+        .assert()
+        .success()
+        .stdout("Собака видит две книги.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees five books.")
+        .assert()
+        .success()
+        .stdout("Собака видит пять книг.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Пять домов большие.")
+        .assert()
+        .success()
+        .stdout("Five houses are big.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees two children.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("The dog sees two children.");
+
+    // 2. Locative prepositions (`in`/`в` + `Case=Loc`/German `im` fusion/French `dans`),
+    //    and Spanish `estar` for locative predicates.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog is in the house.")
+        .assert()
+        .success()
+        .stdout("Собака в доме.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The dog is in the house.")
+        .assert()
+        .success()
+        .stdout("Der Hund ist im Haus.");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("The dog is in the house.")
+        .assert()
+        .success()
+        .stdout("El perro está en la casa.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Der Hund ist im Haus.")
+        .assert()
+        .success()
+        .stdout("The dog is in the house.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("El perro está en la casa.")
+        .assert()
+        .success()
+        .stdout("Собака в доме.");
+
+    // 3. Wave-8 world languages (80 built-ins total): yo, ig, zu, so, mn, ky, tg, ps, or, ceb.
+    for (lang, input, expected) in [
+        ("yo", "The house is big.", "Ilé jẹ́ ńlá."),
+        ("ig", "The dog saw the house.", "Nkịta hụrụ ụlọ."),
+        ("zu", "The dog will see the house.", "Inja izobona indlu."),
+        ("so", "The house is big.", "Guriga weyn yahay."),
+        ("mn", "The house is not big.", "Байшин том биш."),
+        ("ky", "The dog sees the house.", "Ит үйдү көрөт."),
+        ("tg", "The house is not big.", "Хона калон нест."),
+        ("ps", "The dog sees the house.", "سپی کور ویني۔"),
+        ("or", "The house is not big.", "ଘର ବଡ଼ ନୁହେଁ।"),
+        (
+            "ceb",
+            "The dog sees the house.",
+            "Nakakita ang iro sa balay.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection & realization across Cyrillic (`mn`/`tg`) and Austronesian (`ceb`).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Байшин том биш.")
+        .assert()
+        .success()
+        .stdout("House is not big.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Хона калон нест.")
+        .assert()
+        .success()
+        .stdout("House is not big.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Nakakita ang iro sa balay.")
+        .assert()
+        .success()
+        .stdout("The dog sees the house.");
+}
