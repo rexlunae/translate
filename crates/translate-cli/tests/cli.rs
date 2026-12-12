@@ -4442,3 +4442,100 @@ fn locative_where_adverbial_wh_clauses_and_wave18_180_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn directional_motion_two_way_prepositions_and_wave19_190_world_languages() {
+    // 1. Directional motion (`go` + `into` vs static `in`) and `whither` across EN/RU/DE/FR/ES/EO.
+    for (lang, input, expected) in [
+        ("ru", "The dog goes into the house.", "Собака идёт в дом."),
+        (
+            "de",
+            "The dog goes into the house.",
+            "Der Hund geht in das Haus.",
+        ),
+        (
+            "eo",
+            "The dog goes into the house.",
+            "La hundo iras en la domon.",
+        ),
+        (
+            "fr",
+            "The dog goes into the house.",
+            "Le chien va dans la maison.",
+        ),
+        (
+            "es",
+            "The dog goes into the house.",
+            "El perro va a la casa.",
+        ),
+        ("ru", "The dog is in the house.", "Собака в доме."),
+        ("de", "The dog is in the house.", "Der Hund ist im Haus."),
+        ("ru", "Where does the dog go?", "Куда собака идёт?"),
+        ("de", "Where does the dog go?", "Wohin geht der Hund?"),
+        ("eo", "Where does the dog go?", "Kien la hundo iras?"),
+        (
+            "ru",
+            "The child knows where the dog goes.",
+            "Ребёнок знает, куда собака идёт.",
+        ),
+        ("en", "Собака идёт в дом.", "Dog goes into house."),
+        (
+            "en",
+            "Der Hund geht in das Haus.",
+            "The dog goes into the house.",
+        ),
+        ("en", "Куда идёт собака?", "Where does dog go?"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-19 world languages (190 built-ins, 25th & 26th scripts Ol Chiki & Tifinagh!):
+    //    sat, zgh, tn, st, ve, efi, mos, fon, bug, lij.
+    for (lang, input, expected) in [
+        ("sat", "The house is not big.", "ᱚᱲᱟᱜ ᱵᱟᱝ ᱢᱟᱨᱟᱝ."),
+        ("sat", "The dog sees the house.", "ᱥᱮᱛᱟ ᱚᱲᱟᱜ ᱧᱮᱞᱟ."),
+        ("zgh", "The house is not big.", "ⵓⵔ ⵜⴰⵎⵇⵇⵔⴰⵏⵜ ⵜⴰⴷⴷⴰⵔⵜ."),
+        ("zgh", "The dog sees the house.", "ⵉⵥⵕⴰ ⴰⵢⴷⵉ ⵜⴰⴷⴷⴰⵔⵜ."),
+        ("tn", "The house is not big.", "Ntlo ga e kgolo."),
+        ("st", "The house is not big.", "Ntlo ha e kholo."),
+        ("ve", "The house is not big.", "Nndu asi khulwane."),
+        ("efi", "The dog sees the house.", "Ebua okụt ufọk."),
+        ("mos", "The house is not big.", "Roogo ka bedr."),
+        ("fon", "The dog sees the house.", "Avǔn mɔ xwé."),
+        ("bug", "The dog sees the house.", "Asu mita bola."),
+        ("lij", "The dog sees the house.", "O can vedde a câ."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-19 languages (including Ol Chiki `sat` & Tifinagh `zgh`).
+    for (input, expected) in [
+        ("ᱥᱮᱛᱟ ᱚᱲᱟᱜ ᱧᱮᱞᱟ.", "Dog sees house."),
+        ("ⵉⵥⵕⴰ ⴰⵢⴷⵉ ⵜⴰⴷⴷⴰⵔⵜ.", "Dog sees house."),
+        ("Ntša ebona ntlo.", "Dog sees house."),
+        ("Ntja ebona ntlo.", "Dog sees house."),
+        ("Mmbwa ivhona nndu.", "Dog sees house."),
+        ("Ebua okụt ufọk.", "Dog sees house."),
+        ("Baaga yãa roogo.", "Dog sees house."),
+        ("Avǔn mɔ xwé.", "Dog sees house."),
+        ("Asu mita bola.", "Dog sees house."),
+        ("O can vedde a câ.", "The dog sees the house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
