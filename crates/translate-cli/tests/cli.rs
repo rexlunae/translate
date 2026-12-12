@@ -4877,3 +4877,121 @@ fn russian_need_and_wave22_220_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn ditransitive_give_and_wave23_230_world_languages() {
+    // 1. Unified 6-language ditransitive `uast:give` across EN, RU, DE, FR, ES, EO.
+    for (lang, input, expected) in [
+        (
+            "fr",
+            "The man gives the child the book.",
+            "L'homme donne le livre à l'enfant.",
+        ),
+        (
+            "fr",
+            "The man gives the book to the child.",
+            "L'homme donne le livre à l'enfant.",
+        ),
+        (
+            "fr",
+            "The man gives the dog the book.",
+            "L'homme donne le livre au chien.",
+        ),
+        (
+            "fr",
+            "The man gives the children the books.",
+            "L'homme donne les livres aux enfants.",
+        ),
+        (
+            "fr",
+            "The man gives me the book.",
+            "L'homme me donne le livre.",
+        ),
+        (
+            "es",
+            "The man gives the child the book.",
+            "El hombre da el libro al niño.",
+        ),
+        (
+            "es",
+            "The man wants to give the child the book.",
+            "El hombre quiere dar el libro al niño.",
+        ),
+        (
+            "eo",
+            "The man gives the child the book.",
+            "La viro donas la libron al la infano.",
+        ),
+        (
+            "ru",
+            "L'homme donne le livre à l'enfant.",
+            "Человек даёт ребёнку книгу.",
+        ),
+        (
+            "de",
+            "La viro donas la libron al la infano.",
+            "Der Mann gibt dem Kind das Buch.",
+        ),
+        (
+            "en",
+            "El hombre da el libro al niño.",
+            "The man gives the child the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-23 world languages (230 built-ins, 33rd & 34th scripts Gothic & Lepcha!):
+    //    got, lep, sd, ks, mai, bho, kok, new, kha, lus.
+    for (lang, input, expected) in [
+        ("got", "The house is not big.", "𐌸𐌰𐍄𐌰 𐍂𐌰𐌶𐌽 𐌽𐌹 𐌹𐍃𐍄 𐌼𐌹𐌺𐌹𐌻."),
+        (
+            "got",
+            "The dog sees the house.",
+            "𐍃𐌰 𐌷𐌿𐌽𐌳𐍃 𐍃𐌰𐌹𐍈𐌹𐌸 𐌸𐌰𐍄𐌰 𐍂𐌰𐌶𐌽.",
+        ),
+        ("lep", "The house is not big.", "ᰜᰧ ᰣᰊᰧᰮ ᰕᰦ ᰃᰪᰮ."),
+        ("lep", "The dog sees the house.", "ᰀᰈᰪ ᰜᰧ ᰡᰧ."),
+        ("sd", "The house is not big.", "گھر وڏو نہ آهي۔"),
+        ("ks", "The house is not big.", "گَرٕ چھُ نہٕ بۆڈ۔"),
+        ("mai", "The house is not big.", "घर पैघ नहि अछि।"),
+        ("bho", "The house is not big.", "घर बड़का ना बा।"),
+        ("kok", "The house is not big.", "घर व्हड ना आसा।"),
+        ("new", "The house is not big.", "छेँ तःधं मदु।"),
+        ("kha", "The house is not big.", "Ka ïing ym long heh."),
+        ("lus", "The house is not big.", "In lian ni lo."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-23 languages (including Gothic & Lepcha!).
+    for (input, expected) in [
+        ("𐍃𐌰 𐌷𐌿𐌽𐌳𐍃 𐍃𐌰𐌹𐍈𐌹𐌸 𐌸𐌰𐍄𐌰 𐍂𐌰𐌶𐌽.", "The dog sees the house."),
+        ("ᰀᰈᰪ ᰜᰧ ᰡᰧ.", "Dog sees house."),
+        ("ڪتو گھر ڏسي۔", "Dog sees house."),
+        ("ہوٗن وُچھان گَرٕ۔", "Dog sees house."),
+        ("कुकुर घर देखैछ।", "Dog sees house."),
+        ("कुक्कुर घर देखेला।", "Dog sees house."),
+        ("सुणो घर पळयता।", "Dog sees house."),
+        ("खिचा छेँ खनी।", "Dog sees house."),
+        ("U ksew ïohi ka ïing.", "The dog sees the house."),
+        ("Ui in hmu.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
