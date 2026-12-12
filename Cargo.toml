@@ -18,7 +18,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # Russian genderless `нужен`, plus 10 Wave-23 profiles: got, lep, sd, ks, mai,
 # bho, kok, new, kha, lus — 230 built-in languages across 34 world scripts,
 # adding Gothic & Lepcha) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "dc93608", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "5a4a6b3", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
