@@ -2126,3 +2126,107 @@ fn korean_morphology_and_six_new_world_languages_translate_end_to_end() {
         .success()
         .stdout("Pies nie widzi domu.");
 }
+
+#[test]
+fn future_tense_possessives_and_wave2_world_languages_translate_end_to_end() {
+    // 1. Cross-lingual future tense (analytic <-> synthetic, negated, copular).
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("Собака будет видеть дом.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The dog will not see the house.")
+        .assert()
+        .success()
+        .stdout("Le chien ne verra pas la maison.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Le chien verra la maison.")
+        .assert()
+        .success()
+        .stdout("The dog will see the house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Дом будет большой.")
+        .assert()
+        .success()
+        .stdout("House will be big.");
+
+    translate()
+        .args(["--lang", "cs"])
+        .write_stdin("The house will be big.")
+        .assert()
+        .success()
+        .stdout("Dům bude velký.");
+
+    // 2. Agreeing possessive determiners across genders & families.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("My book was big.")
+        .assert()
+        .success()
+        .stdout("Моя книга была большая.");
+
+    translate()
+        .args(["--lang", "hi"])
+        .write_stdin("My book was big.")
+        .assert()
+        .success()
+        .stdout("मेरी किताब बड़ी थी।");
+
+    // 3. Wave-2 world languages: Swedish, Vietnamese, Greek, Czech, Finnish, Persian.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Huset är stort.")
+        .assert()
+        .success()
+        .stdout("The house is big.");
+
+    translate()
+        .args(["--lang", "sv"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Huset är inte stort.");
+
+    translate()
+        .args(["--lang", "vi"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("Chó sẽ thấy nhà.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Το σπίτι δεν είναι μεγάλο.")
+        .assert()
+        .success()
+        .stdout("The house is not big.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("Koira voi nähdä talon.")
+        .assert()
+        .success()
+        .stdout("Собака может видеть дом.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("چرا سگ خانه نمی‌بیند؟")
+        .assert()
+        .success()
+        .stdout("Why does dog not see house?");
+
+    translate()
+        .args(["--lang", "fa"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("خانه بزرگ نیست.");
+}
