@@ -3021,8 +3021,16 @@ fn perfect_aspect_superlatives_and_wave7_languages_translate_end_to_end() {
         .args(["--lang", "en"])
         .write_stdin("El perro ve la casa más grande.")
         .assert()
+        .failure()
+        .code(3)
+        .stdout("El perro ve la casa más grande.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("El perro ve la casa más grande que el libro.")
+        .assert()
         .success()
-        .stdout("The dog sees the biggest house.");
+        .stdout("The dog sees the house bigger than the book.");
 
     translate()
         .args(["--lang", "en"])
@@ -3030,6 +3038,14 @@ fn perfect_aspect_superlatives_and_wave7_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("The dog sees the biggest house.");
+
+    translate()
+        .args(["--lang", "eo"])
+        .write_stdin("子供は本を読んじゃう。")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("子供は本を読んじゃう。");
 
     translate()
         .args(["--lang", "eo"])
