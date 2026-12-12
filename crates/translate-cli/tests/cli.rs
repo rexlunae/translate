@@ -2423,3 +2423,158 @@ fn indefinites_russian_datives_plurals_and_wave3_languages_translate_end_to_end(
         .success()
         .stdout("הבית הגדול גדול.");
 }
+
+#[test]
+fn pronouns_imperatives_and_wave4_languages_translate_end_to_end() {
+    // 1. Personal pronouns transferring gender, number, and person across families.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("She read the book.")
+        .assert()
+        .success()
+        .stdout("Она читала книгу.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("They were big.")
+        .assert()
+        .success()
+        .stdout("Они были большие.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("We will see the house.")
+        .assert()
+        .success()
+        .stdout("Мы будем видеть дом.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("We will see the house.")
+        .assert()
+        .success()
+        .stdout("Wir werden das Haus sehen.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("You see the house.")
+        .assert()
+        .success()
+        .stdout("Tu vois la maison.");
+
+    // 2. Cross-lingual imperatives (`Mood=Imp`).
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("Read the book!")
+        .assert()
+        .success()
+        .stdout("Читай книгу!");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("Read the book!")
+        .assert()
+        .success()
+        .stdout("Lies das Buch!");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Lies das Buch!")
+        .assert()
+        .success()
+        .stdout("Read the book!");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Kitabı oku!")
+        .assert()
+        .success()
+        .stdout("Read the book!");
+
+    // 3. Wave-4 world languages (Bulgarian, Croatian, Slovak, Catalan, Lithuanian,
+    //    Estonian, Malay, Tagalog VSO, Urdu SOV — 40 built-ins).
+    translate()
+        .args(["--lang", "bg"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Къщата не е голяма.");
+
+    translate()
+        .args(["--lang", "hr"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Kuća nije velika.");
+
+    translate()
+        .args(["--lang", "sk"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("Pes bude vidieť dom.");
+
+    translate()
+        .args(["--lang", "ca"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("El gos veurà la casa.");
+
+    translate()
+        .args(["--lang", "lt"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("Šuo matys namą.");
+
+    translate()
+        .args(["--lang", "et"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Maja ei ole suur.");
+
+    translate()
+        .args(["--lang", "ms"])
+        .write_stdin("The dog can not see the house.")
+        .assert()
+        .success()
+        .stdout("Anjing tidak boleh melihat rumah.");
+
+    translate()
+        .args(["--lang", "tl"])
+        .write_stdin("The house is big.")
+        .assert()
+        .success()
+        .stdout("Malaki ang bahay.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("Nakakakita ang aso ng bahay.")
+        .assert()
+        .success()
+        .stdout("Собака видит дом.");
+
+    translate()
+        .args(["--lang", "ur"])
+        .write_stdin("The book was big.")
+        .assert()
+        .success()
+        .stdout("کتاب بڑی تھی۔");
+
+    // 4. V2 copula bracket round-trip & Indonesian bare future adjective.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Das Haus wird groß sein.")
+        .assert()
+        .success()
+        .stdout("The house will be big.");
+
+    translate()
+        .args(["--lang", "id"])
+        .write_stdin("The house will be big.")
+        .assert()
+        .success()
+        .stdout("Rumah akan besar.");
+}
