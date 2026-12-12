@@ -1449,3 +1449,191 @@ fn subordinate_clauses_na_adj_predicates_additive_focus_and_bidirectional_quotes
         .success()
         .stdout("家が静かなら私が読む。");
 }
+
+#[test]
+fn progressive_temporal_comitative_without_and_become_translate_end_to_end() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    // 1. Bidirectional English <-> Japanese progressive aspect (`be + V-ing` <-> `〜ている`).
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("The child is reading the book.")
+        .assert()
+        .success()
+        .stdout("子供が本を読んでいる。");
+
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("The child was not reading the book.")
+        .assert()
+        .success()
+        .stdout("子供が本を読んでいなかった。");
+
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("Is the child reading the book?")
+        .assert()
+        .success()
+        .stdout("子供が本を読んでいるか？");
+
+    // 2. Pack-backed temporal `〜てから` <-> `after`, comitative `と` <-> `with`,
+    // negative converb `〜ずに` <-> `without V-ing`, and change-of-state `〜になる` <-> `become`/`werden`.
+    let dir = TempDir::new().expect("temp dir");
+    let packs = dir.path().join("m8-packs");
+    std::fs::create_dir_all(&packs).expect("creates packs dir");
+
+    let mut ja_pack = LanguagePack::new(PackMetadata {
+        name: "OMW Ja M8 CLI".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: Some("Open Multilingual Wordnet".to_string()),
+    });
+    ja_pack
+        .import_omw_tab("01908923-a\tjpn:lemma\t静か\n")
+        .expect("imports ja omw");
+    ja_pack
+        .import_concept_tsv(
+            "見る\tuast:see\tVERB\n\
+             走る\tuast:run\tVERB\n\
+             犬\tuast:dog\tNOUN\n",
+        )
+        .expect("imports ja concepts");
+    ja_pack
+        .write_file(packs.join("ja-m8.json"))
+        .expect("writes ja pack");
+
+    let mut en_pack = LanguagePack::new(PackMetadata {
+        name: "OMW En M8 CLI".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "WordNet".to_string(),
+        source: Some("Princeton WordNet".to_string()),
+    });
+    en_pack
+        .import_omw_tab("01908923-a\teng:lemma\tquiet\n")
+        .expect("imports en omw");
+    en_pack
+        .import_unimorph("quiet\tquiet\tADJ\n")
+        .expect("imports en unimorph");
+    en_pack
+        .write_file(packs.join("en-m8.json"))
+        .expect("writes en pack");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読んでから、家は静かだ。")
+        .assert()
+        .success()
+        .stdout("House is quiet after child reads book.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("After the child reads the book, the house is quiet.")
+        .assert()
+        .success()
+        .stdout("子供が本を読んでから家が静かだ。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は犬と走る。")
+        .assert()
+        .success()
+        .stdout("Child runs with dog.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The child runs with the dog.")
+        .assert()
+        .success()
+        .stdout("子供が犬と走る。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("本を読まずに、子供は家を見る。")
+        .assert()
+        .success()
+        .stdout("Child sees house without reading book.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The child sees the house without reading the book.")
+        .assert()
+        .success()
+        .stdout("本を読まずに子供が家を見る。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("家は静かになる。")
+        .assert()
+        .success()
+        .stdout("House becomes quiet.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The house became quiet.")
+        .assert()
+        .success()
+        .stdout("家が静かになった。");
+
+    // 3. Review-driven edge cases: sentence-initial subjectless `〜てから`,
+    // past matrix copula tense propagation, pronoun comitative case, and
+    // i-adjective `〜くなる` resultative change-of-state.
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("走ってから、子供は本を読む。")
+        .assert()
+        .success()
+        .stdout("Child reads book after running.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は家を見てから、家は静かだった。")
+        .assert()
+        .success()
+        .stdout("House was quiet after child saw house.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を私と読む。")
+        .assert()
+        .success()
+        .stdout("Child reads book with me.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The house becomes big.")
+        .assert()
+        .success()
+        .stdout("家が大きくなる。");
+
+    // Subjectless Japanese `〜てから` with a stative matrix clause must be
+    // refused rather than attributing the action to an inanimate matrix subject.
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("走ってから、家は静かだった。")
+        .assert()
+        .code(3)
+        .stdout("走ってから、家は静かだった。");
+
+    // German dative plural comitative agreement (`mit den Hunden`).
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The man sees the house with the dogs.")
+        .assert()
+        .success()
+        .stdout("Der Mann sieht das Haus mit den Hunden.");
+}
