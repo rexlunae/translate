@@ -17,7 +17,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # possessives, French clitics & imperative enclitics, polarity cases, German
 # formal Sie, and 10 Wave-6 profiles: be, mk, sr, sq, ga, eu, az, te, mr, am —
 # 60 built-in languages) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ddd631b", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "8f98bff", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

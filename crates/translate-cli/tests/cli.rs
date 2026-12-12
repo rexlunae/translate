@@ -2867,13 +2867,46 @@ fn comparatives_demonstratives_possessives_clitics_and_wave6_languages_translate
         .success()
         .stdout("Наши дома большие.");
 
-    // 3. French pre-verbal clitic round-trip, `j'` elision, and affirmative imperative enclitics.
+    // 3. French pre-verbal clitic round-trip, `j'` elision, affirmative imperative enclitics,
+    //    and honest ambiguity refusals (`le`/`la` animacy, `cet` proximal/distal distance,
+    //    missing comparative forms in target languages like Azerbaijani).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("L'enfant ne peut pas nous voir.")
+        .assert()
+        .success()
+        .stdout("The child can not see us.");
+
     translate()
         .args(["--lang", "en"])
         .write_stdin("L'enfant ne peut pas le voir.")
         .assert()
+        .failure()
+        .code(3)
+        .stdout("L'enfant ne peut pas le voir.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Cet enfant est grand.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("Cet enfant est grand.");
+
+    translate()
+        .args(["--lang", "az"])
+        .write_stdin("The house is bigger.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("The house is bigger.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Tá an teach mór.")
+        .assert()
         .success()
-        .stdout("The child can not see him.");
+        .stdout("The house is big.");
 
     translate()
         .args(["--lang", "fr"])
@@ -2892,7 +2925,11 @@ fn comparatives_demonstratives_possessives_clitics_and_wave6_languages_translate
     // 4. Wave-6 world languages (60 built-ins total): be, mk, sr, sq, ga, eu, az, te, mr, am.
     for (lang, input, expected) in [
         ("be", "The house is big.", "Дом вялікі."),
-        ("mk", "The dog will see the house.", "Кучето ќе гледа куќата."),
+        (
+            "mk",
+            "The dog will see the house.",
+            "Кучето ќе гледа куќата.",
+        ),
         ("sr", "The house is not big.", "Кућа није велика."),
         ("sq", "The house is big.", "Shtëpia është e madhe."),
         ("ga", "The house is not big.", "Níl an teach mór."),
