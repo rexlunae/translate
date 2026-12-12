@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #474 (Milestone 19, stacked on #473: clause/NP
-# coordination with compound subject agreement, cross-lingual reflexives with
-# Principle A/B binding, VOS support, and 10 Wave-9 profiles: jv, su, mg, mi,
-# qu, gn, ht, rw, sn, ku — 90 built-in languages)
+# Pinned to rexlunae/uast PR #477 (Milestone 22, stacked on #476: conditional
+# if-clauses & Russian counterfactual если бы, German V2 modal/future/conditional
+# brackets after fronted clauses, Russian dative-experiencer modals можно/нельзя/нужно,
+# and 10 Wave-12 profiles: gd, gl, se, kab, ki, ak, ee, sah, os, yi — 120 built-in languages)
 # until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7c92b2d", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "54d6a57", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

@@ -3624,8 +3624,127 @@ fn conditional_mood_and_wave11_110_languages_translate_end_to_end() {
         ("Пӳрт пысӑк мар.", "House is not big."),
         ("Qimmip illu takunngilaa.", "Dog does not see house."),
         ("Anu uta uñji.", "Dog sees house."),
-        ("Le chien verrait la maison ?", "Would the dog see the house?"),
+        (
+            "Le chien verrait la maison ?",
+            "Would the dog see the house?",
+        ),
         ("Le livre serait lu.", "The book would be read."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn if_clauses_russian_dative_modals_and_wave12_120_languages_translate_end_to_end() {
+    // 1. Cross-lingual conditional `if`-clauses (indicative & counterfactual `если бы`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog sees the house if the child reads the book.",
+            "Собака видит дом, если ребёнок читает книгу.",
+        ),
+        (
+            "eo",
+            "Если бы ребёнок читал книгу, собака видела бы дом.",
+            "Hundo vidus domon se infano legus libron.",
+        ),
+        (
+            "ru",
+            "Falls das Haus groß wäre, würde der Hund das Haus sehen.",
+            "Собака видела бы дом, если бы дом был большой.",
+        ),
+        (
+            "en",
+            "Falls das Kind das Buch liest, wird der Hund das Haus sehen.",
+            "The dog will see the house if the child reads the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Russian impersonal dative-experiencer modals (`можно`, `нельзя`, `нужно`, `не нужно`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog may see the house.",
+            "Собаке можно видеть дом.",
+        ),
+        (
+            "ru",
+            "Der Hund muss das Haus nicht sehen.",
+            "Собаке не нужно видеть дом.",
+        ),
+        ("en", "Собаке нельзя видеть дом.", "Dog must not see house."),
+        (
+            "de",
+            "Собаке нельзя видеть дом.",
+            "Hund darf Haus nicht sehen.",
+        ),
+        ("en", "Ребёнку нужно читать книгу.", "Child must read book."),
+        ("en", "Собаке нужно быть большой.", "Dog must be big."),
+        (
+            "de",
+            "Собаке не нужно видеть дом.",
+            "Hund muss Haus nicht sehen.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Wave-12 world languages (120 built-ins!): gd, gl, se, kab, ki, ak, ee, sah, os, yi.
+    for (lang, input, expected) in [
+        ("gd", "The house is not big.", "Chan eil an taigh mòr."),
+        ("gl", "The dog sees the house.", "O can ve a casa."),
+        ("se", "The dog sees the house.", "Beana oaidná viesu."),
+        ("kab", "The dog sees the house.", "Aqjun yettwali axxam."),
+        ("ki", "The dog sees the house.", "Ngui yonaga nyũmba."),
+        ("ak", "The dog does not see the house.", "Ɔkraman nhu ofie."),
+        ("ee", "The dog sees the house.", "Avu la kpɔa aƒe la."),
+        (
+            "sah",
+            "The dog does not see the house.",
+            "Ыт дьиэни көрбөт.",
+        ),
+        ("os", "The house is not big.", "Хӕдзар стыр нӕу."),
+        (
+            "yi",
+            "The dog does not see the house.",
+            "דער הונט זעט נישט דאָס הויז.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection across Wave-12 languages.
+    for (input, expected) in [
+        (
+            "Chan fhaic an cù an taigh.",
+            "The dog does not see the house.",
+        ),
+        ("Aqjun yettwali axxam.", "Dog sees house."),
+        ("Ыт дьиэни көрбөт.", "Dog does not see house."),
+        ("Хӕдзар стыр нӕу.", "House is not big."),
+        ("דער הונט זעט דאָס הויז.", "The dog sees the house."),
     ] {
         translate()
             .args(["--lang", "en"])
