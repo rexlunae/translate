@@ -17,7 +17,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # `Ccomp` `know`/`think` `that` clauses, dative-governing `help` (`помогать`/`helfen`),
 # and 10 Wave-14 profiles: ast, hsb, tet, bem, tum, ug, ce, ab, tyv, myv — 140 built-in
 # languages) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "6b87291", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "b628d2b", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
