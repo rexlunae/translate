@@ -17,7 +17,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # RU/DE/EO/FR/ES/EN, directional `uast:whither`, and 10 Wave-19 profiles: sat,
 # zgh, tn, st, ve, efi, mos, fon, bug, lij — 190 built-in languages, 25th/26th
 # scripts Ol Chiki & Tifinagh) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "21d1b7a", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "319268e", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
