@@ -3542,3 +3542,96 @@ fn oblique_numerals_necessity_modals_and_100_languages_translate_end_to_end() {
         .success()
         .stdout("The dog sees the house.");
 }
+
+#[test]
+fn conditional_mood_and_wave11_110_languages_translate_end_to_end() {
+    // 1. Conditional mood (`Mood=Cnd`) across EN/RU/DE/FR/ES/EO.
+    for (lang, expected) in [
+        ("ru", "Собака видела бы дом."),
+        ("de", "Der Hund würde das Haus sehen."),
+        ("fr", "Le chien verrait la maison."),
+        ("es", "El perro vería la casa."),
+        ("eo", "La hundo vidus la domon."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin("The dog would see the house.")
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The house would not be big.")
+        .assert()
+        .success()
+        .stdout("Дом не был бы большой.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house would be big.")
+        .assert()
+        .success()
+        .stdout("Das Haus wäre groß.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака видела бы дом.")
+        .assert()
+        .success()
+        .stdout("Dog would see house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Le chien ne verrait pas la maison.")
+        .assert()
+        .success()
+        .stdout("The dog would not see the house.");
+
+    // 2. Wave-11 world languages (110 built-ins!): sc, fy, fo, oc, br, ba, cv, lg, kl, ay.
+    for (lang, input, expected) in [
+        ("sc", "The dog sees the house.", "Su cane bidet sa domo."),
+        ("fy", "The dog sees the house.", "De hûn sjocht it hûs."),
+        ("fo", "The house is not big.", "Hús er ikki stórt."),
+        ("oc", "The dog sees the house.", "Lo can vei l'ostal."),
+        ("br", "The house is not big.", "Ti n'eo ket bras."),
+        ("ba", "The dog sees the house.", "Эт өйҙө күрә."),
+        ("cv", "The house is not big.", "Пӳрт пысӑк мар."),
+        (
+            "lg",
+            "The dog sees the big house.",
+            "Embwa eraba ennyumba nnene.",
+        ),
+        (
+            "kl",
+            "The dog does not see the house.",
+            "Qimmip illu takunngilaa.",
+        ),
+        ("ay", "The dog sees the house.", "Anu uta uñji."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Bashkir (`ba`), Chuvash (`cv`), Kalaallisut (`kl`), and Aymara (`ay`).
+    for (input, expected) in [
+        ("Эт өйҙө күрә.", "Dog sees house."),
+        ("Пӳрт пысӑк мар.", "House is not big."),
+        ("Qimmip illu takunngilaa.", "Dog does not see house."),
+        ("Anu uta uñji.", "Dog sees house."),
+        ("Le chien verrait la maison ?", "Would the dog see the house?"),
+        ("Le livre serait lu.", "The book would be read."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
