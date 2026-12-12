@@ -1783,3 +1783,200 @@ fn russian_past_copula_french_bipartite_negation_and_v2_modals_translate_end_to_
         .success()
         .stdout("El perro puede ver al hombre.");
 }
+
+#[test]
+fn chinese_indonesian_and_arabic_clauses_translate_end_to_end() {
+    // 1. Chinese negation, modals, polar `吗` questions, and wh-questions.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("我不能读书。")
+        .assert()
+        .success()
+        .stdout("Я не могу читать книгу.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("狗能看房子吗？")
+        .assert()
+        .success()
+        .stdout("Kann Hund Haus sehen?");
+
+    translate()
+        .args(["--lang", "zh"])
+        .write_stdin("Does the child read the book?")
+        .assert()
+        .success()
+        .stdout("孩子读书吗？");
+
+    translate()
+        .args(["--lang", "zh"])
+        .write_stdin("Why does the child not read the book?")
+        .assert()
+        .success()
+        .stdout("为什么孩子不读书？");
+
+    // 2. Indonesian negation, modals, and wh-questions across families.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Anjing tidak bisa melihat rumah.")
+        .assert()
+        .success()
+        .stdout("Dog can not see house.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("Anjing tidak bisa melihat rumah.")
+        .assert()
+        .success()
+        .stdout("Собака не может видеть дом.");
+
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("Anjing tidak bisa melihat rumah.")
+        .assert()
+        .success()
+        .stdout("犬が家を見られない。");
+
+    translate()
+        .args(["--lang", "id"])
+        .write_stdin("私は本を読めない。")
+        .assert()
+        .success()
+        .stdout("Saya tidak bisa membaca buku.");
+
+    // 3. Arabic VSO negation, wh-questions, proclitic `ال-`, and round-trip.
+    translate()
+        .args(["--lang", "ar"])
+        .write_stdin("Why does the dog not see the house?")
+        .assert()
+        .success()
+        .stdout("لماذا لا يرى الكلب البيت؟");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("لماذا لا يرى الكلب البيت؟")
+        .assert()
+        .success()
+        .stdout("Why does the dog not see the house?");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("لماذا لا يرى الكلب البيت؟")
+        .assert()
+        .success()
+        .stdout("Warum sieht der Hund das Haus nicht?");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("لماذا لا يرى الكلب البيت؟")
+        .assert()
+        .success()
+        .stdout("Почему собака не видит дом?");
+}
+
+#[test]
+fn wrapped_multiline_sentences_and_mixed_verse_translate_losslessly() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    // 1. Wrapped English prose sentence across a single newline translates as
+    //    one complete clause.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog can not\nsee the house.\n")
+        .assert()
+        .success()
+        .stdout("Собака не может видеть дом.\n");
+
+    // 2. Paragraph break (`\n\n`) is never joined across paragraphs, and
+    //    unsupported lines stay verbatim while supported lines translate.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Неизвестный заголовок\n\nСобака видит дом.\n")
+        .assert()
+        .success()
+        .stdout("Неизвестный заголовок\n\nDog sees house.\n");
+
+    // 3. Wrapped Japanese quoted question across a line break (as in lyrics
+    //    or hard-wrapped text) joins without inserting a space and translates
+    //    through the semantic pipeline.
+    let dir = TempDir::new().expect("temp dir");
+    let packs = dir.path().join("omw-wrap");
+    std::fs::create_dir_all(&packs).expect("creates packs dir");
+
+    let mut ja_pack = LanguagePack::new(PackMetadata {
+        name: "OMW Japanese Wrap".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: Some("Open Multilingual Wordnet".to_string()),
+    });
+    ja_pack
+        .import_omw_tab(
+            "01009240-v\tjpn:lemma\t言う\n\
+             01908923-a\tjpn:lemma\t静か\n",
+        )
+        .expect("imports ja omw");
+    ja_pack
+        .write_file(packs.join("ja-wrap.json"))
+        .expect("writes ja pack");
+
+    let mut en_pack = LanguagePack::new(PackMetadata {
+        name: "OMW English Wrap".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "WordNet".to_string(),
+        source: Some("Princeton WordNet".to_string()),
+    });
+    en_pack
+        .import_omw_tab(
+            "01009240-v\teng:lemma\tsay\n\
+             01908923-a\teng:lemma\tquietly\n",
+        )
+        .expect("imports en omw");
+    en_pack
+        .import_unimorph(
+            "say\tsay\tV;NFIN\n\
+             say\tsays\tV;PRS;3;SG\n\
+             say\tsaid\tV;PST\n",
+        )
+        .expect("imports say unimorph");
+    en_pack
+        .write_file(packs.join("en-wrap.json"))
+        .expect("writes en pack");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("なぜ子供はもっと静かに\n「家は大きい」と言えないの?\n")
+        .assert()
+        .success()
+        .stdout("Why can child not say \"house is big\" more quietly?\n");
+
+    // 4. Three-line wrapped sentence whose two-line prefix is also a valid
+    //    clause commits the full wrapped sentence rather than leaving its
+    //    subordinate clause untranslated.
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house is\nbig\nbecause the dog sees the man.\n")
+        .assert()
+        .success()
+        .stdout("Das Haus ist groß, weil der Hund den Mann sieht.\n");
+
+    // 5. Form-feed after newline (`\n\x0c`) is a paragraph break in the
+    //    discourse parser and must never be joined or erased.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog can not\n\x0csee the house.")
+        .assert()
+        .code(3)
+        .stdout("The dog can not\n\x0csee the house.");
+
+    // 6. Unpunctuated Chinese polar question ending in `吗` lowers cleanly
+    //    into Russian with `?`.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("我能读书吗")
+        .assert()
+        .success()
+        .stdout("Я могу читать книгу?");
+}
