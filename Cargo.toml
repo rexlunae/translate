@@ -16,7 +16,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # future tense, agreeing possessive determiners, bidirectional morphological
 # definiteness, and 6 Wave-2 profiles: sv, vi, el, cs, fi, fa) until merged and
 # published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "a570261", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "4c1d3b9", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

@@ -2229,4 +2229,41 @@ fn future_tense_possessives_and_wave2_world_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("خانه بزرگ نیست.");
+
+    // 4. Pass-2 regressions: copular future questions, 1sg future, German/Dutch
+    //    infinitive copula futures, Vietnamese bare future & `sẽ không` negation.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("La casa será grande?")
+        .assert()
+        .success()
+        .stdout("Will the house be big?");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("I will see the house.")
+        .assert()
+        .success()
+        .stdout("Yo veré la casa.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house will be big.")
+        .assert()
+        .success()
+        .stdout("Das Haus wird groß sein.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Nhà sẽ lớn.")
+        .assert()
+        .success()
+        .stdout("House will be big.");
+
+    translate()
+        .args(["--lang", "vi"])
+        .write_stdin("I will not read the book.")
+        .assert()
+        .success()
+        .stdout("Tôi sẽ không đọc sách.");
 }
