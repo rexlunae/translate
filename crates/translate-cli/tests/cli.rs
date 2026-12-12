@@ -1751,4 +1751,35 @@ fn russian_past_copula_french_bipartite_negation_and_v2_modals_translate_end_to_
         .assert()
         .success()
         .stdout("Я не могу читать книгу.");
+
+    // 4. Review-driven edge cases: literary French sole `ne`, unknown speaker
+    // gender refusal in Russian past modals, French `l'homme`, and Spanish
+    // personal `a` (`al hombre`).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Le chien ne peut voir la maison.")
+        .assert()
+        .success()
+        .stdout("The dog can not see the house.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("I could see the house.")
+        .assert()
+        .code(3)
+        .stdout("I could see the house.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The dog can see the man.")
+        .assert()
+        .success()
+        .stdout("Le chien peut voir l'homme.");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("The dog can see the man.")
+        .assert()
+        .success()
+        .stdout("El perro puede ver al hombre.");
 }
