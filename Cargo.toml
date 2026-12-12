@@ -12,13 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #486 (Milestone 31, stacked on #485: cross-lingual
-# ablative `uast:from` (`from`/`из + Gen`/`aus + Dat`/`de`/`el`) & topic
-# `uast:about` (`about`/`о + Loc`/`über + Acc`/`sobre`/`pri`) with `uast:come`
-# and `uast:speak`, plus 10 Wave-21 profiles: cop, vai, arn, nds, gsw, pcd,
-# frp, krc, kum, nog — 210 built-in languages across 30 world scripts, adding
-# Coptic & Vai) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ca2462c", default-features = false, features = [
+# Pinned to rexlunae/uast PR #487 (Milestone 32, stacked on #486: cross-lingual
+# `uast:need` with Russian short-form dative-experiencer `нужен`/`нужна`/
+# `нужно`/`нужны`, German `brauchen`, Spanish `necesitar`, Esperanto `bezoni`,
+# plus 10 Wave-22 profiles: lis, bax, dyu, sus, snk, vls, li, ch, bbc, bi —
+# 220 built-in languages across 32 world scripts, adding Lisu & Bamum) until
+# merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "38d4b91", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

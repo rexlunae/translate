@@ -4786,3 +4786,94 @@ fn prepositions_from_about_and_wave21_210_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn russian_need_and_wave22_220_world_languages() {
+    // 1. Cross-lingual `uast:need` and Russian short-form dative-experiencer
+    //    `нужен`/`нужна`/`нужно`/`нужны`.
+    for (lang, input, expected) in [
+        ("ru", "The child needs the house.", "Ребёнку нужен дом."),
+        ("ru", "The child needs the book.", "Ребёнку нужна книга."),
+        ("ru", "The child needs the books.", "Ребёнку нужны книги."),
+        ("ru", "I need the book.", "Мне нужна книга."),
+        (
+            "ru",
+            "The child does not need the book.",
+            "Ребёнку не нужна книга.",
+        ),
+        ("ru", "Who needs the book?", "Кому нужна книга?"),
+        ("ru", "What does the child need?", "Что ребёнку нужно?"),
+        (
+            "de",
+            "The child needs the book.",
+            "Das Kind braucht das Buch.",
+        ),
+        (
+            "es",
+            "The child needs the book.",
+            "El niño necesita el libro.",
+        ),
+        (
+            "eo",
+            "The child needs the book.",
+            "La infano bezonas la libron.",
+        ),
+        ("en", "Ребёнку нужна книга.", "Child needs book."),
+        ("en", "Книга нужна ребёнку.", "Child needs book."),
+        ("en", "Мне нужны книги.", "I need books."),
+        ("en", "Что нужно ребёнку?", "What does child need?"),
+        ("en", "Ребёнку нужно видеть дом.", "Child must see house."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-22 world languages (220 built-ins, 31st & 32nd scripts Lisu & Bamum!):
+    //    lis, bax, dyu, sus, snk, vls, li, ch, bbc, bi.
+    for (lang, input, expected) in [
+        ("lis", "The house is not big.", "ꓦꓲ ꓟ ꓪꓴ."),
+        ("lis", "The dog sees the house.", "ꓮꓠꓪ ꓦꓲ ꓟꓳ."),
+        ("bax", "The house is not big.", "ꛕꚧ ꛛꚬ ꛥ."),
+        ("bax", "The dog sees the house.", "ꛌꛄ ꛆꛇ ꛕꚧ."),
+        ("dyu", "The house is not big.", "Lu man belebele."),
+        ("sus", "The house is not big.", "Banxi muna xunbe."),
+        ("snk", "The house is not big.", "Konpe ntaa xoore."),
+        ("vls", "The house is not big.", "Et uus is nie grôot."),
+        ("li", "The house is not big.", "Et hoes is neet groet."),
+        ("ch", "The house is not big.", "Ti dangkulo i guma."),
+        ("bbc", "The house is not big.", "Ndang balga jabu."),
+        ("bi", "The house is not big.", "Haos i no bigfala."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-22 languages (including Lisu & Bamum!).
+    for (input, expected) in [
+        ("ꓮꓠꓪ ꓦꓲ ꓟꓳ.", "Dog sees house."),
+        ("ꛌꛄ ꛆꛇ ꛕꚧ.", "Dog sees house."),
+        ("Wuluni lu yé.", "Dog sees house."),
+        ("Bare banxi to.", "Dog sees house."),
+        ("Wulle konpe wari.", "Dog sees house."),
+        ("Den ound ziet et uus.", "The dog sees the house."),
+        ("De hóndj zuut et hoes.", "The dog sees the house."),
+        ("Liʼeʼ i galagu i guma.", "The dog sees the house."),
+        ("Marnida biang jabu.", "Dog sees house."),
+        ("Dog i luk haos.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
