@@ -12,10 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #464 (Milestone 11, stacked on #463: Korean Hangul
-# conjugation/de-inflection, general SOV clause reader, and 6 new world language
-# profiles: pt, nl, pl, uk, tr, hi) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ab87db9", default-features = false, features = [
+# Pinned to rexlunae/uast PR #465 (Milestone 12, stacked on #464: cross-lingual
+# future tense, agreeing possessive determiners, bidirectional morphological
+# definiteness, and 6 Wave-2 profiles: sv, vi, el, cs, fi, fa) until merged and
+# published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "4c1d3b9", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
