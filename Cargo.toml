@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #480 (Milestone 25, stacked on #479: indirect polar
-# questions with Russian Wackernagel `ли` / German `ob` / English `whether`,
-# Russian dative-experiencer psych-verb `нравиться` (`uast:like`), and 10 Wave-15
-# profiles: an, scn, dsb, csb, krl, mdf, xal, alt, sg, war — 150 built-in
-# languages) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "fee0fcd", default-features = false, features = [
+# Pinned to rexlunae/uast PR #481 (Milestone 26, stacked on #480: subject and
+# object `wh`-questions across EN/RU/DE/FR/ES/EO, Russian instrumental-governing
+# verb `управлять` (`uast:manage`), and 10 Wave-16 profiles: vec, wa, szl, rue,
+# av, lez, inh, kaa, gag, dv — 160 built-in languages, 21st script Thaana) until
+# merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7ed1cf4", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
