@@ -17,7 +17,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # verb `управлять` (`uast:manage`), and 10 Wave-16 profiles: vec, wa, szl, rue,
 # av, lez, inh, kaa, gag, dv — 160 built-in languages, 21st script Thaana) until
 # merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "b689010", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7ed1cf4", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
