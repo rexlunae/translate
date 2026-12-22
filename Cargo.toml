@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#540 (20604bb1 on v0.1.5: Russian genitive &
-# instrumental verb valency, 7-language food/drink/attire core, and 10
-# Wave-59 Australian/Papuan/Creole living languages: kue, gup, mwp, djr, rop,
-# gcr, acf, ktu, gvf, awb — 590 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "20604bb1", default-features = false, features = [
+# Pinned to rexlunae/uast#541 (4ad4c904 on v0.1.5: 4-case German genitive
+# prepositions, path adpositions, 7-language seasons/weather core, and 10
+# Wave-60 major living African languages: kpe, tem, dua, bas, bum, fan, ebu,
+# ksb, seh, zdj — 600 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "4ad4c904", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
