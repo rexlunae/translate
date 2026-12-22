@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#535 (6d3cb750 on v0.1.5: 7-language affirmative &
-# negative imperatives including Japanese 読め/見ろ/読むな and Spanish No leas,
-# Spanish locative estar with sobre, household/craft core, and 10 Wave-54 living
-# languages: lhu, ahk, miq, cni, agr, gym, yrl, quh, ayr, gug — 540 built-in
-# languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "6d3cb750", default-features = false, features = [
+# Pinned to rexlunae/uast#536 (66c08d6b on v0.1.5: 7-language negative-concord
+# never unifying never / никогда не / nie / ne ... jamais / nunca / neniam /
+# 決して ... ない, temporal/aspectual adverbs, and 10 Wave-55 living languages:
+# akl, kjb, ixl, poh, jac, bew, quy, qvi, bzd, jiv — 550 built-in languages)
+# until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "66c08d6b", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
