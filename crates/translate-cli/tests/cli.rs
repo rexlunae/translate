@@ -9832,3 +9832,126 @@ fn should_modal_and_wave66_660_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn after_subordinator_7lang_and_wave67_670_languages() {
+    // 1. Complete 7-language temporal subordinator uast:after + food/kitchen core.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child reads the book after the dog sees the house.",
+            "Ребёнок читает книгу, после того как собака видит дом.",
+        ),
+        (
+            "de",
+            "The child reads the book after the dog sees the house.",
+            "Das Kind liest das Buch, nachdem der Hund das Haus sieht.",
+        ),
+        (
+            "fr",
+            "The child reads the book after the dog sees the house.",
+            "L'enfant lit le livre après que le chien voit la maison.",
+        ),
+        (
+            "es",
+            "The child reads the book after the dog sees the house.",
+            "El niño lee el libro después de que el perro ve la casa.",
+        ),
+        (
+            "eo",
+            "The child reads the book after the dog sees the house.",
+            "La infano legas la libron post kiam la hundo vidas la domon.",
+        ),
+        (
+            "ja",
+            "The child reads the book after the dog sees the house.",
+            "犬が家を見てから子供が本を読む。",
+        ),
+        (
+            "fr",
+            "The child reads the book after a dog sees the house.",
+            "L'enfant lit le livre après qu'un chien voit la maison.",
+        ),
+        (
+            "en",
+            "После того, как собака видит дом, ребёнок читает книгу.",
+            "Child reads book after dog sees house.",
+        ),
+        (
+            "ru",
+            "犬が家を見てから子供が本を読む。",
+            "Ребёнок читает книгу, после того как собака видит дом.",
+        ),
+        (
+            "ru",
+            "The soup without salt is warm.",
+            "Суп без соли тёплый.",
+        ),
+        (
+            "fr",
+            "The baker cooks the soup.",
+            "Le boulanger cuisine la soupe.",
+        ),
+        (
+            "ja",
+            "The baker cooks the soup.",
+            "パン屋がスープを料理する。",
+        ),
+        ("de", "The cake is sweet.", "Der Kuchen ist süß."),
+        ("es", "The bowl is full.", "El cuenco está lleno."),
+        ("eo", "The pot is empty.", "La poto estas malplena."),
+        ("ja", "The fruit is sweet.", "果物が甘い。"),
+        ("ru", "The rice is in the bowl.", "Рис в миске."),
+        ("de", "The bread is in the oven.", "Das Brot ist im Ofen."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-67 Dravidian & Austroasiatic living languages (670 built-ins):
+    //    kxu, kxv, mjt, yeu, khr, mtq, kjg, kdt, bdq, pbv.
+    for (lang, input, expected) in [
+        ("kxu", "The house is not big.", "Idukxu aakxu negikxu."),
+        ("kxv", "The house is not big.", "Ilukxv aakxv kajjakxv."),
+        ("mjt", "The house is not big.", "Adamjt malmjt bedomjt."),
+        ("yeu", "The house is not big.", "Ooduyeu illeyeu periyeu."),
+        ("khr", "The house is not big.", "Okhr umkhr mahakhr."),
+        ("mtq", "The house is not big.", "Nhamtq chamtq lonmtq."),
+        ("kjg", "The house is not big.", "Gaangkjg amkjg namkjg."),
+        ("kdt", "The house is not big.", "Dongkdt baukdt kiitkdt."),
+        ("bdq", "The house is not big.", "Hnambdq uhbdq tihbdq."),
+        ("pbv", "The house is not big.", "Yungpbv ympbv hehpbv."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-67 languages.
+    for (input, expected) in [
+        ("Nahurikxu idukxu mehpkxu.", "Dog sees house."),
+        ("Nehorikxv ilukxv mehkxv.", "Dog sees house."),
+        ("Allamjt adamjt tunmjt.", "Dog sees house."),
+        ("Naayeu ooduyeu paaryeu.", "Dog sees house."),
+        ("Solokhr okhr yokhr.", "Dog sees house."),
+        ("Chomtq ngomtq nhamtq.", "Dog sees house."),
+        ("Sokjg mankjg gaangkjg.", "Dog sees house."),
+        ("Acokdt bohkdt dongkdt.", "Dog sees house."),
+        ("Kobdq bobdq hnambdq.", "Dog sees house."),
+        ("Ksawpbv yohpbv yungpbv.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
