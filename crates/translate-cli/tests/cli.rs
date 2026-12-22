@@ -8492,3 +8492,175 @@ fn spanish_progressive_and_wave56_560_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn prepositions_for_without_against_and_wave57_570_languages() {
+    // 1. Six-language prepositions (`for`, `without`, `against`) with full target
+    //    case government and 7-language animal kingdom core.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child buys the book for the friend.",
+            "Ребёнок покупает книгу для друга.",
+        ),
+        (
+            "de",
+            "The child buys the book for the friend.",
+            "Das Kind kauft das Buch für den Freund.",
+        ),
+        (
+            "fr",
+            "The child buys the book for the friend.",
+            "L'enfant achète le livre pour l'ami.",
+        ),
+        (
+            "es",
+            "The child buys the book for the friend.",
+            "El niño compra el libro para el amigo.",
+        ),
+        (
+            "eo",
+            "The child buys the book for the friend.",
+            "La infano aĉetas la libron por la amiko.",
+        ),
+        (
+            "ru",
+            "The child runs without the dog.",
+            "Ребёнок бежит без собаки.",
+        ),
+        (
+            "de",
+            "The child runs without the dog.",
+            "Das Kind läuft ohne den Hund.",
+        ),
+        (
+            "fr",
+            "The child runs without the dog.",
+            "L'enfant court sans le chien.",
+        ),
+        (
+            "es",
+            "The child runs without the dog.",
+            "El niño corre sin el perro.",
+        ),
+        (
+            "eo",
+            "The child runs without the dog.",
+            "La infano kuras sen la hundo.",
+        ),
+        (
+            "ru",
+            "The wolf runs against the wind.",
+            "Волк бежит против ветра.",
+        ),
+        (
+            "de",
+            "The wolf runs against the wind.",
+            "Der Wolf läuft gegen den Wind.",
+        ),
+        (
+            "fr",
+            "The wolf runs against the wind.",
+            "Le loup court contre le vent.",
+        ),
+        (
+            "es",
+            "The wolf runs against the wind.",
+            "El lobo corre contra el viento.",
+        ),
+        (
+            "eo",
+            "The wolf runs against the wind.",
+            "La lupo kuras kontraŭ la vento.",
+        ),
+        (
+            "en",
+            "Ребёнок покупает книгу для друга.",
+            "Child buys book for friend.",
+        ),
+        (
+            "en",
+            "L'enfant court sans le chien.",
+            "The child runs without the dog.",
+        ),
+        (
+            "en",
+            "Der Wolf läuft gegen den Wind.",
+            "The wolf runs against the wind.",
+        ),
+        ("ru", "The dog sees the bear.", "Собака видит медведя."),
+        (
+            "de",
+            "The fox runs in the forest.",
+            "Der Fuchs läuft im Wald.",
+        ),
+        (
+            "fr",
+            "The frog is in the lake.",
+            "La grenouille est dans le lac.",
+        ),
+        (
+            "es",
+            "The duck is on the lake.",
+            "El pato está sobre el lago.",
+        ),
+        (
+            "eo",
+            "The spider is on the wall.",
+            "La araneo estas sur la muro.",
+        ),
+        ("ja", "The fox is in the forest.", "狐が森にいる。"),
+        ("ja", "The frog is in the lake.", "蛙が湖にいる。"),
+        ("ru", "The deer runs in the field.", "Олень бежит в поле."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-57 Oceanic & Amazonian living languages (570 built-in languages):
+    //    tvl, niu, rar, wls, fud, hif, pis, meu, mcf, cub.
+    for (lang, input, expected) in [
+        ("tvl", "The house is not big.", "Faletvl seaitvl lasitvl."),
+        ("niu", "The house is not big.", "Faleniu nakainiu lahiniu."),
+        ("rar", "The house is not big.", "Arerar karerar maatara."),
+        ("wls", "The house is not big.", "Falewls molewls lahiwls."),
+        ("fud", "The house is not big.", "Falefud leefud lasifud."),
+        ("hif", "The house is not big.", "Gharhif nahihif barahif."),
+        ("pis", "The house is not big.", "Haospis nopis bikfalap."),
+        ("meu", "The house is not big.", "Rumameu lasimeu badameu."),
+        ("mcf", "The house is not big.", "Shobomcf enmcf tedimcf."),
+        ("cub", "The house is not big.", "Kamicub abecub uracub."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-57 living languages.
+    for (input, expected) in [
+        ("Kulitvl kiteatvl faletvl.", "Dog sees house."),
+        ("Kuliniu kitianiu faleniu.", "Dog sees house."),
+        ("Puakaoa kiterar arerar.", "Dog sees house."),
+        ("Kuliwls sioowls falewls.", "Dog sees house."),
+        ("Kuliifud tiotiof falefud.", "Dog sees house."),
+        ("Kuttahif dekhhif gharhif.", "Dog sees house."),
+        ("Dokpis lukimpis haospis.", "Dog sees house."),
+        ("Sisiameu itaiameu rumameu.", "Dog sees house."),
+        ("Opamcf ismcf shobomcf.", "Dog sees house."),
+        ("Yawicub japacub kamicub.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
