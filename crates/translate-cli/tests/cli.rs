@@ -7814,3 +7814,122 @@ fn nominal_genitive_allative_and_wave50_500_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn existential_there_is_and_wave51_510_languages() {
+    // 1. 7-language existential clauses (`uast:exist`) & food/town core.
+    for (lang, input, expected) in [
+        ("ru", "There is a dog in the garden.", "В саду есть собака."),
+        (
+            "de",
+            "There is a dog in the garden.",
+            "Es gibt einen Hund im Garten.",
+        ),
+        (
+            "fr",
+            "There is a dog in the garden.",
+            "Il y a un chien dans le jardin.",
+        ),
+        (
+            "es",
+            "There is a dog in the garden.",
+            "Hay un perro en el jardín.",
+        ),
+        (
+            "eo",
+            "There is a dog in the garden.",
+            "Estas hundo en la ĝardeno.",
+        ),
+        ("ja", "There is a dog in the garden.", "庭に犬がいる。"),
+        (
+            "ru",
+            "There was a book in the room.",
+            "В комнате была книга.",
+        ),
+        ("ja", "There was a book in the room.", "部屋に本があった。"),
+        (
+            "ru",
+            "There is not a dog in the garden.",
+            "В саду нет собаки.",
+        ),
+        (
+            "ja",
+            "There is not a dog in the garden.",
+            "庭に犬がいない。",
+        ),
+        ("en", "В саду есть собака.", "There is dog in garden."),
+        (
+            "en",
+            "Es gibt einen Hund im Garten.",
+            "There is a dog in the garden.",
+        ),
+        (
+            "en",
+            "Il y a un chien dans le jardin.",
+            "There is a dog in the garden.",
+        ),
+        (
+            "en",
+            "Hay un perro en el jardín.",
+            "There is a dog in the garden.",
+        ),
+        ("en", "庭に犬がいる。", "There is dog in garden."),
+        ("ru", "庭に犬がいる。", "В саду есть собака."),
+        (
+            "fr",
+            "There is a boat on the river.",
+            "Il y a un bateau sur la rivière.",
+        ),
+        ("ja", "There is cheese in the shop.", "店にチーズがある。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-51 major living world languages (510 built-in languages):
+    //    toi, nyo, mas, gaa, kac, brx, grt, trp, cnh, ndc.
+    for (lang, input, expected) in [
+        ("toi", "The house is not big.", "Ŋanda takwe mpati."),
+        ("nyo", "The house is not big.", "Enjuu tirii nkooto."),
+        ("mas", "The house is not big.", "Enkaji mme sapuk."),
+        ("gaa", "The house is not big.", "Shia jeee agbo."),
+        ("kac", "The house is not big.", "Nta nrai kaba."),
+        ("brx", "The house is not big.", "नख नङा गेदेर."),
+        ("grt", "The house is not big.", "Nok dongja dalgipa."),
+        ("trp", "The house is not big.", "Noktrp yaak kotora."),
+        ("cnh", "The house is not big.", "Innpi losi ngan."),
+        ("ndc", "The house is not big.", "Mhatso asina guru."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-51 living languages.
+    for (input, expected) in [
+        ("Mubwa ulabona ŋanda.", "Dog sees house."),
+        ("Embwaa narora enjuu.", "Dog sees house."),
+        ("Oldia edol enkaji.", "Dog sees house."),
+        ("Gbee enaa shia.", "Dog sees house."),
+        ("Gwi nta muai.", "Dog sees house."),
+        ("सैमा नख नुयो.", "Dog sees house."),
+        ("Achak nok nika.", "Dog sees house."),
+        ("Sui noktrp nugwi.", "Dog sees house."),
+        ("Uico innpi hmuh.", "Dog sees house."),
+        ("Imbwao unoona mhatso.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
