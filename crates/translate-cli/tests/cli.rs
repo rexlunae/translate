@@ -6453,3 +6453,99 @@ fn hear_purpose_ja_and_wave36_360_languages_85_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn core_adjectives_and_wave37_370_languages_95_scripts() {
+    // 1. Seven-language core adjectives (`good`/`bad`/`new`/`old`), irregular
+    //    comparatives (`better`/`лучше`/`besser`, `older`/`старше`/`älter`),
+    //    and `friend`/`city` (Russian animate `друга`, French `l'ami`, Japanese
+    //    past i-adjectives `新しかった`/`古かった`).
+    for (lang, input, expected) in [
+        ("ru", "The city is new.", "Город новый."),
+        ("de", "The city is new.", "Die Stadt ist neu."),
+        ("fr", "The city is new.", "La ville est nouvelle."),
+        ("es", "The city is new.", "La ciudad es nueva."),
+        ("eo", "The city is new.", "La urbo estas nova."),
+        ("ja", "The city is new.", "町が新しい。"),
+        ("ru", "The child sees the friend.", "Ребёнок видит друга."),
+        (
+            "de",
+            "The child sees the friend.",
+            "Das Kind sieht den Freund.",
+        ),
+        ("fr", "The child sees the friend.", "L'enfant voit l'ami."),
+        (
+            "ru",
+            "The book is better than the letter.",
+            "Книга лучше письма.",
+        ),
+        (
+            "de",
+            "The book is better than the letter.",
+            "Das Buch ist besser als der Brief.",
+        ),
+        (
+            "eo",
+            "The book is better than the letter.",
+            "La libro estas pli bona ol la letero.",
+        ),
+        ("en", "Книга лучше письма.", "Book is better than letter."),
+        (
+            "ru",
+            "The house is older than the book.",
+            "Дом старше книги.",
+        ),
+        ("en", "町は新しかった。", "City was new."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-37 world languages (370 built-ins across 95 distinct world scripts —
+    //    Brahmi, Kharoshthi, Saurashtra, Dogra, Masaram Gondi, Wancho, Tangut,
+    //    Buhid, Hanunoo, Tagbanwa).
+    for (lang, input, expected) in [
+        ("pi", "The house is not big.", "𑀕𑁂𑀳 𑀦 𑀫𑀳𑀦𑁆𑀢."),
+        ("pgd", "The house is not big.", "𐨒𐨱 𐨣 𐨨𐨱𐨟."),
+        ("saz", "The house is not big.", "ꢕꢬ ꢥꢶ ꢪꢸꢞꢸ."),
+        ("dgo", "The house is not big.", "𑠌𑠤 𑠝𑠩 𑠠𑠖𑠬."),
+        ("esg", "The house is not big.", "𑴤𑴮𑴦 𑴠𑴦𑴮 𑴜𑴤."),
+        ("nnp", "The house is not big.", "𞋄𞋁𞋆 𞋂𞋁𞋇 𞋈𞋁."),
+        ("txg", "The house is not big.", "𗡬 𗗙 𗊤."),
+        ("bku", "The house is not big.", "ᝈᝆ ᝇᝃ ᝊᝎ."),
+        ("hnn", "The house is not big.", "ᜨᜦ ᜧᜣ ᜪᜮ."),
+        ("tbw", "The house is not big.", "ᝨᝦ ᝧᝣ ᝪᝮ."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-37 languages & 10 new Unicode scripts.
+    for (input, expected) in [
+        ("𑀲𑀼𑀦𑀔 𑀕𑁂𑀳 𑀧𑀲𑁆𑀲𑀢𑀺.", "Dog sees house."),
+        ("𐨭𐨂𐨣𐨐 𐨒𐨱 𐨤𐨭𐨟𐨁.", "Dog sees house."),
+        ("ꢒꢸꢡꢬ ꢕꢬ ꢣꢼꢓ.", "Dog sees house."),
+        ("𑠊𑠯𑠙𑠬 𑠌𑠤 𑠛𑠳𑠋𑠛𑠬.", "Dog sees house."),
+        ("𑴝𑴱𑴥 𑴤𑴮𑴦 𑴘𑴶𑴟𑴱.", "Dog sees house."),
+        ("𞋅𞋋𞋌 𞋄𞋁𞋆 𞋖𞋗.", "Dog sees house."),
+        ("𗤆 𗡬 𗈉.", "Dog sees house."),
+        ("ᝃᝆ ᝀᝐ ᝊᝎ.", "Dog sees house."),
+        ("ᜣᜦ ᜠᜰ ᜪᜮ.", "Dog sees house."),
+        ("ᝣᝦ ᝠᝰ ᝪᝮ.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
