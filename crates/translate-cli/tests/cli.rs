@@ -5252,30 +5252,37 @@ fn although_while_and_wave26_260_world_languages() {
         ),
         (
             "ru",
-            "While the dog sees the house, the child reads the book.",
+            "Mientras el perro ve la casa, el niño lee el libro.",
             "Ребёнок читает книгу, пока собака видит дом.",
         ),
         (
             "de",
-            "While the dog sees the house, the child reads the book.",
+            "Mientras el perro ve la casa, el niño lee el libro.",
             "Das Kind liest das Buch, während der Hund das Haus sieht.",
         ),
         (
-            "es",
-            "While the dog sees the house, the child reads the book.",
-            "El niño lee el libro mientras el perro ve la casa.",
+            "en",
+            "Mientras el perro ve la casa, el niño lee el libro.",
+            "The child reads the book while the dog sees the house.",
         ),
         (
             "eo",
-            "While the dog sees the house, the child reads the book.",
+            "Mientras el perro ve la casa, el niño lee el libro.",
             "La infano legas la libron dum la hundo vidas la domon.",
         ),
         (
-            "en",
-            "Während der Hund das Haus sieht, liest das Kind das Buch.",
-            "The child reads the book while the dog sees the house.",
+            "de",
+            "Whereas the house is big, the child reads the book.",
+            "Das Kind liest das Buch, während das Haus groß ist.",
         ),
-        ("ho", "The man is a child.", "Tau be natuna."),
+        ("ho", "The man is a big child.", "Tau be natuna bada."),
+        (
+            "kjh",
+            "The dog does not see the house.",
+            "Адай ибні кӧрбинче.",
+        ),
+        ("smn", "The house was not big.", "Táálu ij lam styeres."),
+        ("vep", "The house was not big.", "Pertʼ ei olend surʼ."),
     ] {
         translate()
             .args(["--lang", lang])
