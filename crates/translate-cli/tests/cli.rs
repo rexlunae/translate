@@ -9695,3 +9695,140 @@ fn russian_short_adj_spanish_estar_and_wave65_650_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn should_modal_and_wave66_660_languages() {
+    // 1. Deontic advice modal should/следует/sollen/devrait/debería/devus across
+    //    6 languages + 7-language everyday verbs core.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child should read the book.",
+            "Ребёнку следует читать книгу.",
+        ),
+        (
+            "de",
+            "The child should read the book.",
+            "Das Kind soll das Buch lesen.",
+        ),
+        (
+            "fr",
+            "The child should read the book.",
+            "L'enfant devrait lire le livre.",
+        ),
+        (
+            "es",
+            "The child should read the book.",
+            "El niño debería leer el libro.",
+        ),
+        (
+            "eo",
+            "The child should read the book.",
+            "La infano devus legi la libron.",
+        ),
+        (
+            "ru",
+            "The child shouldn't read the book.",
+            "Ребёнку не следует читать книгу.",
+        ),
+        (
+            "fr",
+            "The child shouldn't read the book.",
+            "L'enfant ne devrait pas lire le livre.",
+        ),
+        (
+            "en",
+            "Ребёнку следует читать книгу.",
+            "Child should read book.",
+        ),
+        ("en", "Мне следует помогать другу.", "I should help friend."),
+        (
+            "ru",
+            "Wir sollen das Buch lesen.",
+            "Нам следует читать книгу.",
+        ),
+        (
+            "es",
+            "Nous devrions lire le livre.",
+            "Nosotros deberíamos leer el libro.",
+        ),
+        (
+            "ru",
+            "The child understands the story.",
+            "Ребёнок понимает историю.",
+        ),
+        (
+            "ja",
+            "The child understands the story.",
+            "子供が物語を理解する。",
+        ),
+        (
+            "de",
+            "The teacher explains the book.",
+            "Der Lehrer erklärt das Buch.",
+        ),
+        (
+            "fr",
+            "The baker cooks the fish.",
+            "Le boulanger cuisine le poisson.",
+        ),
+        (
+            "es",
+            "The dog catches the bird.",
+            "El perro atrapa el pájaro.",
+        ),
+        ("ja", "The painter paints the forest.", "画家が森を描く。"),
+        ("eo", "The child smiles.", "La infano ridetas."),
+        ("ja", "The child throws the book.", "子供が本を投げる。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-66 Indo-Aryan SOV living languages (660 built-ins):
+    //    bra, bjj, wbr, lmn, sjp, rkt, ctg, gju, hno, dty.
+    for (lang, input, expected) in [
+        ("bra", "The house is not big.", "Gharbra nahibra badobra."),
+        ("bjj", "The house is not big.", "Gharbjj nahibjj badobjj."),
+        ("wbr", "The house is not big.", "Gharwbr nahiwbr motowbr."),
+        ("lmn", "The house is not big.", "Gharlmn konilmn motolmn."),
+        ("sjp", "The house is not big.", "Gharsjp nahisjp barasjp."),
+        ("rkt", "The house is not big.", "Barirkt nairkt bororkt."),
+        ("ctg", "The house is not big.", "Gorctg noctg boroctg."),
+        ("gju", "The house is not big.", "Ghargju naigju badogju."),
+        ("hno", "The house is not big.", "Karhno naihno waddahno."),
+        ("dty", "The house is not big.", "Ghardty naidty thulodty."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-66 Indo-Aryan languages.
+    for (input, expected) in [
+        ("Kuttabra gharbra dekhbra.", "Dog sees house."),
+        ("Kuttabjj gharbjj dekhbjj.", "Dog sees house."),
+        ("Kutrowbr gharwbr dekhwbr.", "Dog sees house."),
+        ("Kutrolmn gharlmn dekhlmn.", "Dog sees house."),
+        ("Kukursjp gharsjp dekhsjp.", "Dog sees house."),
+        ("Kukurrkt barirkt dekhrkt.", "Dog sees house."),
+        ("Kuyarctg gorctg sactg.", "Dog sees house."),
+        ("Kuttagju ghargju dekhgju.", "Dog sees house."),
+        ("Kuttahno karhno takkhno.", "Dog sees house."),
+        ("Kukurdty ghardty dekhdty.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
