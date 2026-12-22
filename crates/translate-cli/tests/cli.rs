@@ -5934,3 +5934,147 @@ fn manner_adverbs_and_wave31_310_languages_50_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn core_verbs_russian_short_passives_and_wave32_320_languages_52_scripts() {
+    // 1. Core verbs `write`/`build`/`find` & Russian short-form past passive participles.
+    for (lang, input, expected) in [
+        ("ru", "The man writes the book.", "Человек пишет книгу."),
+        ("de", "The man built the house.", "Der Mann baute das Haus."),
+        (
+            "fr",
+            "The child finds the book.",
+            "L'enfant trouve le livre.",
+        ),
+        (
+            "es",
+            "The man writes the book.",
+            "El hombre escribe el libro.",
+        ),
+        (
+            "eo",
+            "The child finds the book.",
+            "La infano trovas la libron.",
+        ),
+        (
+            "ru",
+            "The book is written by the man.",
+            "Книга написана человеком.",
+        ),
+        (
+            "ru",
+            "The book was written by the man.",
+            "Книга была написана человеком.",
+        ),
+        (
+            "ru",
+            "The book will be written by the man.",
+            "Книга будет написана человеком.",
+        ),
+        (
+            "ru",
+            "The house is built by the man.",
+            "Дом построен человеком.",
+        ),
+        (
+            "ru",
+            "The books are found by the child.",
+            "Книги найдены ребёнком.",
+        ),
+        ("en", "Книга написана человеком.", "Book is written by man."),
+        (
+            "en",
+            "Книга была написана человеком.",
+            "Book was written by man.",
+        ),
+        (
+            "de",
+            "Книга написана человеком.",
+            "Buch wird von Mann geschrieben.",
+        ),
+        (
+            "fr",
+            "Книга написана человеком.",
+            "Livre est écrit par homme.",
+        ),
+        (
+            "en",
+            "Книга будет написана человеком.",
+            "Book will be written by man.",
+        ),
+        (
+            "ru",
+            "The book can be written.",
+            "Книга может быть написана.",
+        ),
+        ("ru", "Das Haus wird jetzt gebaut.", "Дом сейчас строится."),
+        ("ru", "Das Haus ist gebaut.", "Дом построен."),
+        (
+            "eo",
+            "Книга написана человеком.",
+            "Libro estas skribita de viro.",
+        ),
+        (
+            "eo",
+            "Книга пишется человеком.",
+            "Libro estas skribata de viro.",
+        ),
+        ("en", "Найдена книга.", "Book is found."),
+        ("en", "Человек написал книгу.", "Man has written book."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-32 world languages (320 built-ins across 52 WORLD SCRIPTS — adding
+    //    Inscriptional Parthian `Prti` & ʼPhags-pa `Phag` + Sumerian Cuneiform!):
+    //    xpr, xng, sux, fro, goh, quc, cho, mic, lbe, rup.
+    for (lang, input, expected) in [
+        ("xpr", "The house is not big.", "𐭁𐭉𐭕 𐭍𐭉 𐭓𐭁 𐭀𐭎𐭕."),
+        ("xpr", "The dog sees the house.", "𐭊𐭋𐭁 𐭁𐭉𐭕 𐭅𐭉𐭍𐭉𐭕."),
+        ("xng", "The house is not big.", "ꡂꡦꡘ ꡟꡙꡟ ꡗꡦꡁꡦ ꡎꡟꡗꡟ."),
+        ("xng", "The dog sees the house.", "ꡋꡡꡢꡡꡗ ꡂꡦꡘ ꡟꡛꡦꡗꡟ."),
+        ("sux", "The house is not big.", "𒂍 𒉡 𒃲𒆷 𒀀𒄠."),
+        ("sux", "The dog sees the house.", "𒌨𒂠 𒂍 𒈬𒌦𒁀𒅈."),
+        ("fro", "The house is not big.", "Maisun nen est grant."),
+        ("goh", "The house is not big.", "Hûs ni ist mihhil."),
+        ("quc", "The house is not big.", "Ja man nim."),
+        ("cho", "The house is not big.", "Chokka chito kiyo."),
+        ("mic", "The house is not big.", "Wenji'kuom mu meskilk."),
+        ("lbe", "The house is not big.", "Къатта хъунмасса бакъар."),
+        ("rup", "The house is not big.", "Casã nu easti mari."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-32 languages (including Inscriptional
+    //    Parthian, ʼPhags-pa, and Sumerian vs Akkadian Cuneiform disambiguation!).
+    for (input, expected) in [
+        ("𐭊𐭋𐭁 𐭁𐭉𐭕 𐭅𐭉𐭍𐭉𐭕.", "Dog sees house."),
+        ("ꡋꡡꡢꡡꡗ ꡂꡦꡘ ꡟꡛꡦꡗꡟ.", "Dog sees house."),
+        ("𒌨𒂠 𒂍 𒈬𒌦𒁀𒅈.", "Dog sees house."),
+        ("Chen veit maisun.", "Dog sees house."),
+        ("Hunt gisihit hûs.", "Dog sees house."),
+        ("Tzʼiʼ krilo ja.", "Dog sees house."),
+        ("Ofi chokka pisa.", "Dog sees house."),
+        ("Lmu'j nemi'k wenji'kuom.", "Dog sees house."),
+        ("Ккаччи къатта ххалбай.", "Dog sees house."),
+        ("Cãni veadi casã.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}

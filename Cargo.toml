@@ -16,7 +16,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # adverbs plus 10 Wave-31 profiles: akk, egy, la, sa, ang, yua, lkt, iba, sco,
 # dar — 310 built-in languages across 50 world scripts, adding Sumero-Akkadian
 # Cuneiform & Egyptian Hieroglyphs) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "be276992", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7965c42c", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
