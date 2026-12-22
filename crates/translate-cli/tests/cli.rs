@@ -8799,3 +8799,113 @@ fn dative_valency_verbs_and_wave58_580_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn genitive_instrumental_valency_and_wave59_590_languages() {
+    // 1. Russian genitive (`avoid`, `reach`, `deserve`) and instrumental
+    //    (`own`, `rule`) verb valency plus 7-language food/drink/attire core.
+    for (lang, input, expected) in [
+        ("ru", "The dog avoids the house.", "Собака избегает дома."),
+        ("en", "Собака избегает дома.", "Dog avoids house."),
+        ("ja", "The child avoids the wolf.", "子供が狼を避ける。"),
+        (
+            "ru",
+            "The friend reaches the city.",
+            "Друг достигает города.",
+        ),
+        (
+            "de",
+            "The friend reaches the city.",
+            "Der Freund erreicht die Stadt.",
+        ),
+        (
+            "ru",
+            "The child deserves the book.",
+            "Ребёнок заслуживает книги.",
+        ),
+        ("ru", "The man owns the house.", "Человек владеет домом."),
+        (
+            "de",
+            "The man owns the house.",
+            "Der Mann besitzt das Haus.",
+        ),
+        ("ja", "The man owns the house.", "男が家を所有する。"),
+        ("en", "Человек владеет домом.", "Man owns house."),
+        ("ru", "The man rules the city.", "Человек правит городом."),
+        ("ja", "The man rules the city.", "男が町を治める。"),
+        (
+            "eo",
+            "The man rules the city.",
+            "La viro guvernas la urbon.",
+        ),
+        ("ru", "The friend drinks the coffee.", "Друг пьёт кофе."),
+        (
+            "de",
+            "The spoon is on the table.",
+            "Der Löffel ist auf dem Tisch.",
+        ),
+        (
+            "fr",
+            "The honey is in the cup.",
+            "Le miel est dans la tasse.",
+        ),
+        (
+            "es",
+            "The fork is on the table.",
+            "El tenedor está sobre la mesa.",
+        ),
+        ("eo", "The shirt is white.", "La ĉemizo estas blanka."),
+        ("ja", "The tea is in the cup.", "お茶が茶碗にある。"),
+        ("ja", "The spoon is in the box.", "スプーンが箱にある。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-59 Australian, Papuan & Creole living languages (590 built-ins):
+    //    kue, gup, mwp, djr, rop, gcr, acf, ktu, gvf, awb.
+    for (lang, input, expected) in [
+        ("kue", "The house is not big.", "Ingukue tamankue kandekue."),
+        ("gup", "The house is not big.", "Kunjgup larrkgup kimukgup."),
+        ("mwp", "The house is not big.", "Mudhmwp lawamwp koeimwp."),
+        ("djr", "The house is not big.", "Baladjr yakadjr yindidjr."),
+        ("rop", "The house is not big.", "Haosrop norop bigwanrp."),
+        ("gcr", "The house is not big.", "Kazgcr pagcr grangcr."),
+        ("acf", "The house is not big.", "Kayacf paacf gwanacf."),
+        ("ktu", "The house is not big.", "Nzoktu vektu nenektu."),
+        ("gvf", "The house is not big.", "Ingugvf tamangvf kandegvf."),
+        ("awb", "The house is not big.", "Naahawb naaawb anotawb."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-59 living languages.
+    for (input, expected) in [
+        ("Aklkue kanekue ingukue.", "Dog sees house."),
+        ("Durukgup nangup kunjgup.", "Dog sees house."),
+        ("Umaimwp imimwp mudhmwp.", "Dog sees house."),
+        ("Wungandjr nhamadjr baladjr.", "Dog sees house."),
+        ("Dokrop lukimrop haosrop.", "Dog sees house."),
+        ("Chengcr wegcr kazgcr.", "Dog sees house."),
+        ("Chyenacf weacf kayacf.", "Dog sees house."),
+        ("Mbwaktu monaktu nzoktu.", "Dog sees house."),
+        ("Aklgvf kanegvf ingugvf.", "Dog sees house."),
+        ("Iyawb tagawb naahawb.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
