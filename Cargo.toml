@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#507 (f15e8b91 on v0.1.5: 6-language equative
-# comparisons `as ... as` / `такой же ... , как` / `so ... wie` / `aussi ... que`
-# / `tan ... como` / `tiel ... kiel`, plus 10 Wave-27 profiles: smp, sjo, crh,
-# cjs, kca, mns, sma, smj, sms, liv — 270 built-in languages across 42 world
-# scripts, adding Samaritan & Mongolian) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "f15e8b91", default-features = false, features = [
+# Pinned to rexlunae/uast#508 (86170233 on v0.1.5: French periphrastic
+# `qu'est-ce qui` / `qu'est-ce que` direct `what`-questions across all 6 core
+# languages, plus 10 Wave-28 profiles: phn, otk, izh, vot, olo, ket, esu, ale,
+# ckt, niv — 280 built-in languages across 44 world scripts, adding Phoenician
+# & Old Turkic) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "86170233", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

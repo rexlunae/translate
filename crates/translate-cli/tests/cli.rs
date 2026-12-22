@@ -5474,3 +5474,109 @@ fn equatives_and_wave27_270_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn french_quest_ce_qui_and_wave28_280_world_languages() {
+    // 1. French periphrastic `qu'est-ce qui` / `qu'est-ce que` direct `what`-questions
+    //    across all 6 core languages via the shared `uast:what` semantic layer.
+    for (lang, input, expected) in [
+        (
+            "fr",
+            "What sees the house?",
+            "Qu'est-ce qui voit la maison?",
+        ),
+        ("fr", "What is big?", "Qu'est-ce qui est grand?"),
+        (
+            "fr",
+            "What does not see the house?",
+            "Qu'est-ce qui ne voit pas la maison?",
+        ),
+        (
+            "fr",
+            "The child asks \"what sees the house?\"",
+            "L'enfant demande \"qu'est-ce qui voit la maison?\"",
+        ),
+        (
+            "en",
+            "Qu'est-ce qui voit la maison?",
+            "What sees the house?",
+        ),
+        ("ru", "Qu'est-ce qui voit la maison?", "Что видит дом?"),
+        ("de", "Qu'est-ce qui voit la maison?", "Was sieht das Haus?"),
+        (
+            "en",
+            "Qu'est-ce que le chien voit?",
+            "What does the dog see?",
+        ),
+        (
+            "en",
+            "Qu'est-ce qu'un enfant lit?",
+            "What does a child read?",
+        ),
+        (
+            "en",
+            "Qu'est-ce que le chien ne voit pas?",
+            "What does the dog not see?",
+        ),
+        // Shared ambiguity-preserving `while` <-> `während` <-> `dum` (from uast#506 fix)
+        // and SOV modified nominal predicate `Адам буюк бала.` (from uast#507 fix).
+        (
+            "de",
+            "The dog sees the house, while the child reads the book.",
+            "Der Hund sieht das Haus, während das Kind das Buch liest.",
+        ),
+        ("en", "Адам буюк бала.", "Man is big child."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-28 world languages (280 built-ins, 43rd & 44th scripts Phoenician & Old Turkic!):
+    //    phn, otk, izh, vot, olo, ket, esu, ale, ckt, niv.
+    for (lang, input, expected) in [
+        ("phn", "The house is not big.", "𐤁𐤕 𐤁𐤋 𐤓𐤁."),
+        ("phn", "The dog sees the house.", "𐤊𐤋𐤁 𐤇𐤆 𐤁𐤕."),
+        ("otk", "The house is not big.", "𐰋 𐰆𐰞𐰍 𐰼𐰢𐰔."),
+        ("otk", "The dog does not see the house.", "𐰃𐱅 𐰋𐰏 𐰚𐰇𐰼𐰢𐰔."),
+        ("izh", "The house was not big.", "Koti ei ollt suur."),
+        ("vot", "The house was not big.", "Riihi eb õllu suuri."),
+        ("olo", "The house was not big.", "Taloi ei olluh suuri."),
+        ("ket", "The house is not big.", "Ӄусь бәнь ӄа."),
+        ("esu", "The house is not big.", "Ena angtuunrituq."),
+        ("ale", "The house is not big.", "Ulax̂ angunalakax̂."),
+        ("ckt", "The house is not big.", "Яраӈы эмейӈэкэ."),
+        ("niv", "The house is not big.", "Тыф пилағәв."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-28 languages (including Phoenician & Old Turkic!).
+    for (input, expected) in [
+        ("𐤊𐤋𐤁 𐤇𐤆 𐤁𐤕.", "Dog sees house."),
+        ("𐰃𐱅 𐰋𐰏 𐰚𐰇𐰼𐰇𐰼.", "Dog sees house."),
+        ("Koira näkköö koin.", "Dog sees house."),
+        ("Koira näeb riihee.", "Dog sees house."),
+        ("Koiru nägöy taloidu.", "Dog sees house."),
+        ("Тиб ӄусь доӈ.", "Dog sees house."),
+        ("Qimugta ena tangrraa.", "Dog sees house."),
+        ("Sabaakax̂ ulax̂ ukux̂takux̂.", "Dog sees house."),
+        ("Ъыттъын яраӈы гэлъулин.", "Dog sees house."),
+        ("Ӄанӈ тыф няӈдь.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
