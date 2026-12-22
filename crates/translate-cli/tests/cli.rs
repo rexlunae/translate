@@ -6718,3 +6718,115 @@ fn nature_core_and_wave39_390_languages_115_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn comparatives_7lang_and_wave40_400_languages_125_scripts() {
+    // 1. Full 7-language comparatives (Romance irregulars `meilleur`/`meilleure`/
+    //    `mejor`/`mejores`/`pire`/`peor` + Japanese `より`/`もっと`) and
+    //    everyday core (`send`/`put`/`stay`/`day`/`night`/`road`).
+    for (lang, input, expected) in [
+        (
+            "fr",
+            "The book is better than the letter.",
+            "Le livre est meilleur que la lettre.",
+        ),
+        (
+            "es",
+            "The book is better than the letter.",
+            "El libro es mejor que la carta.",
+        ),
+        (
+            "ja",
+            "The book is better than the letter.",
+            "本が手紙より良い。",
+        ),
+        (
+            "fr",
+            "The house is better than the book.",
+            "La maison est meilleure que le livre.",
+        ),
+        (
+            "es",
+            "The houses are better than the books.",
+            "Las casas son mejores que los libros.",
+        ),
+        (
+            "ja",
+            "The sun is warmer than the moon.",
+            "太陽が月より暖かい。",
+        ),
+        ("en", "太陽は月より暖かい。", "Sun is warmer than moon."),
+        ("ru", "太陽は月より暖かい。", "Солнце теплее луны."),
+        (
+            "en",
+            "川は太陽より冷たかった。",
+            "River was colder than sun.",
+        ),
+        ("ja", "The house is bigger.", "家がもっと大きい。"),
+        (
+            "ru",
+            "The friend sends the letter.",
+            "Друг отправляет письмо.",
+        ),
+        ("ja", "The friend sends the letter.", "友達が手紙を送る。"),
+        ("es", "The day is warm.", "El día es cálido."),
+        ("ru", "The days are warm.", "Дни тёплые."),
+        ("de", "The nights are cold.", "Die Nächte sind kalt."),
+        (
+            "en",
+            "Письмо отправлено человеком.",
+            "Letter is sent by man.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-40 world languages (400 built-ins across 125 distinct world scripts —
+    //    Caucasian Albanian, Cypriot, Linear A, Linear B, Medefaidrin, Soyombo,
+    //    Nag Mundari, Multani, Takri, Khojki).
+    for (lang, input, expected) in [
+        ("udi", "The house is not big.", "𐔰𐔱𐔲 𐕋𐕌 𐔳𐔴𐔵."),
+        ("grc", "The house is not big.", "𐠀𐠁𐠂 𐠞𐠟 𐠃𐠄𐠅."),
+        ("lab", "The house is not big.", "𐘀𐘁𐘂 𐘛𐘜 𐘃𐘄𐘅."),
+        ("gmy", "The house is not big.", "𐀀𐀁𐀂 𐀜𐀝 𐀃𐀄𐀅."),
+        ("dmf", "The house is not big.", "𖹀𖹡𖹢 𖹻𖹼 𖹣𖹤𖹥."),
+        ("cmg", "The house is not big.", "𑩜𑩝𑩞 𑩟𑩠𑩡 𑩷𑩸."),
+        ("unr", "The house is not big.", "𞓐𞓑𞓒 𞓐𞓓 𞓓𞓔𞓕."),
+        ("skr", "The house is not big.", "𑊀𑊁𑊂 𑊟𑊠 𑊃𑊄𑊅."),
+        ("mjl", "The house is not big.", "𑚀𑚁𑚂 𑚛𑚜 𑚃𑚄𑚅."),
+        ("kfr", "The house is not big.", "𑈀𑈁𑈂 𑈜𑈝 𑈃𑈄𑈅."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-40 languages & 10 new Unicode scripts.
+    for (input, expected) in [
+        ("𐔹𐔺𐔻 𐔰𐔱𐔲 𐕅𐕆𐕇.", "Dog sees house."),
+        ("𐠌𐠍𐠎 𐠀𐠁𐠂 𐠘𐠙𐠚.", "Dog sees house."),
+        ("𐘉𐘊𐘋 𐘀𐘁𐘂 𐘕𐘖𐘗.", "Dog sees house."),
+        ("𐀉𐀊𐀋 𐀀𐀁𐀂 𐀖𐀗𐀘.", "Dog sees house."),
+        ("𖹉𖹪𖹫 𖹵𖹶𖹷 𖹠𖹡𖹢.", "Dog sees house."),
+        ("𑩥𑩦𑩧 𑩜𑩝𑩞 𑩱𑩲𑩳.", "Dog sees house."),
+        ("𞓙𞓚𞓛 𞓐𞓑𞓒 𞓥𞓦𞓧.", "Dog sees house."),
+        ("𑊋𑊌𑊍 𑊀𑊁𑊂 𑊘𑊙𑊚.", "Dog sees house."),
+        ("𑚉𑚊𑚋 𑚀𑚁𑚂 𑚕𑚖𑚗.", "Dog sees house."),
+        ("𑈉𑈊𑈋 𑈀𑈁𑈂 𑈖𑈗𑈘.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
