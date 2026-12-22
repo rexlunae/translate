@@ -5721,9 +5721,14 @@ fn before_until_and_wave30_300_world_languages() {
             "Child reads book before dog sees house.",
         ),
         (
+            "en",
+            "Ребёнок читает книгу до того, как собака видит дом.",
+            "Child reads book before dog sees house.",
+        ),
+        (
             "ru",
             "The child reads the book until the dog sees the house.",
-            "Ребёнок читает книгу, пока собака не видит дом.",
+            "Ребёнок читает книгу, пока собака не увидит дом.",
         ),
         (
             "de",
@@ -5742,8 +5747,13 @@ fn before_until_and_wave30_300_world_languages() {
         ),
         (
             "en",
-            "Ребёнок читает книгу, пока собака не видит дом.",
+            "Ребёнок читает книгу, пока собака не увидит дом.",
             "Child reads book until dog sees house.",
+        ),
+        (
+            "en",
+            "Пока ребёнок не читает книгу, собака видит дом.",
+            "Dog sees house while child does not read book.",
         ),
     ] {
         translate()
@@ -5790,6 +5800,7 @@ fn before_until_and_wave30_300_world_languages() {
     for (input, expected) in [
         ("ᚉᚔ ᚉᚒ ᚈᚓᚉ.", "Dog sees house."),
         ("𐎿𐎱𐎣 𐎻𐎡𐎰𐎶 𐎺𐎡𐎴𐎫𐎡𐎹.", "Dog sees house."),
+        ("𐎿𐎱𐎣\u{103D0}𐎻𐎡𐎰𐎶\u{103D0}𐎺𐎡𐎴𐎫𐎡𐎹.", "Dog sees house."),
         ("Mpša bona ngwako.", "Dog sees house."),
         ("Dev pom tsev.", "Dog sees house."),
         ("Erü erüin miichi.", "Dog sees house."),

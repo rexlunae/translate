@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#510 (c3f55a99 on v0.1.5: temporal before/until
-# including Russian `до того как` & `пока ... не` plus 10 Wave-30 profiles:
-# sga, peo, nso, hmn, guc, shp, mzn, glk, nio, eve — 300 built-in languages
-# across 48 world scripts, adding Ogham & Old Persian) until merged and
-# published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "c3f55a99", default-features = false, features = [
+# Pinned to rexlunae/uast#510 (db42ecae on v0.1.5: temporal before/until
+# including Russian `до того как`/`до того, как` & aspect-governed `пока ... не`
+# plus 10 Wave-30 profiles: sga, peo with U+103D0 divider, nso, hmn, guc, shp,
+# mzn, glk, nio, eve — 300 built-in languages across 48 world scripts, adding
+# Ogham & Old Persian) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "db42ecae", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
