@@ -5115,3 +5115,107 @@ fn adj_xcomp_and_wave24_240_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn french_ce_que_and_wave25_250_world_languages() {
+    // 1. French indirect `what` (`ce que` / `ce qu'il` / `ce qui`) and #489 fixes.
+    for (lang, input, expected) in [
+        (
+            "fr",
+            "The child knows what the dog sees.",
+            "L'enfant sait ce que le chien voit.",
+        ),
+        (
+            "fr",
+            "The child knows what he sees.",
+            "L'enfant sait ce qu'il voit.",
+        ),
+        (
+            "fr",
+            "The child knows what sees the house.",
+            "L'enfant sait ce qui voit la maison.",
+        ),
+        (
+            "fr",
+            "The child knows what is big.",
+            "L'enfant sait ce qui est grand.",
+        ),
+        (
+            "en",
+            "L'enfant sait ce que le chien voit.",
+            "The child knows what the dog sees.",
+        ),
+        (
+            "ru",
+            "L'enfant sait ce que le chien voit.",
+            "Ребёнок знает, что собака видит.",
+        ),
+        (
+            "de",
+            "L'enfant sait ce qui voit la maison.",
+            "Das Kind weiß, was das Haus sieht.",
+        ),
+        (
+            "de",
+            "The child is happy to be big.",
+            "Das Kind ist froh, groß zu sein.",
+        ),
+        (
+            "ru",
+            "Is the child ready to read the book?",
+            "Ребёнок готов читать книгу?",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-25 world languages (250 built-ins, 37th & 38th scripts Tai Viet & Cham!):
+    //    blt, cjm, rn, lu, ng, kj, ik, gil, ho, nr.
+    for (lang, input, expected) in [
+        ("blt", "The house is not big.", "ꪬꪷꪙ ꪚ꪿ ꪤꪻ꪿."),
+        ("blt", "The dog sees the house.", "ꪣꪱ ꪹꪬꪙ ꪬꪷꪙ."),
+        ("cjm", "The house is not big.", "ꨧꩃ ꨀꨯꨨ ꨚꨴꨯꩃ."),
+        ("cjm", "The dog sees the house.", "ꨀꨧꨭ ꨝꨭꨨ ꨧꩃ."),
+        ("rn", "The house is not big.", "Urugo si runini."),
+        ("lu", "The house is not big.", "Njibo kadipo mukata."),
+        ("ng", "The house is not big.", "Egumbo kali enene."),
+        ("kj", "The house is not big.", "Eumbo hali linene."),
+        ("ik", "The house is not big.", "Iglu aŋiruq naagga."),
+        ("gil", "The house is not big.", "Tiaki bubura te bata."),
+        ("ho", "The house is not big.", "Ruma be bada lasi."),
+        ("nr", "The house is not big.", "Ikhaya ali likulu."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-25 languages (including Tai Viet & Cham!).
+    for (input, expected) in [
+        ("ꪣꪱ ꪹꪬꪙ ꪬꪷꪙ.", "Dog sees house."),
+        ("ꨀꨧꨭ ꨝꨭꨨ ꨧꩃ.", "Dog sees house."),
+        ("Imbwa irabona urugo.", "Dog sees house."),
+        ("Mbwa umona njibo.", "Dog sees house."),
+        ("Ombwa omono egumbo.", "Dog sees house."),
+        ("Ombwa taiwete eumbo.", "Dog sees house."),
+        ("Qimmiq iglu qiniqtuq.", "Dog sees house."),
+        ("Nora te bata te kamea.", "The dog sees the house."),
+        ("Sisia ruma itaia.", "Dog sees house."),
+        ("Inja ibona ikhaya.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
