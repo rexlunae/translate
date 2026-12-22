@@ -6173,3 +6173,81 @@ fn core_verbs_open_close_buy_and_wave33_330_languages_59_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn eat_drink_sleep_and_wave34_340_languages_70_scripts() {
+    // 1. Seven-language everyday core (`eat`/`drink`/`sleep`/`bread`/`water`/
+    //    `letter`), Russian neuter passives & existential `есть` separation,
+    //    French `l'eau` elision, Spanish stressed-`a` feminine `el agua`, and
+    //    Japanese ichidan/godan-m morphology.
+    for (lang, input, expected) in [
+        ("ru", "The man eats the bread.", "Человек ест хлеб."),
+        ("de", "The man eats the bread.", "Der Mann isst das Brot."),
+        ("fr", "The child drinks the water.", "L'enfant boit l'eau."),
+        ("es", "The child drinks the water.", "El niño bebe el agua."),
+        ("es", "The water is white.", "El agua es blanca."),
+        ("eo", "The dog sleeps.", "La hundo dormas."),
+        ("ja", "The child slept.", "子供が寝た。"),
+        ("en", "男はパンを食べた。", "Man ate bread."),
+        ("en", "子供は水を飲んだ。", "Child drank water."),
+        ("en", "У меня есть хлеб.", "I have bread."),
+        (
+            "en",
+            "Письмо написано человеком.",
+            "Letter is written by man.",
+        ),
+        ("en", "Хлеб съеден собакой.", "Bread is eaten by dog."),
+        ("en", "Вода выпита ребёнком.", "Water is drunk by child."),
+        ("en", "El agua es blanca.", "The water is white."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-34 world languages (340 built-ins across 70 distinct world scripts —
+    //    Avestan, Imperial Aramaic, Adlam, Osage, Meetei Mayek + bjn, pon, pau, sid, nus).
+    for (lang, input, expected) in [
+        ("ae", "The house is not big.", "𐬥𐬨𐬁𐬥𐬀 𐬥𐬋𐬌𐬙 𐬨𐬀𐬰𐬀𐬥𐬙."),
+        ("arc", "The house is not big.", "𐡋𐡀 𐡓𐡁 𐡁𐡉𐡕."),
+        ("fuf", "The house is not big.", "𞤧𞤵𞥅𞤣𞤵 𞤱𞤮𞤲𞤢𞥄 𞤥𞤢𞤱𞤲𞤣𞤵."),
+        ("osa", "The house is not big.", "𐓳𐓣 𐓰𐓘𐓩𐓐𐓘 𐓨𐓘𐓻𐓣."),
+        ("mni", "The house is not big.", "ꯌꯨꯝ ꯆꯥꯎꯕ ꯅꯠꯇꯦ."),
+        ("bjn", "The house is not big.", "Banua kada ganal."),
+        ("pon", "The house is not big.", "Ihmw sohte laud."),
+        ("pau", "The house is not big.", "Blai diak klou."),
+        ("sid", "The house is not big.", "Mine lowo dikko."),
+        ("nus", "The house is not big.", "Duël ci̱ di̱t."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-34 languages & 5 new Unicode scripts.
+    for (input, expected) in [
+        ("𐬯𐬞𐬀𐬥 𐬥𐬨𐬁𐬥𐬀 𐬬𐬀𐬉𐬥𐬀𐬌𐬙𐬌.", "Dog sees house."),
+        ("𐡉𐡇𐡆𐡄 𐡊𐡋𐡁 𐡁𐡉𐡕.", "Dog sees house."),
+        ("𞤪𞤢𞤱𞤢𞥄𞤲𞤣𞤵 𞤴𞤭𞤴𞤢𞤼𞤢 𞤧𞤵𞥅𞤣𞤵.", "Dog sees house."),
+        ("𐓯𐓪𐓩𐓐𐓟 𐓳𐓣 𐓰𐓪𐓩𐓬𐓟.", "Dog sees house."),
+        ("ꯍꯨꯏ ꯌꯨꯝ ꯎꯏ.", "Dog sees house."),
+        ("Kuyuk maitihi banua.", "Dog sees house."),
+        ("Kidi kilang ihmw.", "Dog sees house."),
+        ("Bilis omes blai.", "Dog sees house."),
+        ("Woshicho mine laanno.", "Dog sees house."),
+        ("Ji̱o̱k nɛnɛ duël.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
