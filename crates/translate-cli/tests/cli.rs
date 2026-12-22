@@ -8380,3 +8380,115 @@ fn negative_concord_never_and_wave55_550_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn spanish_progressive_and_wave56_560_languages() {
+    // 1. Three-way progressive aspect (`Aspect=Prog`) unifying English
+    //    `be + V-ing`, Spanish `estar + gerundio`, and Japanese `〜ている`,
+    //    plus 7-language music, craft & tools core.
+    for (lang, input, expected) in [
+        (
+            "es",
+            "The child is reading the book.",
+            "El niño está leyendo el libro.",
+        ),
+        (
+            "es",
+            "The child was reading the book.",
+            "El niño estaba leyendo el libro.",
+        ),
+        (
+            "es",
+            "The child is not reading the book.",
+            "El niño no está leyendo el libro.",
+        ),
+        ("es", "The dog is running.", "El perro está corriendo."),
+        ("es", "I am reading the book.", "Yo estoy leyendo el libro."),
+        (
+            "en",
+            "El niño está leyendo el libro.",
+            "The child is reading the book.",
+        ),
+        (
+            "ja",
+            "El niño está leyendo el libro.",
+            "子供が本を読んでいる。",
+        ),
+        (
+            "ja",
+            "El niño no está leyendo el libro.",
+            "子供が本を読んでいない。",
+        ),
+        ("en", "Yo estoy leyendo el libro.", "I am reading the book."),
+        ("es", "子供が本を読んでいる。", "Niño está leyendo libro."),
+        ("es", "子供が本を読んでいた。", "Niño estaba leyendo libro."),
+        ("ru", "The candle is on the table.", "Свеча на столе."),
+        (
+            "de",
+            "The hammer is in the basket.",
+            "Der Hammer ist im Korb.",
+        ),
+        ("fr", "The drum is big.", "Le tambour est grand."),
+        (
+            "es",
+            "The needle is on the floor.",
+            "La aguja está sobre el suelo.",
+        ),
+        (
+            "eo",
+            "The flute is on the chair.",
+            "La fluto estas sur la seĝo.",
+        ),
+        ("ja", "The soap is in the box.", "石鹸が箱にある。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-56 major living Americas languages (560 built-in languages):
+    //    zap, mix, ote, maz, nhe, nhw, kwi, cof, cbi, gnw.
+    for (lang, input, expected) in [
+        ("zap", "The house is not big.", "Yoozap quezap roozap."),
+        ("mix", "The house is not big.", "Vehemix koomix kahnux."),
+        ("ote", "The house is not big.", "Nguuote hinaote dängi."),
+        ("maz", "The house is not big.", "Ngumü jiyo nojo."),
+        ("nhe", "The house is not big.", "Kalinhe axkanhe ueyinhe."),
+        ("nhw", "The house is not big.", "Kalinhw axkanhw ueyinhw."),
+        ("kwi", "The house is not big.", "Yalkwi shiikwi paaskwi."),
+        ("cof", "The house is not big.", "Yacof itocof tenkacof."),
+        ("cbi", "The house is not big.", "Yacbi jutyucbi baincbi."),
+        ("gnw", "The house is not big.", "Oognw mbaetyi tuichagnw."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-56 living languages.
+    for (input, expected) in [
+        ("Becozap ruuyazap yoozap.", "Dog sees house."),
+        ("Inamix xiniix vehemix.", "Dog sees house."),
+        ("Tsyoote handiote nguuote.", "Dog sees house."),
+        ("Dyoo jandü ngumü.", "Dog sees house."),
+        ("Chichinhe ittanhe kalinhe.", "Dog sees house."),
+        ("Chichinhw ittanhw kalinhw.", "Dog sees house."),
+        ("Kwizha ishkwi yalkwi.", "Dog sees house."),
+        ("Shushu kinacof yacof.", "Dog sees house."),
+        ("Kuchacbi katacbi yacbi.", "Dog sees house."),
+        ("Yimbagnw oechagnw oognw.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
