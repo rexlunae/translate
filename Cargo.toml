@@ -12,11 +12,10 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#524 (d7a3af4c on v0.1.5: German noun/verb capitalization
-# rule, 7-language carry/hold/forget/name/question/fire/snow/wind, and 10 Wave-43
-# profiles: mdr, omy, xbc, xme, onw, lzh, ved, bfq, enm, yol — 430 built-in
-# languages across 155 world scripts) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "d7a3af4c", default-features = false, features = [
+# Pinned to rexlunae/uast#525 (11caea85 on v0.1.5: 7-language cosmos/qualities
+# core and 10 Wave-44 profiles: aln, bap, gvr, suz, wof, kfq, kfa, frm, fil, xh —
+# 440 built-in languages covering all 165 Unicode 16 letter scripts) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "11caea85", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
