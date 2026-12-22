@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast main (440da54e, merged PR #504 on v0.1.5: French
-# indirect `what` clauses `ce que`/`ce qu'il`/`ce qui`, #489 Adj+Xcomp fixes,
-# plus 10 Wave-25 profiles: blt, cjm, rn, lu, ng, kj, ik, gil, ho, nr —
-# 250 built-in languages across 38 world scripts, adding Tai Viet & Cham) until
-# published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "440da54e", default-features = false, features = [
+# Pinned to rexlunae/uast#506 (29bcfe32 on v0.1.5: concessive `although` &
+# temporal `while` clauses across EN/RU/DE/ES/EO with Russian `пока не` guard,
+# Hiri Motu nominal copular parsing, plus 10 Wave-26 profiles: nod, mid, bal,
+# brh, zza, ady, kjh, vep, smn, lzz — 260 built-in languages across 40 world
+# scripts, adding Tai Tham & Mandaic) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "29bcfe32", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

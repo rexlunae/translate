@@ -5219,3 +5219,114 @@ fn french_ce_que_and_wave25_250_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn although_while_and_wave26_260_world_languages() {
+    // 1. Concessive `although` and temporal `while` across EN, RU, DE, ES, EO
+    //    (including German V2 main-clause inversion and Hiri Motu nominal copulars).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "Although the house is big, the child reads the book.",
+            "Ребёнок читает книгу, хотя дом большой.",
+        ),
+        (
+            "de",
+            "Although the house is big, the child reads the book.",
+            "Das Kind liest das Buch, obwohl das Haus groß ist.",
+        ),
+        (
+            "es",
+            "Although the house is big, the child reads the book.",
+            "El niño lee el libro aunque la casa es grande.",
+        ),
+        (
+            "eo",
+            "Although the house is big, the child reads the book.",
+            "La infano legas la libron kvankam la domo estas granda.",
+        ),
+        (
+            "en",
+            "Obwohl das Haus groß ist, liest das Kind das Buch.",
+            "The child reads the book although the house is big.",
+        ),
+        (
+            "ru",
+            "While the dog sees the house, the child reads the book.",
+            "Ребёнок читает книгу, пока собака видит дом.",
+        ),
+        (
+            "de",
+            "While the dog sees the house, the child reads the book.",
+            "Das Kind liest das Buch, während der Hund das Haus sieht.",
+        ),
+        (
+            "es",
+            "While the dog sees the house, the child reads the book.",
+            "El niño lee el libro mientras el perro ve la casa.",
+        ),
+        (
+            "eo",
+            "While the dog sees the house, the child reads the book.",
+            "La infano legas la libron dum la hundo vidas la domon.",
+        ),
+        (
+            "en",
+            "Während der Hund das Haus sieht, liest das Kind das Buch.",
+            "The child reads the book while the dog sees the house.",
+        ),
+        ("ho", "The man is a child.", "Tau be natuna."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-26 world languages (260 built-ins, 39th & 40th scripts Tai Tham & Mandaic!):
+    //    nod, mid, bal, brh, zza, ady, kjh, vep, smn, lzz.
+    for (lang, input, expected) in [
+        ("nod", "The house is not big.", "ᩉᩮᩨᩬᨶ ᨷᩴ᩵ ᩉᩖᩅᨦ."),
+        ("nod", "The dog sees the house.", "ᩉ᩠ᨾᩣ ᩉᩢᨶ ᩉᩮᩨᩬᨶ."),
+        ("mid", "The house is not big.", "ࡁࡀࡉࡕࡀ ࡋࡀ ࡓࡀࡁࡀ."),
+        ("mid", "The dog sees the house.", "ࡊࡀࡋࡁࡀ ࡄࡀࡆࡀ ࡁࡀࡉࡕࡀ."),
+        ("bal", "The house is not big.", "لوگ مزن نہ انت."),
+        ("brh", "The house is not big.", "اورا بھلا اف."),
+        ("zza", "The house is not big.", "Keye pîl nîyo."),
+        ("ady", "The house is not big.", "Унэ инэп."),
+        ("kjh", "The house is not big.", "Иб улуғ нимес."),
+        ("vep", "The house is not big.", "Pertʼ ei ole surʼ."),
+        ("smn", "The house is not big.", "Táálu ij lah styeres."),
+        ("lzz", "The house is not big.", "Oxori didi va ren."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-26 languages (including Tai Tham & Mandaic!).
+    for (input, expected) in [
+        ("ᩉ᩠ᨾᩣ ᩉᩢᨶ ᩉᩮᩨᩬᨶ.", "Dog sees house."),
+        ("ࡊࡀࡋࡁࡀ ࡄࡀࡆࡀ ࡁࡀࡉࡕࡀ.", "Dog sees house."),
+        ("بنگ لوگ گندیت.", "Dog sees house."),
+        ("کچک اورا خنک.", "Dog sees house."),
+        ("Kutik keye vîneno.", "Dog sees house."),
+        ("Хьэ унэ елъэгъу.", "Dog sees house."),
+        ("Адай ибні кӧрче.", "Dog sees house."),
+        ("Koir nägeb pertin.", "Dog sees house."),
+        ("Penu uáiná táálu.", "Dog sees house."),
+        ("Coğori oxori dzirams.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
