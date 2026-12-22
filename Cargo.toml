@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#547 (15193de1 on v0.1.5: Russian short-form
-# predicate adjectives Variant=Short, unified Spanish ser/estar state
-# predicates, and 10 Wave-65 Austronesian living languages: ljp, mui, btd,
-# bts, btm, sda, krj, msb, sgd, ami — 650 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "15193de1", default-features = false, features = [
+# Pinned to rexlunae/uast#548 (7633711d on v0.1.5: deontic should modal across
+# 6 languages with Russian dative следует, 7-language everyday verbs, and 10
+# Wave-66 Indo-Aryan living languages: bra, bjj, wbr, lmn, sjp, rkt, ctg, gju,
+# hno, dty — 660 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7633711d", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
