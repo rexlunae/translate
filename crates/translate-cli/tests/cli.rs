@@ -5392,6 +5392,21 @@ fn equatives_and_wave27_270_world_languages() {
             "Das Kind weiß, dass der Hund so groß wie das Haus ist.",
             "The child knows that the dog is as big as the house.",
         ),
+        (
+            "en",
+            "Das Kind weiß, dass der Hund so groß ist wie das Haus.",
+            "The child knows that the dog is as big as the house.",
+        ),
+        (
+            "en",
+            "Собака была такой же большой, как дом.",
+            "Dog was as big as house.",
+        ),
+        (
+            "en",
+            "Le chien est aussi plus grand que l'enfant.",
+            "The dog is also bigger than the child.",
+        ),
         ("en", "Le chien est aussi grand.", "The dog is also big."),
     ] {
         translate()
