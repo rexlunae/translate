@@ -12,11 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#534 (ecc3ca05 on v0.1.5: 7-language ditransitives
-# give/send including Japanese あげる/送る, nature/botany/bird core + 7-language
-# white, and 10 Wave-53 living languages: mdh, mrw, tsg, gor, nia, tzo, tzh,
-# mam, kek, cak — 530 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ecc3ca05", default-features = false, features = [
+# Pinned to rexlunae/uast#535 (6d3cb750 on v0.1.5: 7-language affirmative &
+# negative imperatives including Japanese 読め/見ろ/読むな and Spanish No leas,
+# Spanish locative estar with sobre, household/craft core, and 10 Wave-54 living
+# languages: lhu, ahk, miq, cni, agr, gym, yrl, quh, ayr, gug — 540 built-in
+# languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "6d3cb750", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

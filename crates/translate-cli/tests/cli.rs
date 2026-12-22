@@ -8143,3 +8143,104 @@ fn ditransitive_7lang_and_wave53_530_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn imperative_7lang_and_wave54_540_languages() {
+    // 1. Full 7-language affirmative & negative imperatives (`Mood=Imp`),
+    //    including Japanese plain imperative (`読め`/`食べろ`/`開けろ`) and
+    //    prohibitive (`読むな`/`食べるな`), English negative `do`-support,
+    //    Spanish negative subjunctive (`No leas`/`No abras`), plus household core.
+    for (lang, input, expected) in [
+        ("ja", "Read the book!", "本を読め！"),
+        ("ja", "Eat the apple!", "りんごを食べろ！"),
+        ("ja", "Open the door!", "戸を開けろ！"),
+        ("ja", "Do not read the book!", "本を読むな！"),
+        ("ru", "Do not read the book!", "Не читай книгу!"),
+        ("de", "Do not read the book!", "Lies das Buch nicht!"),
+        ("fr", "Do not read the book!", "Ne lis pas le livre!"),
+        ("es", "Do not read the book!", "No leas el libro!"),
+        ("eo", "Do not read the book!", "Ne legu la libron!"),
+        ("en", "本を読め！", "Read book!"),
+        ("ru", "本を読め！", "Читай книгу!"),
+        ("en", "本を読むな！", "Do not read book!"),
+        ("ru", "本を読むな！", "Не читай книгу!"),
+        ("fr", "本を読むな！", "Ne lis pas livre!"),
+        ("es", "本を読むな！", "No leas libro!"),
+        ("en", "No leas el libro!", "Do not read the book!"),
+        ("ja", "No leas el libro!", "本を読むな！"),
+        (
+            "es",
+            "The bag is on the floor.",
+            "La bolsa está sobre el suelo.",
+        ),
+        (
+            "de",
+            "The box is under the pillow.",
+            "Die Kiste ist unter dem Kissen.",
+        ),
+        (
+            "fr",
+            "The mirror is on the wall.",
+            "Le miroir est sur le mur.",
+        ),
+        (
+            "eo",
+            "The bell is on the roof.",
+            "La sonorilo estas sur la tegmento.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-54 major living Sino-Tibetan & Americas languages (540 built-ins):
+    //    lhu, ahk, miq, cni, agr, gym, yrl, quh, ayr, gug.
+    for (lang, input, expected) in [
+        ("lhu", "The house is not big.", "Yeh malhu lon."),
+        ("ahk", "The house is not big.", "Nym maahk hui."),
+        ("miq", "The house is not big.", "Utla apia tara."),
+        ("cni", "The house is not big.", "Pankotsi teecni antaro."),
+        ("agr", "The house is not big.", "Jega atsa muun."),
+        ("gym", "The house is not big.", "Jugu ñakare krire."),
+        ("yrl", "The house is not big.", "Uka ntiyrl turusu."),
+        ("quh", "The house is not big.", "Wasin manaquh jatun."),
+        ("ayr", "The house is not big.", "Utaxa janiayr jachaxa."),
+        (
+            "gug",
+            "The house is not big.",
+            "Ogapy ndahaʼéi tuichaitéva.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-54 living languages.
+    for (input, expected) in [
+        ("Hpui maw yeh.", "Dog sees house."),
+        ("Akui mɔ̀ nym.", "Dog sees house."),
+        ("Yul kaik utla.", "Dog sees house."),
+        ("Otsiti neero pankotsi.", "Dog sees house."),
+        ("Yawaa wain jega.", "Dog sees house."),
+        ("Nugro tuai jugu.", "Dog sees house."),
+        ("Yawara maã uka.", "Dog sees house."),
+        ("Alqu qhawariy wasin.", "Dog sees house."),
+        ("Anokara uñjta utaxa.", "Dog sees house."),
+        ("Jaguaru ohechava ogapy.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
