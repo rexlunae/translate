@@ -12,13 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#552 (bcd08184 on v0.1.5: deictic/indefinite/universal/
-# negative-concord place adverbs here/somewhere/everywhere/nowhere across all 7
-# core languages, multiword Adv recombination, German AdvType=Loc Mittelfeld
-# placement, and 10 Wave-70 Caucasian/Uralic/Chukotko-Kamchatkan/Tungusic
-# languages: kbd, rut, tkr, vro, sjd, sje, kpv, itl, gld, ulc — 700 built-in
-# languages!) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "bcd08184", default-features = false, features = [
+# Pinned to rexlunae/uast#553 (c7a2a849 on v0.1.5: quantifier determiners
+# every/some across all 7 core languages, Esperanto Det number+case agreement,
+# Det->Noun Number propagation for numberless sources, and 10 Wave-71 Berber &
+# Indigenous Americas languages: taq, thv, ttq, jbn, yaq, tar, ood, hop, tzj,
+# apu — 710 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "c7a2a849", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
