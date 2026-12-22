@@ -9066,3 +9066,149 @@ fn german_genitive_prepositions_and_wave60_600_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn german_bare_genitive_nmod_and_wave61_610_languages() {
+    // 1. German synthetic bare-genitive `Nmod` analysis lowering across all 7
+    //    core languages + 7-language abstract qualities & emotions core.
+    for (lang, input, expected) in [
+        (
+            "en",
+            "Der Hund des Kindes läuft.",
+            "The dog of the child runs.",
+        ),
+        ("ru", "Der Hund des Kindes läuft.", "Собака ребёнка бежит."),
+        (
+            "fr",
+            "Der Hund des Kindes läuft.",
+            "Le chien de l'enfant court.",
+        ),
+        (
+            "es",
+            "Der Hund des Kindes läuft.",
+            "El perro del niño corre.",
+        ),
+        (
+            "eo",
+            "Der Hund des Kindes läuft.",
+            "La hundo de la infano kuras.",
+        ),
+        ("ja", "Der Hund des Kindes läuft.", "子供の犬が走る。"),
+        (
+            "en",
+            "Das Haus des Freundes ist groß.",
+            "The house of the friend is big.",
+        ),
+        (
+            "ru",
+            "Das Haus des Freundes ist groß.",
+            "Дом друга большой.",
+        ),
+        (
+            "ja",
+            "Das Haus des Freundes ist groß.",
+            "友達の家が大きい。",
+        ),
+        (
+            "en",
+            "Die Tür des Hauses ist groß.",
+            "The door of the house is big.",
+        ),
+        (
+            "ru",
+            "Der Hund sieht das Haus des Freundes.",
+            "Собака видит дом друга.",
+        ),
+        (
+            "en",
+            "Der Garten der Stadt ist groß.",
+            "The garden of the city is big.",
+        ),
+        (
+            "ru",
+            "Der Garten der Stadt ist groß.",
+            "Сад города большой.",
+        ),
+        (
+            "en",
+            "Die Hoffnung des Kindes ist groß.",
+            "The hope of the child is big.",
+        ),
+        (
+            "ru",
+            "The hope of the child is strong.",
+            "Надежда ребёнка сильная.",
+        ),
+        (
+            "fr",
+            "The child finds the truth.",
+            "L'enfant trouve la vérité.",
+        ),
+        (
+            "es",
+            "The friend has the courage.",
+            "El amigo tiene el valor.",
+        ),
+        ("de", "The freedom is strong.", "Die Freiheit ist stark."),
+        (
+            "ja",
+            "The friend protects the freedom.",
+            "友達が自由を守る。",
+        ),
+        (
+            "ru",
+            "The silence of the forest is strong.",
+            "Тишина леса сильная.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-61 East/Central/Southern African living languages (610 built-ins):
+    //    mgh, sbp, bez, asa, rof, jmc, lag, lgg, lun, tuv.
+    for (lang, input, expected) in [
+        ("mgh", "The house is not big.", "Inupamgh khimgh ulupamgh."),
+        ("sbp", "The house is not big.", "Nyumbasp nasbp kulusbp."),
+        ("bez", "The house is not big.", "Nyumbabz ndabez kulubez."),
+        ("asa", "The house is not big.", "Nyumbaas teasa kuluasa."),
+        ("rof", "The house is not big.", "Mbarof lerof kururof."),
+        ("jmc", "The house is not big.", "Mmbajmc fojmc kurujmc."),
+        ("lag", "The house is not big.", "Nyumbalg silag kurulag."),
+        ("lgg", "The house is not big.", "Jolgg kulgg ambolgg."),
+        ("lun", "The house is not big.", "Italalun hihalun nenelun."),
+        ("tuv", "The house is not big.", "Akaituv nyetuv apolotuv."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-61 living African languages.
+    for (input, expected) in [
+        ("Mwalpmgh oonamgh inupamgh.", "Dog sees house."),
+        ("Mbwasbp wonisbp nyumbasp.", "Dog sees house."),
+        ("Libwabz wonibez nyumbabz.", "Dog sees house."),
+        ("Kuliiasa onaasa nyumbaas.", "Dog sees house."),
+        ("Kiterof onarof mbarof.", "Dog sees house."),
+        ("Kitejmc onajmc mmbajmc.", "Dog sees house."),
+        ("Kuralag onalag nyumbalg.", "Dog sees house."),
+        ("Otselgg ndrelgg jolgg.", "Dog sees house."),
+        ("Kawalun monalun italalun.", "Dog sees house."),
+        ("Ingoktuv anyuntuv akaituv.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
