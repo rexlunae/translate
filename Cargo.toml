@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#549 (d76831e9 on v0.1.5: complete 7-language after
-# subordinator with Russian после того как, French après que, Spanish después
-# de que, Esperanto post kiam, food & kitchen core, and 10 Wave-67 Dravidian
-# & Austroasiatic living languages: kxu, kxv, mjt, yeu, khr, mtq, kjg, kdt,
-# bdq, pbv — 670 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "d76831e9", default-features = false, features = [
+# Pinned to rexlunae/uast#550 (3eeac317 on v0.1.5: indefinite & universal
+# pronouns someone/something/everyone/everything across all 7 core languages
+# with cross-linguistic number agreement, hyphenated lexicon recombination,
+# and 10 Wave-68 Tai-Kadai living languages: tts, sou, za, pcc, kmc, swi,
+# nut, tyz, lic, twh — 680 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "3eeac317", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
