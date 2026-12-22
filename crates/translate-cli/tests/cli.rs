@@ -5580,3 +5580,117 @@ fn french_quest_ce_qui_and_wave28_280_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn multiword_subordinators_and_wave29_290_world_languages() {
+    // 1. Multi-word subordinators: modern Russian `потому что`, modern French `parce que`
+    //    and `pendant que` (with French vowel elision `parce qu'un`, `pendant qu'un`),
+    //    plus `uast#508` French `Qui tu vois?` / embedded `qui` regression checks.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child reads the book because the house is big.",
+            "Ребёнок читает книгу, потому что дом большой.",
+        ),
+        (
+            "fr",
+            "The child reads the book because the house is big.",
+            "L'enfant lit le livre parce que la maison est grande.",
+        ),
+        (
+            "fr",
+            "The dog sees the house because a child reads the book.",
+            "Le chien voit la maison parce qu'un enfant lit le livre.",
+        ),
+        (
+            "en",
+            "Потому что дом большой, ребёнок читает книгу.",
+            "Child reads book because house is big.",
+        ),
+        (
+            "en",
+            "Parce qu'un enfant lit le livre, le chien voit la maison.",
+            "The dog sees the house because a child reads the book.",
+        ),
+        (
+            "fr",
+            "El niño lee el libro mientras un perro ve la casa.",
+            "L'enfant lit le livre pendant qu'un chien voit la maison.",
+        ),
+        (
+            "ru",
+            "Pendant que le chien voit la maison, l'enfant lit le livre.",
+            "Ребёнок читает книгу, пока собака видит дом.",
+        ),
+        ("en", "Qu'est-ce qui me voit?", "What sees me?"),
+        (
+            "en",
+            "L'enfant sait qui le chien veut voir.",
+            "The child knows who the dog wants to see.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-29 world languages (290 built-ins, 45th & 46th scripts Runic & Glagolitic!):
+    //    non, cu, yrk, sel, evn, lud, kpy, jam, mfe, crs.
+    for (lang, input, expected) in [
+        ("non", "The house is not big.", "ᚼᚢᛋ ᛁᛦ ᛅᛁᚴᛁ ᛘᛁᚴᛁᛚ."),
+        (
+            "non",
+            "The dog does not see the house.",
+            "ᚼᚢᚾᛏᛦ ᛋᛁᛦ ᛅᛁᚴᛁ ᚼᚢᛋ.",
+        ),
+        ("cu", "The house is not big.", "Ⰴⱁⰿⱏ ⱀⰵ ⰵⱄⱅⱐ ⰲⰵⰾⰹⰽⱏ."),
+        ("cu", "The dog sees the house.", "Ⱂⱐⱄⱏ ⰲⰹⰴⰹⱅⱐ ⰴⱁⰿⱏ."),
+        (
+            "yrk",
+            "The dog does not see the house.",
+            "Вэнеко мядам ни манэ.",
+        ),
+        ("sel", "The house is not big.", "Мат ашша вэргы."),
+        (
+            "evn",
+            "The dog does not see the house.",
+            "Ӈинакин дюва эвки ичэрэ.",
+        ),
+        ("lud", "The house was not big.", "Perti ei olnu suri."),
+        ("kpy", "The house is not big.", "Яяӈа эмэйӈыкэ."),
+        ("jam", "The house is not big.", "Yaad no big."),
+        ("mfe", "The house is not big.", "Lakaz pa gran."),
+        ("crs", "The house is not big.", "Lakaz pa gro."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-29 languages (including Runic & Glagolitic!).
+    for (input, expected) in [
+        ("ᚼᚢᚾᛏᛦ ᛋᛁᛦ ᚼᚢᛋ.", "Dog sees house."),
+        ("Ⱂⱐⱄⱏ ⰲⰹⰴⰹⱅⱐ ⰴⱁⰿⱏ.", "Dog sees house."),
+        ("Вэнеко мядам манэӈа.", "Dog sees house."),
+        ("Канак матп контыӈа.", "Dog sees house."),
+        ("Ӈинакин дюва ичэрэн.", "Dog sees house."),
+        ("Koir nägöu pertid.", "Dog sees house."),
+        ("Ыттъын яяӈа кулгʼуӈ.", "Dog sees house."),
+        ("Daag si yaad.", "Dog sees house."),
+        ("Lisien gete lakaz.", "Dog sees house."),
+        ("Lisyen vwar lakaz.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
