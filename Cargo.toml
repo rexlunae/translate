@@ -12,10 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#516 (052d592b on v0.1.5: 6-language purpose infinitival
-# clauses and 10 Wave-35 profiles: rhg, ccp, mro, uga, ett, xsa, srr, wal, kos,
-# yap — 350 built-in languages across 76 world scripts) until merged and published.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "052d592b", default-features = false, features = [
+# Pinned to rexlunae/uast#517 (e6b0c166 on v0.1.5: Japanese purpose clauses
+# (ために), valency-aware lexical selection, 7-language hear/language/word/voice,
+# and 10 Wave-36 profiles: srb, bsq, syl, kyu, pal, sog, hoc, men, xlc, naq —
+# 360 built-in languages across 85 world scripts) until merged and published.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "e6b0c166", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
