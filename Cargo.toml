@@ -12,11 +12,10 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#518 (3b135c9a on v0.1.5: 7-language core adjectives,
-# irregular comparatives, friend/city, and 10 Wave-37 profiles: pi, pgd, saz,
-# dgo, esg, nnp, txg, bku, hnn, tbw — 370 built-in languages across 95 world
-# scripts) until merged and published.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "3b135c9a", default-features = false, features = [
+# Pinned to rexlunae/uast#519 (eaf55e57 on v0.1.5: 7-language take/make/come/
+# table/key/time and 10 Wave-38 profiles: xcr, xld, hlu, xmr, xna, xmn, wsg,
+# rej, khb, aho — 380 built-in languages across 105 world scripts) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "eaf55e57", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

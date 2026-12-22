@@ -6549,3 +6549,90 @@ fn core_adjectives_and_wave37_370_languages_95_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn take_make_come_and_wave38_380_languages_105_scripts() {
+    // 1. Seven-language `take`/`make`/`come`/`table`/`key`/`time` (Russian `-мя`
+    //    declension `время`, short passives `Ключ взят`/`Стол сделан`, and
+    //    Japanese irregular `来る` -> `来た`/`来なかった`).
+    for (lang, input, expected) in [
+        ("ru", "The child takes the key.", "Ребёнок берёт ключ."),
+        (
+            "de",
+            "The child takes the key.",
+            "Das Kind nimmt den Schlüssel.",
+        ),
+        ("fr", "The child takes the key.", "L'enfant prend la clé."),
+        ("es", "The child takes the key.", "El niño toma la llave."),
+        (
+            "eo",
+            "The child takes the key.",
+            "La infano prenas la ŝlosilon.",
+        ),
+        ("ja", "The child takes the key.", "子供が鍵を取る。"),
+        ("ru", "The man makes the table.", "Человек делает стол."),
+        ("ja", "The friend came.", "友達が来た。"),
+        ("en", "友達は来なかった。", "Friend did not come."),
+        ("en", "子供は鍵を取った。", "Child took key."),
+        ("en", "Ключ взят ребёнком.", "Key is taken by child."),
+        (
+            "eo",
+            "Стол сделан человеком.",
+            "Tablo estas farita de viro.",
+        ),
+        ("ru", "I have time.", "У меня есть время."),
+        ("en", "У меня есть время.", "I have time."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-38 world languages (380 built-ins across 105 distinct world scripts —
+    //    crossing 100 world scripts: Carian, Lydian, Anatolian Hieroglyphs,
+    //    Meroitic Cursive, Old North Arabian, Manichaean, Gunjala Gondi, Rejang,
+    //    New Tai Lue, Ahom).
+    for (lang, input, expected) in [
+        ("xcr", "The house is not big.", "𐊠𐊡𐊢 𐊻𐊼 𐊣𐊤𐊥."),
+        ("xld", "The house is not big.", "𐤠𐤡𐤢 𐤫𐤦 𐤣𐤤𐤥."),
+        ("hlu", "The house is not big.", "𔔂 𔐒 𔖙."),
+        ("xmr", "The house is not big.", "𐦠𐦡𐦢 𐦣𐦤𐦥 𐦡𐦤."),
+        ("xna", "The house is not big.", "𐪁𐪑 𐪋𐪈𐪇 𐪈𐪚𐪉."),
+        ("xmn", "The house is not big.", "𐫀𐫁𐫂 𐫗𐫀 𐫃𐫄𐫅."),
+        ("wsg", "The house is not big.", "𑵬𑵭𑵮 𑵯𑵰𑵱 𑶇𑶈."),
+        ("rej", "The house is not big.", "ꤰꤱꤲ ꤱꤴ ꤳꤴꤵ."),
+        ("khb", "The house is not big.", "ᦀᦁᦂ ᦛᦜ ᦃᦄᦅ."),
+        ("aho", "The house is not big.", "𑜀𑜁𑜂 𑜀𑜃 𑜃𑜄𑜅."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-38 languages & 10 new Unicode scripts.
+    for (input, expected) in [
+        ("𐊩𐊪𐊫 𐊠𐊡𐊢 𐊵𐊶𐊷.", "Dog sees house."),
+        ("𐤩𐤪𐤫 𐤠𐤡𐤢 𐤵𐤶𐤷.", "Dog sees house."),
+        ("𔑬 𔔂 𔐎𔐏.", "Dog sees house."),
+        ("𐦩𐦪𐦫 𐦠𐦡𐦢 𐦵𐦶𐦷.", "Dog sees house."),
+        ("𐪇𐪑𐪚 𐪋𐪁𐪈 𐪈𐪚𐪉.", "Dog sees house."),
+        ("𐫉𐫊𐫋 𐫀𐫁𐫂 𐫕𐫖𐫗.", "Dog sees house."),
+        ("𑵵𑵶𑵷 𑵬𑵭𑵮 𑶁𑶂𑶃.", "Dog sees house."),
+        ("ꤹꤺꤻ ꥅꥆ ꤰꤱꤲ.", "Dog sees house."),
+        ("ᦉᦊᦋ ᦕᦖᦗ ᦀᦁᦂ.", "Dog sees house."),
+        ("𑜉𑜊𑜋 𑜕𑜖𑜗 𑜀𑜁𑜂.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
