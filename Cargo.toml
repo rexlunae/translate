@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#542 (ca888fa3 on v0.1.5: German synthetic
-# bare-genitive Nmod analysis across 7 languages, abstract qualities core,
-# and 10 Wave-61 African living languages: mgh, sbp, bez, asa, rof, jmc, lag,
-# lgg, lun, tuv — 610 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ca888fa3", default-features = false, features = [
+# Pinned to rexlunae/uast#544 (c4efb95b on v0.1.5: English Saxon genitive 's
+# across 7 languages, occupations core, and 10 Wave-62 African living
+# languages: adh, alz, kdi, lue, yav, bss, bfd, bkm, swb, wni — 620 built-in
+# languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "c4efb95b", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

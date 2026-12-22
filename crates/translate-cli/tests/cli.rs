@@ -9212,3 +9212,126 @@ fn german_bare_genitive_nmod_and_wave61_610_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn english_saxon_genitive_and_wave62_620_languages() {
+    // 1. English Saxon genitive `'s` lowering across all 7 core languages +
+    //    7-language occupations & community core.
+    for (lang, input, expected) in [
+        ("ru", "The child's dog runs.", "Собака ребёнка бежит."),
+        (
+            "de",
+            "The child's dog runs.",
+            "Der Hund von dem Kind läuft.",
+        ),
+        ("fr", "The child's dog runs.", "Le chien de l'enfant court."),
+        ("es", "The child's dog runs.", "El perro del niño corre."),
+        (
+            "eo",
+            "The child's dog runs.",
+            "La hundo de la infano kuras.",
+        ),
+        ("ja", "The child's dog runs.", "子供の犬が走る。"),
+        ("ru", "The friend's house is big.", "Дом друга большой."),
+        (
+            "fr",
+            "The friend's house is big.",
+            "La maison de l'ami est grande.",
+        ),
+        ("ja", "The friend's house is big.", "友達の家が大きい。"),
+        (
+            "ru",
+            "The child's big dog runs.",
+            "Большая собака ребёнка бежит.",
+        ),
+        (
+            "es",
+            "The child's big dog runs.",
+            "El perro grande del niño corre.",
+        ),
+        (
+            "ru",
+            "The dog sees the friend's house.",
+            "Собака видит дом друга.",
+        ),
+        (
+            "ja",
+            "The dog sees the friend's house.",
+            "犬が友達の家を見る。",
+        ),
+        ("ru", "The baker's bread is warm.", "Хлеб пекаря тёплый."),
+        (
+            "ru",
+            "The child sees the painter.",
+            "Ребёнок видит художника.",
+        ),
+        ("es", "The child sees the baker.", "El niño ve al panadero."),
+        (
+            "de",
+            "The farmer works in the field.",
+            "Der Bauer arbeitet im Feld.",
+        ),
+        (
+            "fr",
+            "The singer sings the song.",
+            "Le chanteur chante la chanson.",
+        ),
+        (
+            "eo",
+            "The sailor sees the island.",
+            "La maristo vidas la insulon.",
+        ),
+        ("ja", "The hunter is in the forest.", "猟師が森にいる。"),
+        ("ja", "The guard protects the castle.", "番人が城を守る。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-62 Nilotic, Bantu & Comorian living languages (620 built-ins):
+    //    adh, alz, kdi, lue, yav, bss, bfd, bkm, swb, wni.
+    for (lang, input, expected) in [
+        ("adh", "The house is not big.", "Otadh kuadh duongadh."),
+        ("alz", "The house is not big.", "Otalz kualz duongalz."),
+        ("kdi", "The house is not big.", "Otkdi pepkdi ditkdi."),
+        ("lue", "The house is not big.", "Zuvulue kandlue nenelue."),
+        ("yav", "The house is not big.", "Ndabyav kiyav neneyav."),
+        ("bss", "The house is not big.", "Ndabbss kibss nenebss."),
+        ("bfd", "The house is not big.", "Ndabbfd kibfd nenebfd."),
+        ("bkm", "The house is not big.", "Ndabbkm kibkm nenebkm."),
+        ("swb", "The house is not big.", "Nyumbasw kaswb kuuswb."),
+        ("wni", "The house is not big.", "Nyumbawn kawni kuuwni."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-62 living African languages.
+    for (input, expected) in [
+        ("Gwokadh nenadh otadh.", "Dog sees house."),
+        ("Gwokalz nenalz otalz.", "Dog sees house."),
+        ("Gwokkdi nenkdi otkdi.", "Dog sees house."),
+        ("Kawalue monalue zuvulue.", "Dog sees house."),
+        ("Mbuyav yenyav ndabyav.", "Dog sees house."),
+        ("Mbubss yenbss ndabbss.", "Dog sees house."),
+        ("Mbubfd yenbfd ndabbfd.", "Dog sees house."),
+        ("Mbubkm yenbkm ndabbkm.", "Dog sees house."),
+        ("Mbwaswb onaswb nyumbasw.", "Dog sees house."),
+        ("Mbwawni onawni nyumbawn.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
