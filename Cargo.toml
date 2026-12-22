@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#532 (1d36bea3 on v0.1.5: 7-language existential
-# clauses uast:exist, food/town core, French sur, and 10 Wave-51 living
-# languages: toi, nyo, mas, gaa, kac, brx, grt, trp, cnh, ndc — 510 built-in
-# languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "1d36bea3", default-features = false, features = [
+# Pinned to rexlunae/uast#533 (aa65d2fd on v0.1.5: 7-language desiderative
+# want to V <-> Japanese 〜たい Mood=Des, DE auf / EO sur for uast:on, weather/
+# everyday-objects core, and 10 Wave-52 living languages: nzi, ttj, guz, dav,
+# gur, kcg, ann, pwo, ibb, kqn — 520 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "aa65d2fd", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

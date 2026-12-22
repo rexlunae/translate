@@ -7933,3 +7933,99 @@ fn existential_there_is_and_wave51_510_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn japanese_desiderative_and_wave52_520_languages() {
+    // 1. 7-language desiderative (`want to V` <-> Japanese `〜たい` `Mood=Des`),
+    //    `uast:on` (`auf`/`sur`), and weather/everyday-objects core.
+    for (lang, input, expected) in [
+        ("ja", "I want to read the book.", "私が本を読みたい。"),
+        ("ja", "I wanted to read the book.", "私が本を読みたかった。"),
+        (
+            "ja",
+            "I do not want to read the book.",
+            "私が本を読みたくない。",
+        ),
+        (
+            "ja",
+            "I did not want to read the book.",
+            "私が本を読みたくなかった。",
+        ),
+        ("ja", "I want to go to the house.", "私が家へ行きたい。"),
+        ("en", "私は本を読みたい。", "I want to read book."),
+        ("ru", "私は本を読みたい。", "Я хочу читать книгу."),
+        ("de", "私は本を読みたい。", "Ich will Buch lesen."),
+        ("fr", "私は本を読みたい。", "Je veux lire livre."),
+        ("es", "私は本を読みたい。", "Yo quiero leer libro."),
+        ("eo", "私は本を読みたい。", "Mi volas legi libron."),
+        ("en", "私は本を読みたかった。", "I wanted to read book."),
+        (
+            "en",
+            "私は本を読みたくない。",
+            "I do not want to read book.",
+        ),
+        ("ru", "私は本を読みたくない。", "Я не хочу читать книгу."),
+        ("fr", "私は本を読みたくない。", "Je ne veux pas lire livre."),
+        (
+            "de",
+            "The glass is on the plate.",
+            "Das Glas ist auf dem Teller.",
+        ),
+        (
+            "eo",
+            "The knife is on the table.",
+            "La tranĉilo estas sur la tablo.",
+        ),
+        ("ja", "The ring is in the room.", "指輪が部屋にある。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-52 major living world languages (520 built-in languages):
+    //    nzi, ttj, guz, dav, gur, kcg, ann, pwo, ibb, kqn.
+    for (lang, input, expected) in [
+        ("nzi", "The house is not big.", "Suan anze kpili."),
+        ("ttj", "The house is not big.", "Enjuto tiriito ekooto."),
+        ("guz", "The house is not big.", "Enyomba tari enenee."),
+        ("dav", "The house is not big.", "Nyumbad ndie mbaha."),
+        ("gur", "The house is not big.", "Yire kaaa katɛ."),
+        ("kcg", "The house is not big.", "Alii bah agbandang."),
+        ("ann", "The house is not big.", "Uwu kpe ilee."),
+        ("pwo", "The house is not big.", "ယိၪတမွဲဘၪဒိၪ."),
+        ("ibb", "The house is not big.", "Ufək ikịghe akambaa."),
+        ("kqn", "The house is not big.", "Nzubuk kechi kikatampe."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-52 living languages.
+    for (input, expected) in [
+        ("Twea nwu suan.", "Dog sees house."),
+        ("Embwato arora enjuto.", "Dog sees house."),
+        ("Esese arorera enyomba.", "Dog sees house."),
+        ("Koshii uwona nyumbad.", "Dog sees house."),
+        ("Baaa nyɛti yire.", "Dog sees house."),
+        ("Awu liri alii.", "Dog sees house."),
+        ("Ekwa imun uwu.", "Dog sees house."),
+        ("ထွံၪဒၪယိၪ.", "Dog sees house."),
+        ("Ewua okət ufək.", "Dog sees house."),
+        ("Mbwak umonak nzubuk.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
