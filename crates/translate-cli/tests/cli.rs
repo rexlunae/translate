@@ -8664,3 +8664,138 @@ fn prepositions_for_without_against_and_wave57_570_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn dative_valency_verbs_and_wave58_580_languages() {
+    // 1. Per-language dative verb valency (shared RU/DE `believe`, asymmetric
+    //    DE-Dat vs RU-Acc `thank`/`forgive`), Spanish personal `a` on `amigo`,
+    //    and 7-language action verb core (`protect`, `visit`, `choose`, `lose`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child believes the friend.",
+            "Ребёнок верит другу.",
+        ),
+        (
+            "de",
+            "The child believes the friend.",
+            "Das Kind glaubt dem Freund.",
+        ),
+        (
+            "fr",
+            "The child believes the friend.",
+            "L'enfant croit l'ami.",
+        ),
+        (
+            "es",
+            "The child believes the friend.",
+            "El niño cree al amigo.",
+        ),
+        (
+            "eo",
+            "The child believes the friend.",
+            "La infano kredas la amikon.",
+        ),
+        (
+            "ja",
+            "The child believes the friend.",
+            "子供が友達を信じる。",
+        ),
+        (
+            "de",
+            "The child thanks the friend.",
+            "Das Kind dankt dem Freund.",
+        ),
+        (
+            "ru",
+            "The child thanks the friend.",
+            "Ребёнок благодарит друга.",
+        ),
+        (
+            "ru",
+            "Das Kind dankt dem Freund.",
+            "Ребёнок благодарит друга.",
+        ),
+        ("de", "Ребёнок благодарит друга.", "Kind dankt Freund."),
+        (
+            "de",
+            "The friend forgives the child.",
+            "Der Freund verzeiht dem Kind.",
+        ),
+        (
+            "ru",
+            "The friend forgives the child.",
+            "Друг прощает ребёнка.",
+        ),
+        ("ja", "The friend forgives the child.", "友達が子供を許す。"),
+        ("ru", "The dog protects the house.", "Собака защищает дом."),
+        ("ja", "The dog protects the house.", "犬が家を守る。"),
+        ("ja", "The friend visits the house.", "友達が家を訪ねる。"),
+        (
+            "es",
+            "The child is choosing the book.",
+            "El niño está eligiendo el libro.",
+        ),
+        (
+            "ja",
+            "The child is choosing the book.",
+            "子供が本を選んでいる。",
+        ),
+        (
+            "de",
+            "The child lost the key.",
+            "Das Kind verlor den Schlüssel.",
+        ),
+        ("ja", "The child lost the key.", "子供が鍵を失った。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-58 Australian, Papuan, Bornean & Amazonian living languages (580 built-ins):
+    //    wbp, pjt, aer, tiw, kjs, enq, mel, tue, sja, des.
+    for (lang, input, expected) in [
+        ("wbp", "The house is not big.", "Yuwarliwb kulawbp wiriwbp."),
+        ("pjt", "The house is not big.", "Waltjapj wiyapjt pulkapjt."),
+        ("aer", "The house is not big.", "Ilthaaer itjaaer kngwarre."),
+        ("tiw", "The house is not big.", "Tangatw karlutw arikulw."),
+        ("kjs", "The house is not big.", "Andakjs naakjs adaakjs."),
+        ("enq", "The house is not big.", "Andaenq daaenq andakeen."),
+        ("mel", "The house is not big.", "Lebomel ndamel ayengmel."),
+        ("tue", "The house is not big.", "Wiitue maritue paaitue."),
+        ("sja", "The house is not big.", "Teesja naasja waasja."),
+        ("des", "The house is not big.", "Wiides birides irides."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-58 living languages.
+    for (input, expected) in [
+        ("Malikiwb nyanyiwb yuwarliwb.", "Dog sees house."),
+        ("Papapjt nyangupj waltjapj.", "Dog sees house."),
+        ("Akngwely arernaer ilthaaer.", "Dog sees house."),
+        ("Pulangw majaritw tangatw.", "Dog sees house."),
+        ("Yanakjs adokjs andakjs.", "Dog sees house."),
+        ("Suwaenq kandenge andaenq.", "Dog sees house."),
+        ("Asoumel mubamel lebomel.", "Dog sees house."),
+        ("Diyitue iyaitue wiitue.", "Dog sees house."),
+        ("Usasja unusja teesja.", "Dog sees house."),
+        ("Diades iyades wiides.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
