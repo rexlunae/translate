@@ -5818,3 +5818,111 @@ fn before_until_and_wave30_300_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn manner_adverbs_and_wave31_310_languages_50_scripts() {
+    // 1. Manner & temporal adverbs across 7 languages (EN, RU, DE, FR, ES, EO, JA).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child reads the book quickly.",
+            "Ребёнок быстро читает книгу.",
+        ),
+        (
+            "de",
+            "The child reads the book quickly.",
+            "Schnell liest das Kind das Buch.",
+        ),
+        (
+            "fr",
+            "The child reads the book today.",
+            "L'enfant lit le livre aujourd'hui.",
+        ),
+        (
+            "es",
+            "The child reads the book quickly.",
+            "El niño lee el libro rápidamente.",
+        ),
+        (
+            "eo",
+            "The child reads the book quickly.",
+            "La infano legas la libron rapide.",
+        ),
+        (
+            "ja",
+            "The child reads the book quickly.",
+            "子供が本を速く読む。",
+        ),
+        (
+            "en",
+            "Ребёнок тихо читает книгу.",
+            "Child reads book quietly.",
+        ),
+        (
+            "en",
+            "L'enfant lit le livre aujourd'hui.",
+            "The child reads the book today.",
+        ),
+        (
+            "de",
+            "The child wants to read the book quickly.",
+            "Das Kind will das Buch schnell lesen.",
+        ),
+        ("en", "Собака увидит дом.", "Dog will see house."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-31 world languages (310 built-ins across 50 WORLD SCRIPTS — adding
+    //    Sumero-Akkadian Cuneiform & Egyptian Hieroglyphs!):
+    //    akk, egy, la, sa, ang, yua, lkt, iba, sco, dar.
+    for (lang, input, expected) in [
+        ("akk", "The house is not big.", "𒂍 𒌌 𒃲."),
+        ("akk", "The dog sees the house.", "𒌨 𒂍 𒄿𒈥."),
+        ("egy", "The house is not big.", "𓂜 𓉻 𓉐𓏤."),
+        ("egy", "The dog sees the house.", "𓌳𓁹 𓍿𓋴𓅓 𓉐𓏤."),
+        ("la", "The house is big.", "Domus magna est."),
+        ("la", "The dog is big.", "Canis magnus est."),
+        ("sa", "The house is big.", "गृहम् महत् अस्ति."),
+        ("sa", "The dog is big.", "श्वानः महान् अस्ति."),
+        ("ang", "The house is not big.", "Hūs ne is micel."),
+        ("yua", "The house is not big.", "Nah maʼ nojoch."),
+        ("lkt", "The house is not big.", "Thípi tháŋka šni."),
+        ("iba", "The house is not big.", "Bilik enda besai."),
+        ("sco", "The house is not big.", "Hoose is na muckle."),
+        ("dar", "The house is not big.", "Хъали халаси ахӏен."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-31 languages (including Cuneiform & Hieroglyphs!).
+    for (input, expected) in [
+        ("𒌨 𒂍 𒄿𒈥.", "Dog sees house."),
+        ("𓌳𓁹 𓍿𓋴𓅓 𓉐𓏤.", "Dog sees house."),
+        ("Canis domum videt.", "Dog sees house."),
+        ("श्वानः गृहम् पश्यति.", "Dog sees house."),
+        ("Hund gesihþ hūs.", "Dog sees house."),
+        ("Peekʼ ilik nah.", "Dog sees house."),
+        ("Šúŋka thípi waŋyáŋke.", "Dog sees house."),
+        ("Ukui meda bilik.", "Dog sees house."),
+        ("Dug sees hoose.", "Dog sees house."),
+        ("Хя хъали чебиули.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
