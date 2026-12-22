@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#550 (3eeac317 on v0.1.5: indefinite & universal
-# pronouns someone/something/everyone/everything across all 7 core languages
-# with cross-linguistic number agreement, hyphenated lexicon recombination,
-# and 10 Wave-68 Tai-Kadai living languages: tts, sou, za, pcc, kmc, swi,
-# nut, tyz, lic, twh — 680 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "3eeac317", default-features = false, features = [
+# Pinned to rexlunae/uast#551 (ece31a0b on v0.1.5: negative indefinite pronouns
+# nobody/nothing with 4-way negative concord across all 7 core languages,
+# inherent pronoun gender stripping for non-personal PronType, and 10 Wave-69
+# Iranian, Turkic & Mongolic SOV languages: lrc, bqi, luz, tly, haz, qxq, slr,
+# sce, mjg, dta — 690 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ece31a0b", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

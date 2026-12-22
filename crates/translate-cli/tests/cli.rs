@@ -10055,3 +10055,109 @@ fn indefinite_universal_pronouns_and_wave68_680_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn negative_indefinites_concord_and_wave69_690_languages() {
+    // 1. Negative indefinite pronouns & 4-way negative concord across all 7
+    //    core languages: strict Russian concord (`никто ... не`), French `ne`
+    //    concord without `pas` (`personne ne`, `rien n'est`), Spanish
+    //    asymmetric concord (`Nadie ve` vs `no ve a nadie`), and Japanese
+    //    `誰も`/`何も` + concordant `ない`.
+    for (lang, input, expected) in [
+        ("ru", "Nobody sees the house.", "Никто не видит дом."),
+        ("de", "Nobody sees the house.", "Niemand sieht das Haus."),
+        (
+            "fr",
+            "Nobody sees the house.",
+            "Personne ne voit la maison.",
+        ),
+        ("es", "Nobody sees the house.", "Nadie ve la casa."),
+        ("eo", "Nobody sees the house.", "Neniu vidas la domon."),
+        ("ja", "Nobody sees the house.", "誰も家を見ない。"),
+        ("ru", "The child sees nobody.", "Ребёнок не видит никого."),
+        ("es", "The child sees nobody.", "El niño no ve a nadie."),
+        ("fr", "The child sees nothing.", "L'enfant ne voit rien."),
+        ("ru", "Nothing is big.", "Ничто не большое."),
+        ("fr", "Nothing is big.", "Rien n'est grand."),
+        ("ja", "Nothing is big.", "何も大きくない。"),
+        ("en", "Никто не видит дом.", "Nobody sees house."),
+        ("es", "Ребёнок не видит ничего.", "Niño no ve nada."),
+        ("en", "El niño no ve a nadie.", "The child sees nobody."),
+        ("ru", "誰も家を見ない。", "Никто не видит дом."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-69 living Iranian, Turkic & Mongolic SOV languages (690 built-ins):
+    //    lrc, bqi, luz, tly, haz, qxq, slr, sce, mjg, dta.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Baclrc kitlrc xanlrc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bacbqi kitbqi xanbqi.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bacluz kitluz xanluz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Hyrdtly kitobtly handtly.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bacahaz kitobhaz xonhaz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Usaqqxq kitabqxq oxuqxq.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Balaslr suuslr oxuslr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kewunsce bicigsce unshisce.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kuumjg bicigmjg unshimjg.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kukdta bitigdta ungshidta.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
