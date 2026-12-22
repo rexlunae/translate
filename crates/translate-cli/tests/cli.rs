@@ -6960,3 +6960,111 @@ fn ja_subordinators_and_wave41_410_languages_135_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn dimensions_landscape_and_wave42_420_languages_145_scripts() {
+    // 1. Seven-language `long`/`short`/`fast`/`slow`/`mountain`/`sea`/`forest`/
+    //    `star`/`run` + German syncretic adverb guard (`Das Kind liest das Buch schnell.`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The road is longer than the bridge.",
+            "Дорога длиннее моста.",
+        ),
+        (
+            "de",
+            "The road is longer than the bridge.",
+            "Die Straße ist länger als die Brücke.",
+        ),
+        (
+            "fr",
+            "The road is longer than the bridge.",
+            "La route est plus longue que le pont.",
+        ),
+        (
+            "es",
+            "The road is longer than the bridge.",
+            "El camino es más largo que el puente.",
+        ),
+        (
+            "eo",
+            "The road is longer than the bridge.",
+            "La vojo estas pli longa ol la ponto.",
+        ),
+        (
+            "ja",
+            "The road is longer than the bridge.",
+            "道が橋より長い。",
+        ),
+        (
+            "ru",
+            "The bridge is shorter than the road.",
+            "Мост короче дороги.",
+        ),
+        ("ru", "The dog runs in the forest.", "Собака бежит в лесу."),
+        (
+            "de",
+            "The dog runs in the forest.",
+            "Der Hund läuft im Wald.",
+        ),
+        ("ru", "The stars are small.", "Звёзды маленькие."),
+        ("fr", "The child sees the star.", "L'enfant voit l'étoile."),
+        ("en", "道は川より長かった。", "Road was longer than river."),
+        (
+            "en",
+            "Das Kind liest das Buch schnell.",
+            "The child reads the book quickly.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-42 world languages (420 built-ins across 145 distinct world scripts —
+    //    Bhaiksuki, Sharada, Tirhuta, Palmyrene, Nabataean, Hatran, Khudawadi,
+    //    Cypro-Minoan, Elbasan, Grantha).
+    for (lang, input, expected) in [
+        ("psu", "The house is not big.", "𑰀𑰁𑰂 𑰜𑰝 𑰃𑰄𑰅."),
+        ("xnr", "The house is not big.", "𑆃𑆄𑆅 𑆞𑆟 𑆆𑆇𑆈."),
+        ("anp", "The house is not big.", "𑒁𑒂𑒃 𑒜𑒝 𑒄𑒅𑒆."),
+        ("syc", "The house is not big.", "𐡠𐡡 𐡲𐡳 𐡢𐡣."),
+        ("oar", "The house is not big.", "𐢀𐢁𐢂 𐢛𐢜 𐢃𐢄𐢅."),
+        ("tmr", "The house is not big.", "𐣠𐣡 𐣲𐣴 𐣢𐣣."),
+        ("sbn", "The house is not big.", "𑊰𑊱𑊲 𑋋𑋌 𑊳𑊴𑊵."),
+        ("ecy", "The house is not big.", "𒾐𒾑𒾒 𒾫𒾬 𒾓𒾔𒾕."),
+        ("aae", "The house is not big.", "𐔀𐔁𐔂 𐔛𐔜 𐔃𐔄𐔅."),
+        ("tcy", "The house is not big.", "𑌅𑌆𑌇 𑌤𑌥 𑌈𑌉𑌊."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-42 languages & 10 new Unicode scripts.
+    for (input, expected) in [
+        ("𑰊𑰋𑰌 𑰀𑰁𑰂 𑰖𑰗𑰘.", "Dog sees house."),
+        ("𑆌𑆍𑆎 𑆃𑆄𑆅 𑆘𑆙𑆚.", "Dog sees house."),
+        ("𑒊𑒋𑒌 𑒁𑒂𑒃 𑒖𑒗𑒘.", "Dog sees house."),
+        ("𐡦𐡧 𐡮𐡯 𐡠𐡡.", "Dog sees house."),
+        ("𐢉𐢊𐢋 𐢕𐢖𐢗 𐢀𐢁𐢂.", "Dog sees house."),
+        ("𐣦𐣧 𐣮𐣯 𐣠𐣡.", "Dog sees house."),
+        ("𑊹𑊺𑊻 𑊰𑊱𑊲 𑋅𑋆𑋇.", "Dog sees house."),
+        ("𒾙𒾚𒾛 𒾐𒾑𒾒 𒾥𒾦𒾧.", "Dog sees house."),
+        ("𐔉𐔊𐔋 𐔕𐔖𐔗 𐔀𐔁𐔂.", "Dog sees house."),
+        ("𑌐𑌓𑌔 𑌅𑌆𑌇 𑌞𑌟𑌠.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
