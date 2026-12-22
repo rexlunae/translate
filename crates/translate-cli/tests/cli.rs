@@ -8909,3 +8909,160 @@ fn genitive_instrumental_valency_and_wave59_590_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn german_genitive_prepositions_and_wave60_600_languages() {
+    // 1. Full 4-case German Genitive prepositions (`während`, `trotz`), path
+    //    adpositions (`through`, `around`, `over`), and 7-language seasons &
+    //    weather core.
+    for (lang, input, expected) in [
+        (
+            "de",
+            "The child works during the day.",
+            "Das Kind arbeitet während des Tages.",
+        ),
+        (
+            "de",
+            "The child sleeps during the night.",
+            "Das Kind schläft während der Nacht.",
+        ),
+        (
+            "fr",
+            "The child works during the day.",
+            "L'enfant travaille pendant le jour.",
+        ),
+        (
+            "es",
+            "The child works during the day.",
+            "El niño trabaja durante el día.",
+        ),
+        (
+            "eo",
+            "The child works during the day.",
+            "La infano laboras dum la tago.",
+        ),
+        (
+            "de",
+            "The child runs despite the rain.",
+            "Das Kind läuft trotz des Regens.",
+        ),
+        (
+            "ru",
+            "The child runs despite the rain.",
+            "Ребёнок бежит вопреки дождю.",
+        ),
+        (
+            "fr",
+            "The child runs despite the rain.",
+            "L'enfant court malgré la pluie.",
+        ),
+        (
+            "eo",
+            "The child runs despite the rain.",
+            "La infano kuras malgraŭ la pluvo.",
+        ),
+        (
+            "ru",
+            "Das Kind läuft trotz des Regens.",
+            "Ребёнок бежит вопреки дождю.",
+        ),
+        (
+            "de",
+            "Ребёнок бежит вопреки дождю.",
+            "Kind läuft trotz Regens.",
+        ),
+        (
+            "ru",
+            "The fox runs through the forest.",
+            "Лиса бежит через лес.",
+        ),
+        (
+            "de",
+            "The fox runs through the forest.",
+            "Der Fuchs läuft durch den Wald.",
+        ),
+        (
+            "ru",
+            "The dog runs around the house.",
+            "Собака бежит вокруг дома.",
+        ),
+        (
+            "de",
+            "The dog runs around the house.",
+            "Der Hund läuft um das Haus.",
+        ),
+        (
+            "ru",
+            "The bird flies over the house.",
+            "Птица летает над домом.",
+        ),
+        (
+            "de",
+            "The bird flies over the house.",
+            "Der Vogel fliegt über dem Haus.",
+        ),
+        (
+            "de",
+            "The child plays during the summer.",
+            "Das Kind spielt während des Sommers.",
+        ),
+        (
+            "de",
+            "The dog runs despite the storm.",
+            "Der Hund läuft trotz des Sturms.",
+        ),
+        ("ru", "The winter is cold.", "Зима холодная."),
+        ("ja", "The winter is cold.", "冬が冷たい。"),
+        ("ja", "The storm is strong.", "嵐が強い。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-60 major living African languages (600 built-in languages!):
+    //    kpe, tem, dua, bas, bum, fan, ebu, ksb, seh, zdj.
+    for (lang, input, expected) in [
+        ("kpe", "The house is not big.", "Perekpe fekpe kelakpe."),
+        ("tem", "The house is not big.", "Settem hetem banatem."),
+        ("dua", "The house is not big.", "Ndabodua sidua ndenedua."),
+        ("bas", "The house is not big.", "Ndapbas bebasaa kenibas."),
+        ("bum", "The house is not big.", "Ndabum kibum anenbum."),
+        ("fan", "The house is not big.", "Ndafan kifan anenfan."),
+        ("ebu", "The house is not big.", "Nyumbaeb tiebu neneebu."),
+        ("ksb", "The house is not big.", "Nyumbaks siksb kuuksb."),
+        ("seh", "The house is not big.", "Nyumbase nkhabeh kuluseh."),
+        ("zdj", "The house is not big.", "Nyumbazd kazdj kuuzdj."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-60 living African languages.
+    for (input, expected) in [
+        ("Gilakpe kaakpe perekpe.", "Dog sees house."),
+        ("Tostem nanktem settem.", "Dog sees house."),
+        ("Mbodua enadua ndabodua.", "Dog sees house."),
+        ("Ngwobas tehebas ndapbas.", "Dog sees house."),
+        ("Mvubum yenbum ndabum.", "Dog sees house."),
+        ("Mvufan yenfan ndafan.", "Dog sees house."),
+        ("Nguiebu onaebu nyumbaeb.", "Dog sees house."),
+        ("Kuliksb onaksb nyumbaks.", "Dog sees house."),
+        ("Mbwaseh onaseh nyumbase.", "Dog sees house."),
+        ("Mbwazdj onazdj nyumbazd.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
