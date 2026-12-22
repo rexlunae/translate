@@ -6830,3 +6830,133 @@ fn comparatives_7lang_and_wave40_400_languages_125_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn ja_subordinators_and_wave41_410_languages_135_scripts() {
+    // 1. Japanese temporal & concessive subordinators (`けれど`/`前に`/`まで`/`間に`)
+    //    plus 7-language `small` and `work`/`play`/`wait`/`room`/`garden`/`bridge`.
+    for (lang, input, expected) in [
+        (
+            "ja",
+            "The dog is small although the house is big.",
+            "家が大きいけれど犬が小さい。",
+        ),
+        (
+            "ru",
+            "The dog is small although the house is big.",
+            "Собака маленькая, хотя дом большой.",
+        ),
+        (
+            "en",
+            "家は大きいけれど、犬は小さい。",
+            "Dog is small although house is big.",
+        ),
+        (
+            "ja",
+            "The child reads the book before the friend comes.",
+            "友達が来る前に子供が本を読む。",
+        ),
+        (
+            "en",
+            "友達が来る前に、子供は本を読む。",
+            "Child reads book before friend comes.",
+        ),
+        (
+            "ja",
+            "The child waits until the friend comes.",
+            "友達が来るまで子供が待つ。",
+        ),
+        (
+            "en",
+            "友達が来るまで、子供は待つ。",
+            "Child waits until friend comes.",
+        ),
+        (
+            "ja",
+            "Собака спит, пока ребёнок читает книгу.",
+            "子供が本を読む間に犬が寝る。",
+        ),
+        (
+            "en",
+            "子供が本を読む間に、犬は寝る。",
+            "Dog sleeps while child reads book.",
+        ),
+        (
+            "ru",
+            "The child plays in the garden.",
+            "Ребёнок играет в саду.",
+        ),
+        (
+            "de",
+            "The child plays in the garden.",
+            "Das Kind spielt im Garten.",
+        ),
+        (
+            "fr",
+            "The child plays in the garden.",
+            "L'enfant joue dans le jardin.",
+        ),
+        (
+            "es",
+            "The child plays in the garden.",
+            "El niño juega en el jardín.",
+        ),
+        (
+            "eo",
+            "The child plays in the garden.",
+            "La infano ludas en la ĝardeno.",
+        ),
+        ("ja", "The bridge is old.", "橋が古い。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-41 world languages (410 built-ins across 135 distinct world scripts —
+    //    Yezidi, Newa, Vithkuqi, Nüshu, Zanabazar Square, Elymaic, Mahajani,
+    //    Old Permic, Old Hungarian, Siddham).
+    for (lang, input, expected) in [
+        ("kmr", "The house is not big.", "𐺀𐺁𐺂 𐺛𐺜 𐺃𐺄𐺅."),
+        ("nwc", "The house is not big.", "𑐀𑐁𑐂 𑐛𑐜 𑐃𑐄𑐅."),
+        ("als", "The house is not big.", "𐕰𐖘𐖙 𐖴𐖵 𐖚𐖛𐖜."),
+        ("hsn", "The house is not big.", "𛅰 𛅹 𛅱."),
+        ("khk", "The house is not big.", "𑨋𑨌𑨍 𑨎𑨏𑨐 𑨦𑨧."),
+        ("elx", "The house is not big.", "𐿠𐿡 𐿲𐿳 𐿢𐿣."),
+        ("mwr", "The house is not big.", "𑅐𑅑𑅒 𑅫𑅬 𑅓𑅔𑅕."),
+        ("koi", "The house is not big.", "𐍐𐍑𐍒 𐍫𐍬 𐍓𐍔𐍕."),
+        ("ohu", "The house is not big.", "𐲀𐳁𐳂 𐳛𐳜 𐳃𐳄𐳅."),
+        ("pmh", "The house is not big.", "𑖀𑖁𑖂 𑖛𑖜 𑖃𑖄𑖅."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-41 languages & 10 new Unicode scripts.
+    for (input, expected) in [
+        ("𐺉𐺊𐺋 𐺀𐺁𐺂 𐺕𐺖𐺗.", "Dog sees house."),
+        ("𑐉𑐊𑐋 𑐀𑐁𑐂 𑐕𑐖𑐗.", "Dog sees house."),
+        ("𐕹𐖡𐖣 𐖭𐖮𐖯 𐖗𐖘𐖙.", "Dog sees house."),
+        ("𛅳 𛅷 𛅰.", "Dog sees house."),
+        ("𑨔𑨕𑨖 𑨋𑨌𑨍 𑨠𑨡𑨢.", "Dog sees house."),
+        ("𐿦𐿧 𐿠𐿡 𐿮𐿯.", "Dog sees house."),
+        ("𑅙𑅚𑅛 𑅐𑅑𑅒 𑅥𑅦𑅧.", "Dog sees house."),
+        ("𐍙𐍚𐍛 𐍐𐍑𐍒 𐍥𐍦𐍧.", "Dog sees house."),
+        ("𐲉𐳊𐳋 𐳀𐳁𐳂 𐳕𐳖𐳗.", "Dog sees house."),
+        ("𑖉𑖊𑖋 𑖀𑖁𑖂 𑖕𑖖𑖗.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
