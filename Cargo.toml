@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#538 (94df20ed on v0.1.5: 6-language for/without/
-# against prepositions, 7-language animal kingdom core, and 10 Wave-57 Oceanic
-# & Amazonian living languages: tvl, niu, rar, wls, fud, hif, pis, meu, mcf,
-# cub — 570 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "94df20ed", default-features = false, features = [
+# Pinned to rexlunae/uast#539 (92c68f2f on v0.1.5: per-language dative verb
+# valency, 7 core verbs, Spanish amigo Animacy=Hum personal a, and 10 Wave-58
+# Australian/Papuan/Bornean/Amazonian living languages: wbp, pjt, aer, tiw,
+# kjs, enq, mel, tue, sja, des — 580 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "92c68f2f", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
