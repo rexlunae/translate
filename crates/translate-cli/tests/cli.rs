@@ -9335,3 +9335,128 @@ fn english_saxon_genitive_and_wave62_620_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn english_contractions_and_wave63_630_languages() {
+    // 1. Unambiguous English contractions (doesn't, Don't, didn't, isn't,
+    //    won't, can't, wouldn't, hasn't, I'm, we'll, I've) & sensory/dimension
+    //    adjectives (sweet, sharp, soft, wide, narrow, thick, thin) across 7 languages.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog doesn't see the house.",
+            "Собака не видит дом.",
+        ),
+        (
+            "de",
+            "The dog doesn't see the house.",
+            "Der Hund sieht das Haus nicht.",
+        ),
+        (
+            "fr",
+            "The dog doesn't see the house.",
+            "Le chien ne voit pas la maison.",
+        ),
+        (
+            "es",
+            "The dog doesn't see the house.",
+            "El perro no ve la casa.",
+        ),
+        (
+            "eo",
+            "The dog doesn't see the house.",
+            "La hundo ne vidas la domon.",
+        ),
+        ("ja", "The dog doesn't see the house.", "犬が家を見ない。"),
+        ("ja", "Don't read the book!", "本を読むな！"),
+        ("es", "Don't read the book!", "No leas el libro!"),
+        (
+            "ru",
+            "The child didn't read the book.",
+            "Ребёнок не читал книгу.",
+        ),
+        ("ja", "The house isn't big.", "家が大きくない。"),
+        (
+            "de",
+            "The dog won't see the house.",
+            "Der Hund wird das Haus nicht sehen.",
+        ),
+        (
+            "ja",
+            "The child can't read the book.",
+            "子供が本を読めない。",
+        ),
+        (
+            "fr",
+            "The child wouldn't read the book.",
+            "L'enfant ne lirait pas le livre.",
+        ),
+        (
+            "de",
+            "The child hasn't read the book.",
+            "Das Kind hat das Buch nicht gelesen.",
+        ),
+        ("es", "I'm reading the book.", "Yo estoy leyendo el libro."),
+        ("ja", "I'm reading the book.", "私が本を読んでいる。"),
+        ("de", "We'll see the house.", "Wir werden das Haus sehen."),
+        ("de", "I've read the book.", "Ich habe das Buch gelesen."),
+        ("ru", "The honey is sweet.", "Мёд сладкий."),
+        ("ja", "The coffee isn't sweet.", "コーヒーが甘くない。"),
+        ("de", "The knife is sharp.", "Das Messer ist scharf."),
+        ("fr", "The pillow is soft.", "L'oreiller est doux."),
+        ("es", "The road is narrow.", "El camino es estrecho."),
+        ("eo", "The river is wide.", "La rivero estas larĝa."),
+        ("ja", "The ice was thin.", "氷が薄かった。"),
+        ("ru", "The book is thick.", "Книга толстая."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-63 Comorian, Nilotic & Grassfields Bantu living languages (630 built-ins):
+    //    wlc, saq, vun, rwk, mgo, agq, nnh, jgo, ybb, bbj.
+    for (lang, input, expected) in [
+        ("wlc", "The house is not big.", "Nyumbawl kawlc kuuwlc."),
+        ("saq", "The house is not big.", "Nkajisaq mesaq kitoksaq."),
+        ("vun", "The house is not big.", "Mmbavun fovun kuruvun."),
+        ("rwk", "The house is not big.", "Mmbarwk forwk kururwk."),
+        ("mgo", "The house is not big.", "Ndabmgo kimgo nenemgo."),
+        ("agq", "The house is not big.", "Ndabagq kiagq neneagq."),
+        ("nnh", "The house is not big.", "Ndabnnh kinnh nenennh."),
+        ("jgo", "The house is not big.", "Ndabjgo kijgo nenejgo."),
+        ("ybb", "The house is not big.", "Ndabybb kiybb neneybb."),
+        ("bbj", "The house is not big.", "Ndabbbj kibbj nenebbj."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-63 living African languages.
+    for (input, expected) in [
+        ("Mbwawlc onawlc nyumbawl.", "Dog sees house."),
+        ("Ldiasaq dolsaq nkajisaq.", "Dog sees house."),
+        ("Kitevun onavun mmbavun.", "Dog sees house."),
+        ("Kiterwk onarwk mmbarwk.", "Dog sees house."),
+        ("Mbumgo yenmgo ndabmgo.", "Dog sees house."),
+        ("Mbuagq yenagq ndabagq.", "Dog sees house."),
+        ("Mbunnh yennnh ndabnnh.", "Dog sees house."),
+        ("Mbujgo yenjgo ndabjgo.", "Dog sees house."),
+        ("Mbuybb yenybb ndabybb.", "Dog sees house."),
+        ("Mbubbj yenbbj ndabbbj.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
