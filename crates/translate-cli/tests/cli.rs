@@ -9460,3 +9460,131 @@ fn english_contractions_and_wave63_630_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn prepositional_nmod_and_wave64_640_languages() {
+    // 1. Subject-attached prepositional Nmod across all 7 core languages
+    //    (including Japanese での/からの/との and Russian bare locative predicate
+    //    preservation), plus 7-language anatomy core.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The silence in the forest is strong.",
+            "Тишина в лесу сильная.",
+        ),
+        (
+            "de",
+            "The silence in the forest is strong.",
+            "Die Stille im Wald ist stark.",
+        ),
+        (
+            "fr",
+            "The silence in the forest is strong.",
+            "Le silence dans la forêt est fort.",
+        ),
+        (
+            "es",
+            "The silence in the forest is strong.",
+            "El silencio en el bosque es fuerte.",
+        ),
+        (
+            "eo",
+            "The silence in the forest is strong.",
+            "La silento en la arbaro estas forta.",
+        ),
+        (
+            "ja",
+            "The silence in the forest is strong.",
+            "森での静けさが強い。",
+        ),
+        ("en", "Книга на столе красная.", "Book on table is red."),
+        ("en", "Книга на столе.", "Book is on table."),
+        (
+            "ru",
+            "Das Buch auf dem Tisch ist rot.",
+            "Книга на столе красная.",
+        ),
+        ("ja", "Le chien dans le jardin court.", "庭での犬が走る。"),
+        (
+            "ru",
+            "El café sin azúcar es amargo.",
+            "Кофе без сахара горький.",
+        ),
+        (
+            "ru",
+            "La pano por la infano estas varma.",
+            "Хлеб для ребёнка тёплый.",
+        ),
+        ("ru", "森での静けさが強い。", "Тишина в лесу сильная."),
+        ("ru", "森からの蜂蜜が甘い。", "Мёд из леса сладкий."),
+        ("ja", "The child with the dog runs.", "犬との子供が走る。"),
+        ("en", "犬との子供が走る。", "Child with dog runs."),
+        ("ru", "The dog's tail is long.", "Хвост собаки длинный."),
+        ("ja", "The dog's tail is long.", "犬の尻尾が長い。"),
+        (
+            "de",
+            "The wolf's tooth is sharp.",
+            "Der Zahn von dem Wolf ist scharf.",
+        ),
+        (
+            "fr",
+            "The child's ear is small.",
+            "L'oreille de l'enfant est petite.",
+        ),
+        ("es", "The finger is thin.", "El dedo es delgado."),
+        ("eo", "The shoulder is strong.", "La ŝultro estas forta."),
+        ("ru", "The foot is cold.", "Стопа холодная."),
+        ("ja", "The mouth is small.", "口が小さい。"),
+        ("de", "The neck is long.", "Der Hals ist lang."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-64 Sino-Tibetan living languages (640 built-ins):
+    //    kjp, blk, rki, cfm, tcz, njm, njo, nsm, nmf, njh.
+    for (lang, input, expected) in [
+        ("kjp", "The house is not big.", "Yingkjp lekjp duakjp."),
+        ("blk", "The house is not big.", "Lamblk tablk tanblk."),
+        ("rki", "The house is not big.", "Aingrki marki krirki."),
+        ("cfm", "The house is not big.", "Inncfm locfm tumcfm."),
+        ("tcz", "The house is not big.", "Intcz potcz lentcz."),
+        ("njm", "The house is not big.", "Kinjm monjm zhanjm."),
+        ("njo", "The house is not big.", "Kinjo manjo tulenjo."),
+        ("nsm", "The house is not big.", "Akinsm monsm kizhansm."),
+        ("nmf", "The house is not big.", "Shimnmf manmf khakanmf."),
+        ("njh", "The house is not big.", "Okinjh monjh ezhonjh."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-64 Sino-Tibetan languages.
+    for (input, expected) in [
+        ("Twikjp dangkjp yingkjp.", "Dog sees house."),
+        ("Twiblk htiblk lamblk.", "Dog sees house."),
+        ("Khwirki aingrki mrangrki.", "Dog sees house."),
+        ("Uicocfm inncfm hmucfm.", "Dog sees house."),
+        ("Uitcz intcz mutcz.", "Dog sees house."),
+        ("Tefunjm kinjm ngunjm.", "Dog sees house."),
+        ("Azunjo kinjo ngunjo.", "Dog sees house."),
+        ("Atsunsm akinsm itunsm.", "Dog sees house."),
+        ("Fanmf shimnmf theinmf.", "Dog sees house."),
+        ("Furronjh okinjh hmunjh.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
