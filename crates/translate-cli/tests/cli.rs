@@ -5864,6 +5864,11 @@ fn manner_adverbs_and_wave31_310_languages_50_scripts() {
             "The child reads the book today.",
         ),
         (
+            "en",
+            "L'enfant lit le livre aujourd\u{2019}hui.",
+            "The child reads the book today.",
+        ),
+        (
             "de",
             "The child wants to read the book quickly.",
             "Das Kind will das Buch schnell lesen.",
@@ -5888,8 +5893,11 @@ fn manner_adverbs_and_wave31_310_languages_50_scripts() {
         ("egy", "The dog sees the house.", "𓌳𓁹 𓍿𓋴𓅓 𓉐𓏤."),
         ("la", "The house is big.", "Domus magna est."),
         ("la", "The dog is big.", "Canis magnus est."),
+        ("la", "The dogs see the house.", "Canēs domum vident."),
+        ("la", "The child read the book.", "Puer librum lēgit."),
         ("sa", "The house is big.", "गृहम् महत् अस्ति."),
         ("sa", "The dog is big.", "श्वानः महान् अस्ति."),
+        ("sa", "The dogs see the house.", "श्वानाः गृहम् पश्यन्ति."),
         ("ang", "The house is not big.", "Hūs ne is micel."),
         ("yua", "The house is not big.", "Nah maʼ nojoch."),
         ("lkt", "The house is not big.", "Thípi tháŋka šni."),
