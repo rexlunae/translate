@@ -12,12 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#565 (fccae971 on v0.1.5: full 6-language case-governing
-# prepositions `outside` (`uast:outside_adp`), `despite` (`uast:despite`),
-# `through` (`uast:through`), and `around` (`uast:around`) across EN/RU/DE/FR/ES/EO,
-# plus 10 Wave-83 Chadic, Gur & Mande West African languages: ngi, anc, mfi,
-# moz, maf, xsm, kus, bim, bud, bqc — 830 built-in languages!) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "fccae971", default-features = false, features = [
+# Pinned to rexlunae/uast#566 (cd58c211 on v0.1.5: subject-control infinitive
+# verbs `plan` (`uast:plan`) and `intend` (`uast:intend`) plus epistemic adverbs
+# `probably` (`uast:probably`) and `certainly` (`uast:certainly`) across
+# EN/RU/DE/FR/ES/EO, plus 10 Wave-84 Dogon, Adamawa, Central Sudanic, Ubangi,
+# Kru & Chadic languages: djm, dts, mdd, tui, mua, krs, gbg, bjo, krw, bta —
+# 840 built-in languages!) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "cd58c211", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
