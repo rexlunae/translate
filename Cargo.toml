@@ -12,14 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#559 (5ca624ab on v0.1.5: collective universal
-# determiner `all <PluralNoun>` / predeterminer `all the`/`tous les`/`todos los`
-# (`uast:all_det`) across all 7 core languages with FR/ES obligatory article
-# insertion, Spanish personal `a` on `a todos los hombres`, and German/Dutch
-# predicative adjective invariance, plus 10 Wave-77 Austronesian & Formosan
-# languages: gay, kvr, mkn, abs, xmm, nij, kxd, mhy, tay, pwn — 770 built-in
-# languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "5ca624ab", default-features = false, features = [
+# Pinned to rexlunae/uast#560 (0c02b030 on v0.1.5: subject-control infinitive
+# verbs learn/forget/promise (`uast:learn`, `uast:forget`, `uast:promise`) with
+# 6-way asymmetric infinitive markers across EN/RU/DE/FR/ES/EO, plus 10 Wave-78
+# Formosan, Philippine & Oceanic Austronesian languages: trv, pyu, bnn, szy,
+# tao, bcl, mrn, ivb, kqe, dob — 780 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "0c02b030", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

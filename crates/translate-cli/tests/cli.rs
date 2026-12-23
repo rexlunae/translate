@@ -11414,3 +11414,161 @@ fn collective_all_determiner_and_wave77_770_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn control_verbs_learn_forget_promise_and_wave78_780_languages() {
+    // 1. Subject-control infinitive verbs `learn`, `forget`, and `promise`
+    //    with 6-way asymmetric infinitive markers across EN/RU/DE/FR/ES/EO.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child learns to read the book.",
+            "Ребёнок учится читать книгу.",
+        ),
+        (
+            "de",
+            "The child learns to read the book.",
+            "Das Kind lernt, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child learns to read the book.",
+            "L'enfant apprend à lire le livre.",
+        ),
+        (
+            "es",
+            "The child learns to read the book.",
+            "El niño aprende a leer el libro.",
+        ),
+        (
+            "eo",
+            "The child learns to read the book.",
+            "La infano lernas legi la libron.",
+        ),
+        (
+            "ru",
+            "The child forgets to read the book.",
+            "Ребёнок забывает читать книгу.",
+        ),
+        (
+            "de",
+            "The child forgets to read the book.",
+            "Das Kind vergisst, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child forgets to read the book.",
+            "L'enfant oublie de lire le livre.",
+        ),
+        (
+            "es",
+            "The child forgets to read the book.",
+            "El niño olvida leer el libro.",
+        ),
+        (
+            "ru",
+            "The child promises to read the book.",
+            "Ребёнок обещает читать книгу.",
+        ),
+        (
+            "de",
+            "The child promised to see the house.",
+            "Das Kind versprach, das Haus zu sehen.",
+        ),
+        (
+            "fr",
+            "The child promises to read the book.",
+            "L'enfant promet de lire le livre.",
+        ),
+        (
+            "es",
+            "The child promised to see the house.",
+            "El niño prometió ver la casa.",
+        ),
+        (
+            "es",
+            "L'enfant apprend à lire le livre.",
+            "El niño aprende a leer el libro.",
+        ),
+        (
+            "fr",
+            "El niño promete leer el libro.",
+            "L'enfant promet de lire le livre.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-78 living Formosan, Philippine & Oceanic Austronesian languages
+    //    (780 built-ins): trv, pyu, bnn, szy, tao, bcl, mrn, ivb, kqe, dob.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Laqtrv smpttrv pattrv.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Walpyu tempyu tilpyu.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Uvabnn masbnn patbnn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Wawszy miaszy cudszy.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anatao manatao vaztao.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Akibcl basbcl libbcl.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Tunmrn ridmrn bukmrn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anaivb basivb libivb.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Isakqe baskqe libkqe.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Gwadob sawdob bukdob.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
