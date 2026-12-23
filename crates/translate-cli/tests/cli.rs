@@ -12189,3 +12189,150 @@ fn subordinators_as_soon_as_since_and_wave82_820_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn spatial_concessive_prepositions_and_wave83_830_languages() {
+    // 1. Full 6-language case-governing prepositions `outside`, `despite`, `through`, `around`:
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog sleeps outside the house.",
+            "Собака спит вне дома.",
+        ),
+        (
+            "de",
+            "The dog sleeps outside the house.",
+            "Der Hund schläft außerhalb des Hauses.",
+        ),
+        (
+            "fr",
+            "The dog sleeps outside the houses.",
+            "Le chien dort hors des maisons.",
+        ),
+        (
+            "es",
+            "The dog sleeps outside the house.",
+            "El perro duerme fuera de la casa.",
+        ),
+        (
+            "eo",
+            "The dog sleeps outside the house.",
+            "La hundo dormas ekster la domo.",
+        ),
+        (
+            "ru",
+            "The dog runs despite the winter.",
+            "Собака бежит вопреки зиме.",
+        ),
+        (
+            "de",
+            "The dog runs despite the winter.",
+            "Der Hund läuft trotz des Winters.",
+        ),
+        (
+            "es",
+            "The dog runs despite the winter.",
+            "El perro corre a pesar del invierno.",
+        ),
+        (
+            "fr",
+            "The dog runs through the house.",
+            "Le chien court à travers la maison.",
+        ),
+        (
+            "es",
+            "The dog runs through the house.",
+            "El perro corre a través de la casa.",
+        ),
+        (
+            "fr",
+            "The dog runs around the book.",
+            "Le chien court autour du livre.",
+        ),
+        (
+            "es",
+            "The dog runs around the book.",
+            "El perro corre alrededor del libro.",
+        ),
+        (
+            "en",
+            "Der Hund läuft um das Haus.",
+            "The dog runs around the house.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-83 living Chadic, Gur & Mande West African languages (830 built-ins!):
+    //    ngi, anc, mfi, moz, maf, xsm, kus, bim, bud, bqc.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Marngi karangi kitngi.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Laanc karanc takanc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Zremfi janmfi defmfi.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ulmoz karmoz kitmoz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kraimaf janmaf defmaf.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Buxsm karxsm tonxsm.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Biikus karkus gbakus.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bikbim karbim gbabim.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bibud karbud gbabud.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Nebqc takbqc karbqc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}

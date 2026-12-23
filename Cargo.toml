@@ -12,13 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#564 (16b5bb86 on v0.1.5: adverbial subordinators
-# `as soon as` (`uast:as_soon_as`) and causal `since` (`uast:since_reason`)
-# across EN/RU/DE/FR/ES/EO with bidirectional French `puisque`/`puisqu'`
-# elision including fronted clauses, plus 10 Wave-82 West & Central African
-# Fulani, Kanuri & Chadic languages: fub, ffm, fuc, fue, fuq, fuh, knc, kby,
-# bwr, bol — 820 built-in languages!) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "16b5bb86", default-features = false, features = [
+# Pinned to rexlunae/uast#565 (fccae971 on v0.1.5: full 6-language case-governing
+# prepositions `outside` (`uast:outside_adp`), `despite` (`uast:despite`),
+# `through` (`uast:through`), and `around` (`uast:around`) across EN/RU/DE/FR/ES/EO,
+# plus 10 Wave-83 Chadic, Gur & Mande West African languages: ngi, anc, mfi,
+# moz, maf, xsm, kus, bim, bud, bqc — 830 built-in languages!) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "fccae971", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
