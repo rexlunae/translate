@@ -11116,3 +11116,155 @@ fn negative_determiner_concord_and_wave75_750_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn whose_determiner_and_wave76_760_languages() {
+    // 1. Possessive interrogative determiner `whose <Noun>` (`uast:whose_det`)
+    //    across EN, RU (`чей`/`чья`/`чьё`/`чьи`/`чьего`/`чью`), DE (`wessen`),
+    //    EO (`kies`), and JA (`誰の`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "Whose child reads the book?",
+            "Чей ребёнок читает книгу?",
+        ),
+        (
+            "de",
+            "Whose child reads the book?",
+            "Wessen Kind liest das Buch?",
+        ),
+        (
+            "eo",
+            "Whose child reads the book?",
+            "Kies infano legas la libron?",
+        ),
+        (
+            "ja",
+            "Whose child reads the book?",
+            "誰の子供が本を読むか？",
+        ),
+        ("ru", "Whose dog sees the house?", "Чья собака видит дом?"),
+        ("ru", "Whose houses are big?", "Чьи дома большие?"),
+        (
+            "ru",
+            "Whose book does the child read?",
+            "Чью книгу ребёнок читает?",
+        ),
+        (
+            "de",
+            "Whose book does the child read?",
+            "Wessen Buch liest das Kind?",
+        ),
+        (
+            "eo",
+            "Whose book does the child read?",
+            "Kies libron la infano legas?",
+        ),
+        (
+            "ja",
+            "Whose book does the child read?",
+            "子供が誰の本を読むか？",
+        ),
+        (
+            "ru",
+            "Whose man does the child see?",
+            "Чьего человека ребёнок видит?",
+        ),
+        ("en", "Чьи дома большие?", "Whose houses are big?"),
+        (
+            "en",
+            "Чью книгу читает ребёнок?",
+            "Whose book does child read?",
+        ),
+        (
+            "en",
+            "Wessen Hund sieht der Mann?",
+            "Whose dog does the man see?",
+        ),
+        (
+            "en",
+            "Kies libron legas la infano?",
+            "Whose book does the child read?",
+        ),
+        (
+            "en",
+            "子供が誰の本を読むか？",
+            "Whose book does child read?",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-76 major living Bantu languages (760 built-ins):
+    //    mwn, nyy, cjk, kng, yey, rim, gog, cwe, kdc, vid.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Mwamwn sommwn kitmwn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwanyy somnyy kitnyy.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwacjk somcjk kitcjk.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwakng somkng kitkng.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwayey somyey kityey.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwarim somrim kitrim.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwagog somgog kitgog.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwacwe somcwe kitcwe.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwakdc somkdc kitkdc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwavid somvid kitvid.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
