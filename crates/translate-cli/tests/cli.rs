@@ -10613,3 +10613,163 @@ fn causatives_7lang_and_wave72_720_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn control_verbs_begin_try_decide_and_wave73_730_languages() {
+    // 1. Subject-control phasal & conative verbs (`begin`, `try`, `decide`)
+    //    with 6-way asymmetric infinitive markers: EN `to`, RU/EO bare, DE
+    //    extraposed `, ... zu`, FR `commencer à` / `essayer de` / `décider de`,
+    //    ES `empezar a` / bare `intentar` & `decidir`.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child begins to read the book.",
+            "Ребёнок начинает читать книгу.",
+        ),
+        (
+            "de",
+            "The child begins to read the book.",
+            "Das Kind beginnt, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child begins to read the book.",
+            "L'enfant commence à lire le livre.",
+        ),
+        (
+            "es",
+            "The child begins to read the book.",
+            "El niño empieza a leer el libro.",
+        ),
+        (
+            "eo",
+            "The child begins to read the book.",
+            "La infano komencas legi la libron.",
+        ),
+        (
+            "ru",
+            "The child tries to read the book.",
+            "Ребёнок пытается читать книгу.",
+        ),
+        (
+            "de",
+            "The child tries to read the book.",
+            "Das Kind versucht, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child tries to read the book.",
+            "L'enfant essaie de lire le livre.",
+        ),
+        (
+            "es",
+            "The child tries to read the book.",
+            "El niño intenta leer el libro.",
+        ),
+        (
+            "de",
+            "The child decided to see the house.",
+            "Das Kind beschloss, das Haus zu sehen.",
+        ),
+        (
+            "fr",
+            "The child decided to see the house.",
+            "L'enfant décidait de voir la maison.",
+        ),
+        (
+            "es",
+            "The child decided to see the house.",
+            "El niño decidió ver la casa.",
+        ),
+        (
+            "en",
+            "Das Kind beginnt, das Buch zu lesen.",
+            "The child begins to read the book.",
+        ),
+        (
+            "es",
+            "L'enfant essaie de lire le livre.",
+            "El niño intenta leer el libro.",
+        ),
+        (
+            "fr",
+            "El niño empieza a leer el libro.",
+            "L'enfant commence à lire le livre.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-73 living Indigenous Americas, Bantu & Central Sudanic languages
+    //    (730 built-ins): kpc, bwi, cot, kaq, cbr, guq, quv, mhc, bqm, mxh.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Yenikpc dakakpc papekpc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Yenibwi dakabwi papebwi.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Janicot kenacot kirikcot.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bakekaq kirikaq yokaq.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bakecbr kiricbr banacbr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kymguq kuaguq monguq.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Akalquv sikquv wujquv.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Unimhc sikmhc humhc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwanbqm lanbqm kalbqm.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ngomxh sommxh buhmxh.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
