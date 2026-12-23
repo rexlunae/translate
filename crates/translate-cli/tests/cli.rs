@@ -10451,3 +10451,165 @@ fn quantifier_determiners_and_wave71_710_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn causatives_7lang_and_wave72_720_languages() {
+    // 1. Cross-lingual analytic <-> synthetic causatives (`make`/`заставлять`/
+    //    `lassen`/`faire`/`hacer`/`igi` <-> Japanese synthetic `Voice=Cau`
+    //    `走らせる`/`読ませる`/`走らせた`/`走らせない`) across all 7 core languages.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The man makes the dog run.",
+            "Человек заставляет собаку бежать.",
+        ),
+        (
+            "de",
+            "The man makes the dog run.",
+            "Der Mann lässt den Hund laufen.",
+        ),
+        (
+            "fr",
+            "The man makes the dog run.",
+            "L'homme fait courir le chien.",
+        ),
+        (
+            "es",
+            "The man makes the dog run.",
+            "El hombre hace correr el perro.",
+        ),
+        (
+            "eo",
+            "The man makes the dog run.",
+            "La viro igas la hundon kuri.",
+        ),
+        ("ja", "The man makes the dog run.", "男が犬を走らせる。"),
+        ("ja", "The man made the dog run.", "男が犬を走らせた。"),
+        (
+            "ja",
+            "The man does not make the dog run.",
+            "男が犬を走らせない。",
+        ),
+        (
+            "ru",
+            "The man makes the child read the book.",
+            "Человек заставляет ребёнка читать книгу.",
+        ),
+        (
+            "de",
+            "The man makes the child read the book.",
+            "Der Mann lässt das Kind das Buch lesen.",
+        ),
+        (
+            "fr",
+            "The man makes the child read the book.",
+            "L'homme fait lire le livre à l'enfant.",
+        ),
+        (
+            "es",
+            "The man makes the child read the book.",
+            "El hombre hace leer el libro al niño.",
+        ),
+        (
+            "eo",
+            "The man makes the child read the book.",
+            "La viro igas la infanon legi la libron.",
+        ),
+        (
+            "ja",
+            "The man makes the child read the book.",
+            "男が子供に本を読ませる。",
+        ),
+        ("en", "男が犬を走らせる。", "Man makes dog run."),
+        (
+            "en",
+            "男が子供に本を読ませる。",
+            "Man makes child read book.",
+        ),
+        (
+            "en",
+            "L'homme fait lire le livre à l'enfant.",
+            "The man makes the child read the book.",
+        ),
+        (
+            "en",
+            "Der Mann lässt das Kind das Buch lesen.",
+            "The man makes the child read the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-72 living Niger-Congo, Central Sudanic & Americas languages
+    //    (720 built-ins): bba, kbp, dga, kss, gba, sba, cpu, pib, com, shh.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Biibba tiribba garibba.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Piyakbp kalakbp takkbp.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Biidga kanedga gandga.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Cuakss kalakss yaukss.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bemgba dingba mbegba.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ngonsba ndosba maktsba.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ewancpu ñaanacpu kirikcpu.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mturpib tsrukpib yonapib.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Tuacom poocom tekicom.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Tuashh pooshh tekishh.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
