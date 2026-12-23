@@ -12,12 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#556 (be12c14f on v0.1.5: interrogative determiner
-# `which <Noun>` (`uast:which_det`) across all 7 core languages (EN/RU/DE/FR/ES/
-# EO/JA) for subject and fronted-object questions, plus 10 Wave-74 Niger-Congo
-# Bantu, Grassfields & Kwa languages: cko, kpo, mbu, ksf, baf, ngn, nwe, eko,
-# nnb, nym — 740 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "be12c14f", default-features = false, features = [
+# Pinned to rexlunae/uast#557 (10ca27a2 on v0.1.5: negative determiner `no <Noun>`
+# (`uast:no_det`) with 5-way negative concord across all 7 core languages (EN/RU/
+# DE/FR/ES/EO/JA, including Japanese circumfixal `どの <Noun> も ... ない` and
+# Spanish personal `a` on `ningún hombre`), plus 10 Wave-75 Indigenous Americas &
+# Bantu languages: pbb, kbc, xav, bor, cax, suk, nyk, kiz, sbs, kde — 750
+# built-in languages!) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "10ca27a2", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

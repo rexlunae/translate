@@ -10943,3 +10943,176 @@ fn which_determiner_questions_and_wave74_740_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn negative_determiner_concord_and_wave75_750_languages() {
+    // 1. Negative determiner `no <Noun>` (`uast:no_det`) with 5-way negative
+    //    concord across all 7 core languages (including Japanese circumfixal
+    //    `どの <Noun> も ... ない` and Spanish personal `a` on `ningún hombre`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "No child reads the book.",
+            "Никакой ребёнок не читает книгу.",
+        ),
+        (
+            "de",
+            "No child reads the book.",
+            "Kein Kind liest das Buch.",
+        ),
+        (
+            "fr",
+            "No child reads the book.",
+            "Aucun enfant ne lit le livre.",
+        ),
+        (
+            "es",
+            "No child reads the book.",
+            "Ningún niño lee el libro.",
+        ),
+        (
+            "eo",
+            "No child reads the book.",
+            "Neniu infano legas la libron.",
+        ),
+        ("ja", "No child reads the book.", "どの子供も本を読まない。"),
+        ("ru", "No house is big.", "Никакой дом не большой."),
+        ("de", "No house is big.", "Kein Haus ist groß."),
+        ("fr", "No house is big.", "Aucune maison n'est grande."),
+        ("es", "No house is big.", "Ninguna casa es grande."),
+        ("eo", "No house is big.", "Neniu domo estas granda."),
+        ("ja", "No house is big.", "どの家も大きくない。"),
+        (
+            "ru",
+            "The child reads no book.",
+            "Ребёнок не читает никакую книгу.",
+        ),
+        (
+            "de",
+            "The child reads no book.",
+            "Das Kind liest kein Buch.",
+        ),
+        (
+            "fr",
+            "The child reads no book.",
+            "L'enfant ne lit aucun livre.",
+        ),
+        (
+            "es",
+            "The child reads no book.",
+            "El niño no lee ningún libro.",
+        ),
+        (
+            "eo",
+            "The child reads no book.",
+            "La infano legas neniun libron.",
+        ),
+        ("ja", "The child reads no book.", "子供がどの本も読まない。"),
+        (
+            "ru",
+            "The child sees no man.",
+            "Ребёнок не видит никакого человека.",
+        ),
+        (
+            "de",
+            "The child sees no man.",
+            "Das Kind sieht keinen Mann.",
+        ),
+        (
+            "es",
+            "The child sees no man.",
+            "El niño no ve a ningún hombre.",
+        ),
+        (
+            "en",
+            "Никакой ребёнок не читает книгу.",
+            "No child reads book.",
+        ),
+        (
+            "en",
+            "Aucun enfant ne lit le livre.",
+            "No child reads the book.",
+        ),
+        (
+            "en",
+            "El niño no ve a ningún hombre.",
+            "The child sees no man.",
+        ),
+        ("en", "どの子供も本を読まない。", "No child reads book."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-75 living Indigenous Americas & Bantu languages (750 built-ins!):
+    //    pbb, kbc, xav, bor, cax, suk, nyk, kiz, sbs, kde.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Lukpbb libpbb lekpbb.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Nigkbc lekkbc libkbc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Aibxav libxav lekxav.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Imedbor libbor lekbor.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Auncax lekcax libcax.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwasuk somsuk kitsuk.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwanyk somnyk kitnyk.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwakiz somkiz kitkiz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwasbs somsbs kitsbs.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwakde somkde kitkde.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
