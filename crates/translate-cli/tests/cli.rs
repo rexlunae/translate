@@ -12047,3 +12047,145 @@ fn relational_prepositions_and_wave81_810_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn subordinators_as_soon_as_since_and_wave82_820_languages() {
+    // 1. Adverbial subordinators `as soon as` and causal `since` across EN/RU/DE/FR/ES/EO:
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child reads the book as soon as he sleeps.",
+            "Ребёнок читает книгу, как только он спит.",
+        ),
+        (
+            "de",
+            "The child reads the book as soon as he sleeps.",
+            "Das Kind liest das Buch, sobald er schläft.",
+        ),
+        (
+            "fr",
+            "The child reads the book as soon as he sleeps.",
+            "L'enfant lit le livre dès qu'il dort.",
+        ),
+        (
+            "es",
+            "The child reads the book as soon as he sleeps.",
+            "El niño lee el libro en cuanto él duerme.",
+        ),
+        (
+            "eo",
+            "The child reads the book as soon as he sleeps.",
+            "La infano legas la libron tuj kiam li dormas.",
+        ),
+        (
+            "ru",
+            "The child sleeps since he reads the book.",
+            "Ребёнок спит, поскольку он читает книгу.",
+        ),
+        (
+            "de",
+            "The child sleeps since he reads the book.",
+            "Das Kind schläft, da er das Buch liest.",
+        ),
+        (
+            "fr",
+            "The child sleeps since he reads the book.",
+            "L'enfant dort puisqu'il lit le livre.",
+        ),
+        (
+            "es",
+            "The child sleeps since he reads the book.",
+            "El niño duerme ya que él lee el libro.",
+        ),
+        (
+            "eo",
+            "The child sleeps since he reads the book.",
+            "La infano dormas pro tio ke li legas la libron.",
+        ),
+        (
+            "en",
+            "Puisqu'un chien dort, l'enfant lit le livre.",
+            "The child reads the book since a dog sleeps.",
+        ),
+        (
+            "en",
+            "Sobald der Hund läuft, liest das Kind das Buch.",
+            "The child reads the book as soon as the dog runs.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-82 living West & Central African Fulani, Kanuri & Chadic languages (820 built-ins!):
+    //    fub, ffm, fuc, fue, fuq, fuh, knc, kby, bwr, bol.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Bingfub janfub deftfub.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bingffm janffm deftffm.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bingfuc janfuc deftfuc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bingfue janfue deftfue.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bingfuq janfuq deftfuq.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bingfuh janfuh deftfuh.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Tadknc kitknc karaknc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Tadkby kitkby karakby.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bzybwr karabwr kakkabwr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Laabol karabol kitabol.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
