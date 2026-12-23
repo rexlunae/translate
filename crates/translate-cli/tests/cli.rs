@@ -10773,3 +10773,173 @@ fn control_verbs_begin_try_decide_and_wave73_730_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn which_determiner_questions_and_wave74_740_languages() {
+    // 1. Interrogative determiner `which <Noun>` (`uast:which_det`) across all
+    //    7 core languages for both subject and fronted-object questions.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "Which child reads the book?",
+            "Какой ребёнок читает книгу?",
+        ),
+        (
+            "de",
+            "Which child reads the book?",
+            "Welches Kind liest das Buch?",
+        ),
+        (
+            "fr",
+            "Which child reads the book?",
+            "Quel enfant lit le livre?",
+        ),
+        (
+            "es",
+            "Which child reads the book?",
+            "Qué niño lee el libro?",
+        ),
+        (
+            "eo",
+            "Which child reads the book?",
+            "Kiu infano legas la libron?",
+        ),
+        (
+            "ja",
+            "Which child reads the book?",
+            "どの子供が本を読むか？",
+        ),
+        ("ru", "Which house is big?", "Какой дом большой?"),
+        ("de", "Which house is big?", "Welches Haus ist groß?"),
+        ("fr", "Which house is big?", "Quelle maison est grande?"),
+        ("es", "Which house is big?", "Qué casa es grande?"),
+        ("eo", "Which house is big?", "Kiu domo estas granda?"),
+        ("ja", "Which house is big?", "どの家が大きいか？"),
+        (
+            "ru",
+            "Which book does the child read?",
+            "Какую книгу ребёнок читает?",
+        ),
+        (
+            "de",
+            "Which book does the child read?",
+            "Welches Buch liest das Kind?",
+        ),
+        (
+            "fr",
+            "Which book does the child read?",
+            "Quel livre lit l'enfant?",
+        ),
+        (
+            "es",
+            "Which book does the child read?",
+            "Qué libro lee el niño?",
+        ),
+        (
+            "eo",
+            "Which book does the child read?",
+            "Kiun libron la infano legas?",
+        ),
+        (
+            "ja",
+            "Which book does the child read?",
+            "子供がどの本を読むか？",
+        ),
+        (
+            "en",
+            "Какую книгу читает ребёнок?",
+            "Which book does child read?",
+        ),
+        (
+            "en",
+            "Welchen Hund sieht der Mann?",
+            "Which dog does the man see?",
+        ),
+        ("en", "¿Qué casa es grande?", "Which house is big?"),
+        (
+            "en",
+            "Kiun libron legas la infano?",
+            "Which book does the child read?",
+        ),
+        (
+            "en",
+            "子供がどの本を読むか。",
+            "Which book does child read?",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-74 living Niger-Congo Bantu, Grassfields & Kwa languages
+    //    (740 built-ins): cko, kpo, mbu, ksf, baf, ngn, nwe, eko, nnb, nym.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Backo kencko flucko.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Uvakpo xlakpo agbkpo.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwambu karmbu takmbu.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwaksf lanksf kalksf.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwabaf lanbaf kalbaf.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwangn tangn nwngn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwanwe tannwe nwnwe.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwaeko someko kiteko.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwannb somnnb kitnnb.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwanym somnym kitnym.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
