@@ -11268,3 +11268,149 @@ fn whose_determiner_and_wave76_760_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn collective_all_determiner_and_wave77_770_languages() {
+    // 1. Collective universal determiner `all <PluralNoun>` / predeterminer
+    //    `all the` / `tous les` / `todos los` (`uast:all_det`) across all 7
+    //    core languages (plus German predicative invariance & Spanish personal a).
+    for (lang, input, expected) in [
+        ("ru", "All houses are big.", "Все дома большие."),
+        ("de", "All houses are big.", "Alle Häuser sind groß."),
+        (
+            "fr",
+            "All houses are big.",
+            "Toutes les maisons sont grandes.",
+        ),
+        ("es", "All houses are big.", "Todas las casas son grandes."),
+        ("eo", "All houses are big.", "Ĉiuj domoj estas grandaj."),
+        ("ja", "All houses are big.", "全部の家が大きい。"),
+        (
+            "ru",
+            "All the children read the books.",
+            "Все дети читают книги.",
+        ),
+        (
+            "de",
+            "All the children read the books.",
+            "Alle Kinder lesen die Bücher.",
+        ),
+        (
+            "fr",
+            "All the children read the books.",
+            "Tous les enfants lisent les livres.",
+        ),
+        (
+            "es",
+            "All the children read the books.",
+            "Todos los niños leen los libros.",
+        ),
+        (
+            "eo",
+            "All the children read the books.",
+            "Ĉiuj infanoj legas la librojn.",
+        ),
+        (
+            "ja",
+            "All the children read the books.",
+            "全部の子供が本を読む。",
+        ),
+        ("ru", "The child sees all men.", "Ребёнок видит всех людей."),
+        (
+            "es",
+            "The child sees all men.",
+            "El niño ve a todos los hombres.",
+        ),
+        ("en", "Все дома большие.", "All houses are big."),
+        (
+            "de",
+            "Toutes les maisons sont grandes.",
+            "Alle Häuser sind groß.",
+        ),
+        (
+            "en",
+            "El niño ve a todos los hombres.",
+            "The child sees all the men.",
+        ),
+        (
+            "fr",
+            "全部の家が大きい。",
+            "Toutes les maisons sont grandes.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-77 living Austronesian & Formosan languages (770 built-ins):
+    //    gay, kvr, mkn, abs, xmm, nij, kxd, mhy, tay, pwn.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Anagay bacgay bukgay.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anakvr backvr bukkvr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anamkn bacmkn bukmkn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anaabs bacabs bukabs.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anaxmm bacxmm bukxmm.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ananij bacnij buknij.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anakxd backxd bukkxd.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Iamhy bacmhy bukmhy.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Laqtay lpugtay birtay.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Alakpwn venpwn sunpwn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
