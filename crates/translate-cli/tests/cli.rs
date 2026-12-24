@@ -728,7 +728,7 @@ fn russian_copular_negation_and_attached_korean_translate_end_to_end() {
         .write_stdin("아이가 책을 읽는다.")
         .assert()
         .success()
-        .stdout("Child read book.");
+        .stdout("Child reads book.");
 }
 
 #[test]
@@ -1289,4 +1289,351 @@ fn german_verb_first_english_copular_and_first_person_questions_translate_end_to
         .assert()
         .success()
         .stdout("Do I read book?");
+}
+
+#[test]
+fn subordinate_clauses_na_adj_predicates_additive_focus_and_bidirectional_quotes() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    // 1. Japanese causal subordinate clause, German verb-final subordinate
+    // clauses (both directions), and additive focus `も` <-> `also`.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読むから、家は大きい。")
+        .assert()
+        .success()
+        .stdout("House is big because child reads book.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Das Haus ist groß, weil der Hund den Mann sieht.")
+        .assert()
+        .success()
+        .stdout("The house is big because the dog sees the man.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house is big because the dog sees the man.")
+        .assert()
+        .success()
+        .stdout("Das Haus ist groß, weil der Hund den Mann sieht.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Weil der Hund den Mann sieht, sieht der Mann den Hund.")
+        .assert()
+        .success()
+        .stdout("The man sees the dog because the dog sees the man.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読んでいなかった。")
+        .assert()
+        .success()
+        .stdout("Child was not reading book.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("私も本を読む。")
+        .assert()
+        .success()
+        .stdout("I also read book.");
+
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("I also read the book.")
+        .assert()
+        .success()
+        .stdout("私も本を読む。");
+
+    // 2. Japanese `na`-adjective predicates (`静かだ`/`静かじゃない`/`静かではなかった`),
+    // leading English `Because ..., ...`, and bidirectional direct quotes via OMW packs.
+    let dir = TempDir::new().expect("temp dir");
+    let packs = dir.path().join("m7-packs");
+    std::fs::create_dir_all(&packs).expect("creates packs dir");
+
+    let mut ja_pack = LanguagePack::new(PackMetadata {
+        name: "OMW Ja M7 CLI".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: Some("Open Multilingual Wordnet".to_string()),
+    });
+    ja_pack
+        .import_omw_tab(
+            "01009240-v\tjpn:lemma\t言う\n\
+             01908923-a\tjpn:lemma\t静か\n",
+        )
+        .expect("imports ja omw");
+    ja_pack
+        .write_file(packs.join("ja-m7.json"))
+        .expect("writes ja pack");
+
+    let mut en_pack = LanguagePack::new(PackMetadata {
+        name: "OMW En M7 CLI".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "WordNet".to_string(),
+        source: Some("Princeton WordNet".to_string()),
+    });
+    en_pack
+        .import_omw_tab(
+            "01009240-v\teng:lemma\tsay\n\
+             01908923-a\teng:lemma\tquiet\n",
+        )
+        .expect("imports en omw");
+    en_pack
+        .import_unimorph(
+            "say\tsay\tV;NFIN\n\
+             say\tsays\tV;PRS;3;SG\n\
+             quiet\tquiet\tADJ\n",
+        )
+        .expect("imports en unimorph");
+    en_pack
+        .write_file(packs.join("en-m7.json"))
+        .expect("writes en pack");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("家は静かじゃない。")
+        .assert()
+        .success()
+        .stdout("House is not quiet.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("Because the house is quiet, the child reads the book.")
+        .assert()
+        .success()
+        .stdout("家が静かだから子供が本を読む。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The child says \"the house is quiet\".")
+        .assert()
+        .success()
+        .stdout("子供が「家が静かだ」と言う。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("Because the child says \"the house is quiet\", I read the book.")
+        .assert()
+        .success()
+        .stdout("子供が「家が静かだ」と言うから私が本を読む。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("家が静かなら、子供が本を読む。")
+        .assert()
+        .success()
+        .stdout("Child reads book if house is quiet.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The child reads the book if the house is quiet.")
+        .assert()
+        .success()
+        .stdout("家が静かなら子供が本を読む。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("I read if the house is quiet.")
+        .assert()
+        .success()
+        .stdout("家が静かなら私が読む。");
+}
+
+#[test]
+fn progressive_temporal_comitative_without_and_become_translate_end_to_end() {
+    use uast_grammar::{LanguagePack, PackMetadata};
+
+    // 1. Bidirectional English <-> Japanese progressive aspect (`be + V-ing` <-> `〜ている`).
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("The child is reading the book.")
+        .assert()
+        .success()
+        .stdout("子供が本を読んでいる。");
+
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("The child was not reading the book.")
+        .assert()
+        .success()
+        .stdout("子供が本を読んでいなかった。");
+
+    translate()
+        .args(["--lang", "ja"])
+        .write_stdin("Is the child reading the book?")
+        .assert()
+        .success()
+        .stdout("子供が本を読んでいるか？");
+
+    // 2. Pack-backed temporal `〜てから` <-> `after`, comitative `と` <-> `with`,
+    // negative converb `〜ずに` <-> `without V-ing`, and change-of-state `〜になる` <-> `become`/`werden`.
+    let dir = TempDir::new().expect("temp dir");
+    let packs = dir.path().join("m8-packs");
+    std::fs::create_dir_all(&packs).expect("creates packs dir");
+
+    let mut ja_pack = LanguagePack::new(PackMetadata {
+        name: "OMW Ja M8 CLI".to_string(),
+        language: "ja".parse().expect("ja tag"),
+        version: "0.1.0".to_string(),
+        license: "MIT".to_string(),
+        source: Some("Open Multilingual Wordnet".to_string()),
+    });
+    ja_pack
+        .import_omw_tab("01908923-a\tjpn:lemma\t静か\n")
+        .expect("imports ja omw");
+    ja_pack
+        .import_concept_tsv(
+            "見る\tuast:see\tVERB\n\
+             走る\tuast:run\tVERB\n\
+             犬\tuast:dog\tNOUN\n",
+        )
+        .expect("imports ja concepts");
+    ja_pack
+        .write_file(packs.join("ja-m8.json"))
+        .expect("writes ja pack");
+
+    let mut en_pack = LanguagePack::new(PackMetadata {
+        name: "OMW En M8 CLI".to_string(),
+        language: "en".parse().expect("en tag"),
+        version: "0.1.0".to_string(),
+        license: "WordNet".to_string(),
+        source: Some("Princeton WordNet".to_string()),
+    });
+    en_pack
+        .import_omw_tab("01908923-a\teng:lemma\tquiet\n")
+        .expect("imports en omw");
+    en_pack
+        .import_unimorph("quiet\tquiet\tADJ\n")
+        .expect("imports en unimorph");
+    en_pack
+        .write_file(packs.join("en-m8.json"))
+        .expect("writes en pack");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を読んでから、家は静かだ。")
+        .assert()
+        .success()
+        .stdout("House is quiet after child reads book.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("After the child reads the book, the house is quiet.")
+        .assert()
+        .success()
+        .stdout("子供が本を読んでから家が静かだ。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は犬と走る。")
+        .assert()
+        .success()
+        .stdout("Child runs with dog.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The child runs with the dog.")
+        .assert()
+        .success()
+        .stdout("子供が犬と走る。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("本を読まずに、子供は家を見る。")
+        .assert()
+        .success()
+        .stdout("Child sees house without reading book.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The child sees the house without reading the book.")
+        .assert()
+        .success()
+        .stdout("本を読まずに子供が家を見る。");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("家は静かになる。")
+        .assert()
+        .success()
+        .stdout("House becomes quiet.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The house became quiet.")
+        .assert()
+        .success()
+        .stdout("家が静かになった。");
+
+    // 3. Review-driven edge cases: sentence-initial subjectless `〜てから`,
+    // past matrix copula tense propagation, pronoun comitative case, and
+    // i-adjective `〜くなる` resultative change-of-state.
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("走ってから、子供は本を読む。")
+        .assert()
+        .success()
+        .stdout("Child reads book after running.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は家を見てから、家は静かだった。")
+        .assert()
+        .success()
+        .stdout("House was quiet after child saw house.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("子供は本を私と読む。")
+        .assert()
+        .success()
+        .stdout("Child reads book with me.");
+
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "ja"])
+        .write_stdin("The house becomes big.")
+        .assert()
+        .success()
+        .stdout("家が大きくなる。");
+
+    // Subjectless Japanese `〜てから` with a stative matrix clause must be
+    // refused rather than attributing the action to an inanimate matrix subject.
+    translate()
+        .env("TRANSLATE_PACK_DIR", &packs)
+        .args(["--lang", "en"])
+        .write_stdin("走ってから、家は静かだった。")
+        .assert()
+        .code(3)
+        .stdout("走ってから、家は静かだった。");
+
+    // German dative plural comitative agreement (`mit den Hunden`).
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The man sees the house with the dogs.")
+        .assert()
+        .success()
+        .stdout("Der Mann sieht das Haus mit den Hunden.");
 }
