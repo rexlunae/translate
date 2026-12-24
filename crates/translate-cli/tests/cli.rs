@@ -5640,7 +5640,7 @@ fn multiword_subordinators_and_wave29_290_world_languages() {
     // 2. Wave-29 world languages (290 built-ins, 45th & 46th scripts Runic & Glagolitic!):
     //    non, cu, yrk, sel, evn, lud, kpy, jam, mfe, crs.
     for (lang, input, expected) in [
-        ("non", "The house is not big.", "ᚼᚢᛋ ᛁᛦ ᛅᛁᚴᛁ ᛘᛁᚴᛁᛚ."),
+        ("non", "The house is not big.", "ᚼᚢᛋ ᛁᛦ ᛅᛁᚴᛁ ᛘᛁᚴᛁᛏ."),
         (
             "non",
             "The dog does not see the house.",
@@ -5685,6 +5685,130 @@ fn multiword_subordinators_and_wave29_290_world_languages() {
         ("Daag si yaad.", "Dog sees house."),
         ("Lisien gete lakaz.", "Dog sees house."),
         ("Lisyen vwar lakaz.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn before_until_and_wave30_300_world_languages() {
+    // 1. Temporal `before` (EN `before`, RU `до того как`, DE `bevor`, EO `antaŭ ol`)
+    //    and `until` (EN `until`, RU `пока ... не`, DE `bis`, ES `hasta que`, EO `ĝis`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child reads the book before the dog sees the house.",
+            "Ребёнок читает книгу, до того как собака видит дом.",
+        ),
+        (
+            "de",
+            "The child reads the book before the dog sees the house.",
+            "Das Kind liest das Buch, bevor der Hund das Haus sieht.",
+        ),
+        (
+            "eo",
+            "The child reads the book before the dog sees the house.",
+            "La infano legas la libron antaŭ ol la hundo vidas la domon.",
+        ),
+        (
+            "en",
+            "Ребёнок читает книгу, до того как собака видит дом.",
+            "Child reads book before dog sees house.",
+        ),
+        (
+            "en",
+            "Ребёнок читает книгу до того, как собака видит дом.",
+            "Child reads book before dog sees house.",
+        ),
+        (
+            "ru",
+            "The child reads the book until the dog sees the house.",
+            "Ребёнок читает книгу, пока собака не увидит дом.",
+        ),
+        (
+            "de",
+            "The child reads the book until the dog sees the house.",
+            "Das Kind liest das Buch, bis der Hund das Haus sieht.",
+        ),
+        (
+            "es",
+            "The child reads the book until the dog sees the house.",
+            "El niño lee el libro hasta que el perro ve la casa.",
+        ),
+        (
+            "eo",
+            "The child reads the book until the dog sees the house.",
+            "La infano legas la libron ĝis la hundo vidas la domon.",
+        ),
+        (
+            "en",
+            "Ребёнок читает книгу, пока собака не увидит дом.",
+            "Child reads book until dog sees house.",
+        ),
+        (
+            "en",
+            "Пока ребёнок не читает книгу, собака видит дом.",
+            "Dog sees house while child does not read book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-30 world languages (300 built-ins, 47th & 48th scripts Ogham & Old Persian!):
+    //    sga, peo, nso, hmn, guc, shp, mzn, glk, nio, eve.
+    for (lang, input, expected) in [
+        ("sga", "The house is not big.", "ᚅᚔ ᚔᚄ ᚈᚓᚉ ᚋᚐᚏ."),
+        ("sga", "The dog sees the house.", "ᚉᚔ ᚉᚒ ᚈᚓᚉ."),
+        ("peo", "The house is not big.", "𐎻𐎡𐎰 𐎴𐎡𐎹 𐎺𐏀𐎼𐎣."),
+        ("peo", "The dog sees the house.", "𐎿𐎱𐎣 𐎻𐎡𐎰𐎶 𐎺𐎡𐎴𐎫𐎡𐎹."),
+        ("nso", "The house is not big.", "Ngwako ga ke mogolo."),
+        ("hmn", "The house is not big.", "Tsev tsis loj."),
+        ("guc", "The house is not big.", "Miichi nnojo mülou."),
+        ("shp", "The house is not big.", "Shobo aniyama."),
+        ("mzn", "The house is not big.", "سره گت نیه."),
+        ("glk", "The house is not big.", "خؤنه پیلله نییه."),
+        (
+            "nio",
+            "The dog does not see the house.",
+            "Баӈ маам нинти кондю.",
+        ),
+        (
+            "eve",
+            "The dog does not see the house.",
+            "Ӈэн дюув эсни иттэ.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-30 languages (including Ogham & Old Persian!).
+    for (input, expected) in [
+        ("ᚉᚔ ᚉᚒ ᚈᚓᚉ.", "Dog sees house."),
+        ("𐎿𐎱𐎣 𐎻𐎡𐎰𐎶 𐎺𐎡𐎴𐎫𐎡𐎹.", "Dog sees house."),
+        ("𐎿𐎱𐎣\u{103D0}𐎻𐎡𐎰𐎶\u{103D0}𐎺𐎡𐎴𐎫𐎡𐎹.", "Dog sees house."),
+        ("Mpša bona ngwako.", "Dog sees house."),
+        ("Dev pom tsev.", "Dog sees house."),
+        ("Erü erüin miichi.", "Dog sees house."),
+        ("Ochiti shobo oinai.", "Dog sees house."),
+        ("اسبه سره وینه.", "Dog sees house."),
+        ("سگ خؤنه دینه.", "Dog sees house."),
+        ("Баӈ маам кондютю.", "Dog sees house."),
+        ("Ӈэн дюув иттэн.", "Dog sees house."),
     ] {
         translate()
             .args(["--lang", "en"])
