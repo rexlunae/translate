@@ -6636,3 +6636,85 @@ fn take_make_come_and_wave38_380_languages_105_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn nature_core_and_wave39_390_languages_115_scripts() {
+    // 1. Seven-language `sun`/`moon`/`tree`/`river`/`warm`/`cold` (Russian irregular
+    //    plural `дерево` -> `деревья`, comparatives `теплее`/`wärmer`, French
+    //    `l'arbre`, and Japanese past i-adjective `冷たかった`).
+    for (lang, input, expected) in [
+        ("ru", "The sun is warm.", "Солнце тёплое."),
+        ("de", "The sun is warm.", "Die Sonne ist warm."),
+        ("fr", "The sun is warm.", "Le soleil est chaud."),
+        ("es", "The sun is warm.", "El sol es cálido."),
+        ("eo", "The sun is warm.", "La suno estas varma."),
+        ("ja", "The sun is warm.", "太陽が暖かい。"),
+        ("ru", "The river is cold.", "Река холодная."),
+        ("ja", "The river is cold.", "川が冷たい。"),
+        (
+            "ru",
+            "The sun is warmer than the moon.",
+            "Солнце теплее луны.",
+        ),
+        (
+            "de",
+            "The sun is warmer than the moon.",
+            "Die Sonne ist wärmer als der Mond.",
+        ),
+        ("fr", "The child sees the tree.", "L'enfant voit l'arbre."),
+        ("ru", "The trees are big.", "Деревья большие."),
+        ("en", "Деревья большие.", "Trees are big."),
+        ("en", "川は冷たかった。", "River was cold."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-39 world languages (390 built-ins across 115 distinct world scripts —
+    //    Chorasmian, Marchen, Khitan Small Script, Pahawh Hmong, Nyiakeng Puachue
+    //    Hmong, Pau Cin Hau, Miao/Pollard, Old Uyghur, Toto, Tangsa).
+    for (lang, input, expected) in [
+        ("xco", "The house is not big.", "𐾰𐾱𐾲 𐾲𐾵 𐾳𐾴𐾵."),
+        ("xzh", "The house is not big.", "𑱲𑱳𑱴 𑲍𑲎 𑱵𑱶𑱷."),
+        ("zkt", "The house is not big.", "𘬀 𘬁 𘬉."),
+        ("mww", "The house is not big.", "𖬀𖬁𖬂 𖬛𖬜 𖬃𖬄𖬅."),
+        ("hnj", "The house is not big.", "𞄀𞄁𞄂 𞄛𞄜 𞄃𞄄𞄅."),
+        ("ctd", "The house is not big.", "𑫀𑫁𑫂 𑫃𑫄𑫅 𑫛𑫜."),
+        ("hmd", "The house is not big.", "𖼀𖼁𖼂 𖼛𖼜 𖼃𖼄𖼅."),
+        ("oui", "The house is not big.", "𐽰𐽱𐽲 𐽳𐽴𐽵 𐽹𐽼."),
+        ("txo", "The house is not big.", "𞊐𞊑𞊒 𞊓𞊔𞊕 𞊫𞊬."),
+        ("nst", "The house is not big.", "𖩰𖩱𖩲 𖩳𖩴𖩵 𖪋𖪌."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-39 languages & 10 new Unicode scripts.
+    for (input, expected) in [
+        ("𐾹𐾺𐾻 𐾰𐾱𐾲 𐾰𐾳𐾶.", "Dog sees house."),
+        ("𑱻𑱼𑱽 𑱲𑱳𑱴 𑲇𑲈𑲉.", "Dog sees house."),
+        ("𘬃 𘬀 𘬇.", "Dog sees house."),
+        ("𖬉𖬊𖬋 𖬕𖬖𖬗 𖬀𖬁𖬂.", "Dog sees house."),
+        ("𞄉𞄊𞄋 𞄕𞄖𞄗 𞄀𞄁𞄂.", "Dog sees house."),
+        ("𑫉𑫊𑫋 𑫀𑫁𑫂 𑫕𑫖𑫗.", "Dog sees house."),
+        ("𖼉𖼊𖼋 𖼕𖼖𖼗 𖼀𖼁𖼂.", "Dog sees house."),
+        ("𐽹𐽺𐽻 𐽰𐽱𐽲 𐽱𐽴𐽷.", "Dog sees house."),
+        ("𞊙𞊚𞊛 𞊐𞊑𞊒 𞊥𞊦𞊧.", "Dog sees house."),
+        ("𖩹𖩺𖩻 𖩰𖩱𖩲 𖪅𖪆𖪇.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
