@@ -119,11 +119,9 @@ fn an_explicit_russian_source_translates_a_supported_single_word() {
         [("дом", "casa")],
     ));
     let text = "Дом.";
-    assert!(
-        reader
-            .detect(text)
-            .is_some_and(|language| language.language().as_str() == "ru")
-    );
+    // "Дом." is shared identically by Russian and Belarusian, so detection
+    // keeps uncertainty explicit and relies on the caller's explicit `--from ru`.
+    assert!(reader.detect(text).is_none());
     let output = translate::File::translate_named_bytes(
         "notes.txt",
         text.as_bytes(),

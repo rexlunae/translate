@@ -12,11 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #468 (Milestone 15, stacked on #467: relative
-# clauses, bidirectional analytic/synthetic passive voice, and 10 Wave-5
-# profiles: ka, hy, kk, uz, sl, lv, is, cy, eo, af — 50 built-in languages)
+# Pinned to rexlunae/uast PR #472 (Milestone 17, stacked on #470: perfect
+# aspect & pluperfect <-> Russian perfective past, synthetic <-> analytic
+# superlatives including agreeing Russian самый & French la plus, and 10 Wave-7
+# profiles: gu, pa, ml, kn, ne, si, my, km, lo, ha — 70 built-in languages)
 # until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "f98b277", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "f5ba354", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
