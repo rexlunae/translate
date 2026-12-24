@@ -12,11 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#534 (ecc3ca05 on v0.1.5: 7-language ditransitives
-# give/send including Japanese あげる/送る, nature/botany/bird core + 7-language
-# white, and 10 Wave-53 living languages: mdh, mrw, tsg, gor, nia, tzo, tzh,
-# mam, kek, cak — 530 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ecc3ca05", default-features = false, features = [
+# Pinned to rexlunae/uast#536 (66c08d6b on v0.1.5: 7-language negative-concord
+# never unifying never / никогда не / nie / ne ... jamais / nunca / neniam /
+# 決して ... ない, temporal/aspectual adverbs, and 10 Wave-55 living languages:
+# akl, kjb, ixl, poh, jac, bew, quy, qvi, bzd, jiv — 550 built-in languages)
+# until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "66c08d6b", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
