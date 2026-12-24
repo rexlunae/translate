@@ -7721,3 +7721,215 @@ fn spatial_prepositions_and_wave49_490_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn nominal_genitive_allative_and_wave50_500_languages() {
+    // 1. 7-language nominal genitive (`Nmod` / `uast:of`), Japanese allative
+    //    `へ` + `行く`, German `zu`, and castle/fauna core.
+    for (lang, input, expected) in [
+        ("ru", "The dog of the child runs.", "Собака ребёнка бежит."),
+        (
+            "de",
+            "The dog of the child runs.",
+            "Der Hund von dem Kind läuft.",
+        ),
+        (
+            "fr",
+            "The dog of the child runs.",
+            "Le chien de l'enfant court.",
+        ),
+        (
+            "es",
+            "The dog of the child runs.",
+            "El perro del niño corre.",
+        ),
+        (
+            "eo",
+            "The dog of the child runs.",
+            "La hundo de la infano kuras.",
+        ),
+        ("ja", "The dog of the child runs.", "子供の犬が走る。"),
+        ("en", "Собака ребёнка бежит.", "Dog of child runs."),
+        ("ja", "Собака ребёнка бежит.", "子供の犬が走る。"),
+        ("ru", "子供の犬が走る。", "Собака ребёнка бежит."),
+        ("en", "子供の犬が走る。", "Dog of child runs."),
+        ("ja", "The dog goes to the house.", "犬が家へ行く。"),
+        ("ja", "The dog went to the castle.", "犬が城へ行った。"),
+        ("ru", "犬が家へ行く。", "Собака идёт к дому."),
+        ("de", "犬が家へ行く。", "Hund geht zu Haus."),
+        ("fr", "犬が家へ行く。", "Chien va à maison."),
+        ("es", "犬が家へ行く。", "Perro va a casa."),
+        ("eo", "犬が家へ行く。", "Hundo iras al domo."),
+        ("ja", "The horse is in the castle.", "馬が城にいる。"),
+        ("ja", "The apple is in the room.", "りんごが部屋にある。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-50 major living world languages (500 BUILT-IN LANGUAGES!):
+    //    bs, pnb, rwr, kru, gon, dag, bin, xog, loz, ksw.
+    for (lang, input, expected) in [
+        ("bs", "The house is not big.", "Čardak nijesu golem."),
+        ("pnb", "The house is not big.", "کوٹھا نئیں وڈا."),
+        ("rwr", "The house is not big.", "हवेळो कोनिस मोटोड़ो."),
+        ("kru", "The house is not big.", "एड़पा मल्ला कोहा."),
+        ("gon", "The house is not big.", "लोन हिल्ले पेरू."),
+        ("dag", "The house is not big.", "Yili pala titali."),
+        ("bin", "The house is not big.", "Ọwa iima okpolo."),
+        ("xog", "The house is not big.", "Endhu tiyali nenhe."),
+        ("loz", "The house is not big.", "Nduloz hasi tuna."),
+        ("ksw", "The house is not big.", "ဟံၣ်တမ့ၢ်ဘၣ်ဖးဒိၣ်."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-50 living languages.
+    for (input, expected) in [
+        ("Pasče ugleda čardak.", "Dog sees house."),
+        ("کتورہ کوٹھا ویکھدا.", "Dog sees house."),
+        ("गंडको हवेळो जोवैस.", "Dog sees house."),
+        ("अल्ला एड़पा एरी.", "Dog sees house."),
+        ("नैय लोन हुड़तां.", "Dog sees house."),
+        ("Bahi nyari yili.", "Dog sees house."),
+        ("Ekita miẹn ọwa.", "Dog sees house."),
+        ("Embwae abonera endhu.", "Dog sees house."),
+        ("Nja ubona nduloz.", "Dog sees house."),
+        ("ထွံၣ်ထံၣ်ဟံၣ်.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn existential_there_is_and_wave51_510_languages() {
+    // 1. 7-language existential clauses (`uast:exist`) & food/town core.
+    for (lang, input, expected) in [
+        ("ru", "There is a dog in the garden.", "В саду есть собака."),
+        (
+            "de",
+            "There is a dog in the garden.",
+            "Es gibt einen Hund im Garten.",
+        ),
+        (
+            "fr",
+            "There is a dog in the garden.",
+            "Il y a un chien dans le jardin.",
+        ),
+        (
+            "es",
+            "There is a dog in the garden.",
+            "Hay un perro en el jardín.",
+        ),
+        (
+            "eo",
+            "There is a dog in the garden.",
+            "Estas hundo en la ĝardeno.",
+        ),
+        ("ja", "There is a dog in the garden.", "庭に犬がいる。"),
+        (
+            "ru",
+            "There was a book in the room.",
+            "В комнате была книга.",
+        ),
+        ("ja", "There was a book in the room.", "部屋に本があった。"),
+        (
+            "ru",
+            "There is not a dog in the garden.",
+            "В саду нет собаки.",
+        ),
+        (
+            "ja",
+            "There is not a dog in the garden.",
+            "庭に犬がいない。",
+        ),
+        ("en", "В саду есть собака.", "There is dog in garden."),
+        (
+            "en",
+            "Es gibt einen Hund im Garten.",
+            "There is a dog in the garden.",
+        ),
+        (
+            "en",
+            "Il y a un chien dans le jardin.",
+            "There is a dog in the garden.",
+        ),
+        (
+            "en",
+            "Hay un perro en el jardín.",
+            "There is a dog in the garden.",
+        ),
+        ("en", "庭に犬がいる。", "There is dog in garden."),
+        ("ru", "庭に犬がいる。", "В саду есть собака."),
+        (
+            "fr",
+            "There is a boat on the river.",
+            "Il y a un bateau sur la rivière.",
+        ),
+        ("ja", "There is cheese in the shop.", "店にチーズがある。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-51 major living world languages (510 built-in languages):
+    //    toi, nyo, mas, gaa, kac, brx, grt, trp, cnh, ndc.
+    for (lang, input, expected) in [
+        ("toi", "The house is not big.", "Ŋanda takwe mpati."),
+        ("nyo", "The house is not big.", "Enjuu tirii nkooto."),
+        ("mas", "The house is not big.", "Enkaji mme sapuk."),
+        ("gaa", "The house is not big.", "Shia jeee agbo."),
+        ("kac", "The house is not big.", "Nta nrai kaba."),
+        ("brx", "The house is not big.", "नख नङा गेदेर."),
+        ("grt", "The house is not big.", "Nok dongja dalgipa."),
+        ("trp", "The house is not big.", "Noktrp yaak kotora."),
+        ("cnh", "The house is not big.", "Innpi losi ngan."),
+        ("ndc", "The house is not big.", "Mhatso asina guru."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-51 living languages.
+    for (input, expected) in [
+        ("Mubwa ulabona ŋanda.", "Dog sees house."),
+        ("Embwaa narora enjuu.", "Dog sees house."),
+        ("Oldia edol enkaji.", "Dog sees house."),
+        ("Gbee enaa shia.", "Dog sees house."),
+        ("Gwi nta muai.", "Dog sees house."),
+        ("सैमा नख नुयो.", "Dog sees house."),
+        ("Achak nok nika.", "Dog sees house."),
+        ("Sui noktrp nugwi.", "Dog sees house."),
+        ("Uico innpi hmuh.", "Dog sees house."),
+        ("Imbwao unoona mhatso.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}

@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#530 (7820641a on v0.1.5: spatial prepositions
-# under/behind/between across EN/RU/DE/FR/ES/EO, colors & materials core, and
-# 10 Wave-49 living languages: tw, fuv, bci, lua, vmw, yao, kln, bgq, mup, bhb
-# — 490 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7820641a", default-features = false, features = [
+# Pinned to rexlunae/uast#532 (1d36bea3 on v0.1.5: 7-language existential
+# clauses uast:exist, food/town core, French sur, and 10 Wave-51 living
+# languages: toi, nyo, mas, gaa, kac, brx, grt, trp, cnh, ndc — 510 built-in
+# languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "1d36bea3", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
