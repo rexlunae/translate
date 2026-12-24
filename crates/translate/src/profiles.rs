@@ -56,14 +56,15 @@ mod tests {
 
     #[test]
     fn uast_profiles_builtin_languages_for_this_translator() {
-        assert_eq!(languages().len(), 90);
+        assert_eq!(languages().len(), 100);
         for code in [
             "ru", "fr", "ca", "pt", "ro", "nl", "af", "sv", "nb", "da", "is", "cy", "ga", "eu",
             "pl", "cs", "sk", "sl", "hr", "sr", "bg", "mk", "uk", "be", "lt", "lv", "sq", "el",
-            "hy", "ka", "fi", "et", "hu", "tr", "az", "kk", "ky", "uz", "mn", "hi", "mr", "gu",
-            "pa", "ne", "or", "ur", "bn", "si", "ta", "te", "ml", "kn", "fa", "tg", "ps", "ku",
-            "he", "am", "so", "my", "th", "lo", "km", "vi", "ms", "tl", "ceb", "jv", "su", "mg",
-            "mi", "qu", "gn", "ht", "ha", "yo", "ig", "zu", "rw", "sn", "eo",
+            "hy", "ka", "fi", "et", "hu", "tr", "az", "kk", "ky", "uz", "tk", "tt", "mn", "hi",
+            "mr", "gu", "pa", "ne", "or", "ur", "bn", "si", "ta", "te", "ml", "kn", "fa", "tg",
+            "ps", "ku", "mt", "he", "am", "so", "om", "my", "th", "lo", "km", "vi", "ms", "tl",
+            "ceb", "jv", "su", "mg", "mi", "sm", "to", "fj", "qu", "gn", "ht", "ha", "yo", "ig",
+            "wo", "zu", "rw", "sn", "ny", "ln", "eo",
         ] {
             assert!(of(&language(code)).is_some(), "missing profile for {code}");
         }

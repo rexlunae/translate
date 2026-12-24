@@ -17,7 +17,7 @@ translate = { path = "crates/translate", version = "0.1.0" }
 # Principle A/B binding, VOS support, and 10 Wave-9 profiles: jv, su, mg, mi,
 # qu, gn, ht, rw, sn, ku — 90 built-in languages)
 # until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "bc4acec", default-features = false, features = [
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7d47e7d", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
