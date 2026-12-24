@@ -12,13 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#563 (2bb189bb on v0.1.5: relational & spatial
-# case-governing prepositions `instead of` (`uast:instead_of`), `except`
-# (`uast:except`), and `near` (`uast:near`) across EN/RU/DE/FR/ES/EO with
-# bidirectional French multiword `... du`/`... des` contraction/splitting, plus
-# 10 Wave-81 South Asian Indo-Aryan, Dravidian & Munda languages: sck, hoj, gbl,
-# vas, dub, bfz, kfc, kfb, pci, pcj — 810 built-in languages!) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "2bb189bb", default-features = false, features = [
+# Pinned to rexlunae/uast#564 (16b5bb86 on v0.1.5: adverbial subordinators
+# `as soon as` (`uast:as_soon_as`) and causal `since` (`uast:since_reason`)
+# across EN/RU/DE/FR/ES/EO with bidirectional French `puisque`/`puisqu'`
+# elision including fronted clauses, plus 10 Wave-82 West & Central African
+# Fulani, Kanuri & Chadic languages: fub, ffm, fuc, fue, fuq, fuh, knc, kby,
+# bwr, bol — 820 built-in languages!) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "16b5bb86", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
