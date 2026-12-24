@@ -12,12 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#551 (ece31a0b on v0.1.5: negative indefinite pronouns
-# nobody/nothing with 4-way negative concord across all 7 core languages,
-# inherent pronoun gender stripping for non-personal PronType, and 10 Wave-69
-# Iranian, Turkic & Mongolic SOV languages: lrc, bqi, luz, tly, haz, qxq, slr,
-# sce, mjg, dta — 690 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ece31a0b", default-features = false, features = [
+# Pinned to rexlunae/uast#552 (bcd08184 on v0.1.5: deictic/indefinite/universal/
+# negative-concord place adverbs here/somewhere/everywhere/nowhere across all 7
+# core languages, multiword Adv recombination, German AdvType=Loc Mittelfeld
+# placement, and 10 Wave-70 Caucasian/Uralic/Chukotko-Kamchatkan/Tungusic
+# languages: kbd, rut, tkr, vro, sjd, sje, kpv, itl, gld, ulc — 700 built-in
+# languages!) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "bcd08184", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

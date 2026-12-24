@@ -10161,3 +10161,145 @@ fn negative_indefinites_concord_and_wave69_690_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn locative_indefinites_nowhere_and_wave70_700_languages() {
+    // 1. Deictic, indefinite, universal & negative-concord place adverbs
+    //    (`here`, `somewhere`, `everywhere`, `nowhere`) across all 7 core
+    //    languages, including multiword Adv recombination and 4-way negative
+    //    concord (`нигде ... не`, `ne ... nulle part`, `no ... en ninguna parte`,
+    //    `どこにも ... ない`).
+    for (lang, input, expected) in [
+        ("ru", "The dog sleeps here.", "Собака здесь спит."),
+        ("de", "The dog sleeps here.", "Der Hund schläft hier."),
+        ("eo", "The dog sleeps here.", "La hundo dormas ĉi tie."),
+        ("ja", "The dog sleeps here.", "犬がここに寝る。"),
+        ("ru", "The dog sleeps somewhere.", "Собака где-то спит."),
+        (
+            "fr",
+            "The dog sleeps somewhere.",
+            "Le chien dort quelque part.",
+        ),
+        (
+            "es",
+            "The dog sleeps somewhere.",
+            "El perro duerme en alguna parte.",
+        ),
+        (
+            "de",
+            "The child sees the dog everywhere.",
+            "Das Kind sieht den Hund überall.",
+        ),
+        (
+            "es",
+            "The child sees the dog everywhere.",
+            "El niño ve el perro en todas partes.",
+        ),
+        (
+            "ja",
+            "The child sees the dog everywhere.",
+            "子供が犬をどこでも見る。",
+        ),
+        ("ru", "The dog sleeps nowhere.", "Собака нигде не спит."),
+        (
+            "de",
+            "The dog sleeps nowhere.",
+            "Der Hund schläft nirgendwo.",
+        ),
+        (
+            "fr",
+            "The dog sleeps nowhere.",
+            "Le chien ne dort nulle part.",
+        ),
+        (
+            "es",
+            "The dog sleeps nowhere.",
+            "El perro no duerme en ninguna parte.",
+        ),
+        ("eo", "The dog sleeps nowhere.", "La hundo dormas nenie."),
+        ("ja", "The dog sleeps nowhere.", "犬がどこにも寝ない。"),
+        ("en", "Собака нигде не спит.", "Dog sleeps nowhere."),
+        (
+            "en",
+            "El perro no duerme en ninguna parte.",
+            "The dog sleeps nowhere.",
+        ),
+        ("ru", "犬がどこにも寝ない。", "Собака нигде не спит."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-70 living Caucasian, Uralic, Chukotko-Kamchatkan & Tungusic
+    //    languages (**700 built-in languages!**):
+    //    kbd, rut, tkr, vro, sjd, sje, kpv, itl, gld, ulc.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Sabikbd txilkbd jedzekbd.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Duxrut kitabrut xalxrut.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Usagtkr kitabtkr oxutkr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Latsvro lugvro raamatvro.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Parrnsjd lokksjd knigasjd.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Manasje lohkosje girjesje.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kagakpv lydkpv nebkpv.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pecitl kalitl xalitl.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Piktegld bitxegld xolagld.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pikteulc bitxeulc xolaulc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
