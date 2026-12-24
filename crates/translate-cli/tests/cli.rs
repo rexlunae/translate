@@ -3542,3 +3542,361 @@ fn oblique_numerals_necessity_modals_and_100_languages_translate_end_to_end() {
         .success()
         .stdout("The dog sees the house.");
 }
+
+#[test]
+fn conditional_mood_and_wave11_110_languages_translate_end_to_end() {
+    // 1. Conditional mood (`Mood=Cnd`) across EN/RU/DE/FR/ES/EO.
+    for (lang, expected) in [
+        ("ru", "Собака видела бы дом."),
+        ("de", "Der Hund würde das Haus sehen."),
+        ("fr", "Le chien verrait la maison."),
+        ("es", "El perro vería la casa."),
+        ("eo", "La hundo vidus la domon."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin("The dog would see the house.")
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The house would not be big.")
+        .assert()
+        .success()
+        .stdout("Дом не был бы большой.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The house would be big.")
+        .assert()
+        .success()
+        .stdout("Das Haus wäre groß.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака видела бы дом.")
+        .assert()
+        .success()
+        .stdout("Dog would see house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Le chien ne verrait pas la maison.")
+        .assert()
+        .success()
+        .stdout("The dog would not see the house.");
+
+    // 2. Wave-11 world languages (110 built-ins!): sc, fy, fo, oc, br, ba, cv, lg, kl, ay.
+    for (lang, input, expected) in [
+        ("sc", "The dog sees the house.", "Su cane bidet sa domo."),
+        ("fy", "The dog sees the house.", "De hûn sjocht it hûs."),
+        ("fo", "The house is not big.", "Hús er ikki stórt."),
+        ("oc", "The dog sees the house.", "Lo can vei l'ostal."),
+        ("br", "The house is not big.", "Ti n'eo ket bras."),
+        ("ba", "The dog sees the house.", "Эт өйҙө күрә."),
+        ("cv", "The house is not big.", "Пӳрт пысӑк мар."),
+        (
+            "lg",
+            "The dog sees the big house.",
+            "Embwa eraba ennyumba nnene.",
+        ),
+        (
+            "kl",
+            "The dog does not see the house.",
+            "Qimmip illu takunngilaa.",
+        ),
+        ("ay", "The dog sees the house.", "Anu uta uñji."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Bashkir (`ba`), Chuvash (`cv`), Kalaallisut (`kl`), and Aymara (`ay`).
+    for (input, expected) in [
+        ("Эт өйҙө күрә.", "Dog sees house."),
+        ("Пӳрт пысӑк мар.", "House is not big."),
+        ("Qimmip illu takunngilaa.", "Dog does not see house."),
+        ("Anu uta uñji.", "Dog sees house."),
+        (
+            "Le chien verrait la maison ?",
+            "Would the dog see the house?",
+        ),
+        ("Le livre serait lu.", "The book would be read."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn if_clauses_russian_dative_modals_and_wave12_120_languages_translate_end_to_end() {
+    // 1. Cross-lingual conditional `if`-clauses (indicative & counterfactual `если бы`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog sees the house if the child reads the book.",
+            "Собака видит дом, если ребёнок читает книгу.",
+        ),
+        (
+            "eo",
+            "Если бы ребёнок читал книгу, собака видела бы дом.",
+            "Hundo vidus domon se infano legus libron.",
+        ),
+        (
+            "ru",
+            "Falls das Haus groß wäre, würde der Hund das Haus sehen.",
+            "Собака видела бы дом, если бы дом был большой.",
+        ),
+        (
+            "en",
+            "Falls das Kind das Buch liest, wird der Hund das Haus sehen.",
+            "The dog will see the house if the child reads the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Russian impersonal dative-experiencer modals (`можно`, `нельзя`, `нужно`, `не нужно`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog may see the house.",
+            "Собаке можно видеть дом.",
+        ),
+        (
+            "ru",
+            "Der Hund muss das Haus nicht sehen.",
+            "Собаке не нужно видеть дом.",
+        ),
+        ("en", "Собаке нельзя видеть дом.", "Dog must not see house."),
+        (
+            "de",
+            "Собаке нельзя видеть дом.",
+            "Hund darf Haus nicht sehen.",
+        ),
+        ("en", "Ребёнку нужно читать книгу.", "Child must read book."),
+        ("en", "Собаке нужно быть большой.", "Dog must be big."),
+        (
+            "de",
+            "Собаке не нужно видеть дом.",
+            "Hund muss Haus nicht sehen.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Wave-12 world languages (120 built-ins!): gd, gl, se, kab, ki, ak, ee, sah, os, yi.
+    for (lang, input, expected) in [
+        ("gd", "The house is not big.", "Chan eil an taigh mòr."),
+        ("gl", "The dog sees the house.", "O can ve a casa."),
+        ("se", "The dog sees the house.", "Beana oaidná viesu."),
+        ("kab", "The dog sees the house.", "Aqjun yettwali axxam."),
+        ("ki", "The dog sees the house.", "Ngui yonaga nyũmba."),
+        ("ak", "The dog does not see the house.", "Ɔkraman nhu ofie."),
+        ("ee", "The dog sees the house.", "Avu la kpɔa aƒe la."),
+        (
+            "sah",
+            "The dog does not see the house.",
+            "Ыт дьиэни көрбөт.",
+        ),
+        ("os", "The house is not big.", "Хӕдзар стыр нӕу."),
+        (
+            "yi",
+            "The dog does not see the house.",
+            "דער הונט זעט נישט דאָס הויז.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection across Wave-12 languages.
+    for (input, expected) in [
+        (
+            "Chan fhaic an cù an taigh.",
+            "The dog does not see the house.",
+        ),
+        ("Aqjun yettwali axxam.", "Dog sees house."),
+        ("Ыт дьиэни көрбөт.", "Dog does not see house."),
+        ("Хӕдзар стыр нӕу.", "House is not big."),
+        ("דער הונט זעט דאָס הויז.", "The dog sees the house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn want_reflexive_verbs_and_wave13_130_languages_translate_end_to_end() {
+    // 1. Desiderative control verb `want` with infinitival & nominal complements across EN/RU/DE/FR/ES/EO.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog wants to see the house.",
+            "Собака хочет видеть дом.",
+        ),
+        (
+            "de",
+            "The dog wants to see the house.",
+            "Der Hund will das Haus sehen.",
+        ),
+        (
+            "fr",
+            "The dog does not want to see the house.",
+            "Le chien ne veut pas voir la maison.",
+        ),
+        (
+            "es",
+            "The dog wanted to see the house.",
+            "El perro quería ver la casa.",
+        ),
+        (
+            "eo",
+            "The child wants the book.",
+            "La infano volas la libron.",
+        ),
+        (
+            "en",
+            "Will der Hund das Haus sehen?",
+            "Does the dog want to see the house?",
+        ),
+        ("en", "Le chien veut nous voir.", "The dog wants to see us."),
+        (
+            "ru",
+            "The dog wants to be in the house.",
+            "Собака хочет быть в доме.",
+        ),
+        ("en", "Собака хочет быть в доме.", "Dog wants to be in house."),
+        (
+            "en",
+            "Собака хочет не видеть дом.",
+            "Dog wants not to see house.",
+        ),
+        (
+            "en",
+            "Der Mann will dem Kind das Buch geben.",
+            "The man wants to give the child the book.",
+        ),
+        ("en", "Je veux me voir.", "I want to see myself."),
+        ("es", "The dog wants to see me.", "El perro quiere verme."),
+        (
+            "en",
+            "El niño quiere darme el libro.",
+            "The child wants to give me the book.",
+        ),
+        (
+            "en",
+            "El perro quiere estar en la casa.",
+            "The dog wants to be in the house.",
+        ),
+        (
+            "en",
+            "Der Hund will im Haus sein.",
+            "The dog wants to be in the house.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Russian genitive-governing `бояться` and intransitive `-ся`/`-сь` middle verbs.
+    for (lang, input, expected) in [
+        ("ru", "The child fears the dog.", "Ребёнок боится собаки."),
+        (
+            "ru",
+            "The dog fears five houses.",
+            "Собака боится пяти домов.",
+        ),
+        ("en", "Собака боится дома.", "Dog fears house."),
+        ("de", "Собака боится дома.", "Hund fürchtet Haus."),
+        ("ru", "The child laughs.", "Ребёнок смеётся."),
+        ("en", "Я учусь.", "I learn."),
+        ("ru", "The dog learned.", "Собака училась."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Wave-13 world languages (130 built-ins!): rm, co, gv, kw, chm, udm, kv, bua, ff, nah.
+    for (lang, input, expected) in [
+        ("rm", "The dog sees the house.", "Il chaun vesa la chasa."),
+        ("co", "The house is not big.", "A casa ùn hè grande."),
+        (
+            "gv",
+            "The dog did not see the house.",
+            "Cha vaik yn moddey yn thie.",
+        ),
+        (
+            "gv",
+            "The dog will see the house.",
+            "Hee yn moddey yn thie.",
+        ),
+        ("kw", "The house is not big.", "An chi nyns yw bras."),
+        ("chm", "The dog sees the house.", "Пий пӧртым ужеш."),
+        ("udm", "The dog sees the house.", "Пуны коркаез адӟе."),
+        ("kv", "The dog sees the house.", "Пон аддзӧ керка."),
+        ("bua", "The dog sees the house.", "Нохой гэр харана."),
+        ("ff", "The dog sees the house.", "Rawaandu yiyata suudu."),
+        ("nah", "The dog sees the house.", "Chichi kitta kalli."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection across Wave-13 languages.
+    for (input, expected) in [
+        ("Cha nel yn thie mooar.", "The house is not big."),
+        ("Пий пӧртым ужеш.", "Dog sees house."),
+        ("Пуны коркаез адӟе.", "Dog sees house."),
+        ("Нохой гэр харана.", "Dog sees house."),
+        ("Chichi kitta kalli.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
