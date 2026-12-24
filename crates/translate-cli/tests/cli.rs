@@ -6251,3 +6251,102 @@ fn eat_drink_sleep_and_wave34_340_languages_70_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn purpose_clauses_and_wave35_350_languages_76_scripts() {
+    // 1. Purpose infinitival clauses (`in order to` / `чтобы` / `um ... zu` /
+    //    `pour` / `para` / `por`) — trailing & fronted across 6 core languages.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child opens the door in order to see the dog.",
+            "Ребёнок открывает дверь, чтобы видеть собаку.",
+        ),
+        (
+            "de",
+            "The child opens the door in order to see the dog.",
+            "Das Kind öffnet die Tür, um den Hund zu sehen.",
+        ),
+        (
+            "fr",
+            "The child opens the door in order to see the dog.",
+            "L'enfant ouvre la porte pour voir le chien.",
+        ),
+        (
+            "es",
+            "The child opens the door in order to see the dog.",
+            "El niño abre la puerta para ver el perro.",
+        ),
+        (
+            "eo",
+            "The child opens the door in order to see the dog.",
+            "La infano malfermas la pordon por vidi la hundon.",
+        ),
+        (
+            "en",
+            "Um das Buch zu lesen, öffnet das Kind die Tür.",
+            "The child opens the door in order to read the book.",
+        ),
+        (
+            "en",
+            "Чтобы читать книгу, ребёнок открывает дверь.",
+            "Child opens door in order to read book.",
+        ),
+        (
+            "de",
+            "The dog goes into the house in order to sleep.",
+            "Der Hund geht in das Haus, um zu schlafen.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-35 world languages (350 built-ins across 76 distinct world scripts —
+    //    Hanifi Rohingya, Chakma, Mro, Ugaritic, Old Italic, Old South Arabian +
+    //    Serer, Wolaytta, Kosraean, Yapese).
+    for (lang, input, expected) in [
+        ("rhg", "The house is not big.", "𐴒𐴡𐴌 𐴕𐴡 𐴋𐴝𐴣𐴍𐴡𐴌."),
+        ("ccp", "The house is not big.", "𑄊𑄧𑄢𑄴 𑄚𑄧 𑄝𑄧𑄢𑄴."),
+        ("mro", "The house is not big.", "𖩀𖩆𖩌 𖩆𖩌𖩍 𖩂𖩆𖩐."),
+        ("uga", "The house is not big.", "𐎍 𐎗𐎁 𐎁𐎚."),
+        ("ett", "The house is not big.", "𐌕𐌌𐌉𐌀 𐌄𐌉 𐌌𐌄𐌙."),
+        ("xsa", "The house is not big.", "𐩱𐩡 𐩫𐩨𐩧 𐩨𐩺𐩩."),
+        ("srr", "The house is not big.", "Ndok maaker."),
+        ("wal", "The house is not big.", "Keeta gita kees."),
+        ("kos", "The house is not big.", "Naun tia luhlap."),
+        ("yap", "The house is not big.", "Daab gaʼ tabinaw."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-35 languages & 6 new Unicode scripts.
+    for (input, expected) in [
+        ("𐴑𐴟𐴑𐴟𐴌 𐴒𐴡𐴌 𐴊𐴠𐴑𐴠.", "Dog sees house."),
+        ("𑄇𑄪𑄉𑄪𑄢𑄴 𑄊𑄧𑄢𑄴 𑄘𑄬𑄉𑄬.", "Dog sees house."),
+        ("𖩃𖩑𖩆 𖩎𖩑𖩆 𖩀𖩆𖩌.", "Dog sees house."),
+        ("𐎊𐎈𐎇 𐎋𐎍𐎁 𐎁𐎚.", "Dog sees house."),
+        ("𐌊𐌀𐌋𐌖 𐌕𐌌𐌉𐌀 𐌕𐌄𐌔𐌀𐌌.", "Dog sees house."),
+        ("𐩧𐩱𐩺 𐩫𐩡𐩨 𐩨𐩺𐩩.", "Dog sees house."),
+        ("Box xool ndok.", "Dog sees house."),
+        ("Kana keeta beees.", "Dog sees house."),
+        ("Kuhs liye naun.", "Dog sees house."),
+        ("Guy kaming tabinaw.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
