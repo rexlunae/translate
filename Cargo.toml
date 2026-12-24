@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#554 (7cb77ae2 on v0.1.5: analytic <-> synthetic
-# causatives Voice=Cau <-> uast:cause across all 7 core languages with
-# intransitive/transitive causee valency mapping, plus 10 Wave-72 Niger-Congo,
-# Central Sudanic & Indigenous Americas languages: bba, kbp, dga, kss, gba,
-# sba, cpu, pib, com, shh — 720 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7cb77ae2", default-features = false, features = [
+# Pinned to rexlunae/uast#556 (be12c14f on v0.1.5: interrogative determiner
+# `which <Noun>` (`uast:which_det`) across all 7 core languages (EN/RU/DE/FR/ES/
+# EO/JA) for subject and fronted-object questions, plus 10 Wave-74 Niger-Congo
+# Bantu, Grassfields & Kwa languages: cko, kpo, mbu, ksf, baf, ngn, nwe, eko,
+# nnb, nym — 740 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "be12c14f", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
