@@ -5115,3 +5115,362 @@ fn adj_xcomp_and_wave24_240_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn french_ce_que_and_wave25_250_world_languages() {
+    // 1. French indirect `what` (`ce que` / `ce qu'il` / `ce qui`) and #489 fixes.
+    for (lang, input, expected) in [
+        (
+            "fr",
+            "The child knows what the dog sees.",
+            "L'enfant sait ce que le chien voit.",
+        ),
+        (
+            "fr",
+            "The child knows what he sees.",
+            "L'enfant sait ce qu'il voit.",
+        ),
+        (
+            "fr",
+            "The child knows what sees the house.",
+            "L'enfant sait ce qui voit la maison.",
+        ),
+        (
+            "fr",
+            "The child knows what is big.",
+            "L'enfant sait ce qui est grand.",
+        ),
+        (
+            "en",
+            "L'enfant sait ce que le chien voit.",
+            "The child knows what the dog sees.",
+        ),
+        (
+            "ru",
+            "L'enfant sait ce que le chien voit.",
+            "Ребёнок знает, что собака видит.",
+        ),
+        (
+            "de",
+            "L'enfant sait ce qui voit la maison.",
+            "Das Kind weiß, was das Haus sieht.",
+        ),
+        (
+            "de",
+            "The child is happy to be big.",
+            "Das Kind ist froh, groß zu sein.",
+        ),
+        (
+            "ru",
+            "Is the child ready to read the book?",
+            "Ребёнок готов читать книгу?",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-25 world languages (250 built-ins, 37th & 38th scripts Tai Viet & Cham!):
+    //    blt, cjm, rn, lu, ng, kj, ik, gil, ho, nr.
+    for (lang, input, expected) in [
+        ("blt", "The house is not big.", "ꪬꪷꪙ ꪚ꪿ ꪤꪻ꪿."),
+        ("blt", "The dog sees the house.", "ꪣꪱ ꪹꪬꪙ ꪬꪷꪙ."),
+        ("cjm", "The house is not big.", "ꨧꩃ ꨀꨯꨨ ꨚꨴꨯꩃ."),
+        ("cjm", "The dog sees the house.", "ꨀꨧꨭ ꨝꨭꨨ ꨧꩃ."),
+        ("rn", "The house is not big.", "Urugo si runini."),
+        ("lu", "The house is not big.", "Njibo kadipo mukata."),
+        ("ng", "The house is not big.", "Egumbo kali enene."),
+        ("kj", "The house is not big.", "Eumbo hali linene."),
+        ("ik", "The house is not big.", "Iglu aŋiruq naagga."),
+        ("gil", "The house is not big.", "Tiaki bubura te bata."),
+        ("ho", "The house is not big.", "Ruma be bada lasi."),
+        ("nr", "The house is not big.", "Ikhaya ali likulu."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-25 languages (including Tai Viet & Cham!).
+    for (input, expected) in [
+        ("ꪣꪱ ꪹꪬꪙ ꪬꪷꪙ.", "Dog sees house."),
+        ("ꨀꨧꨭ ꨝꨭꨨ ꨧꩃ.", "Dog sees house."),
+        ("Imbwa irabona urugo.", "Dog sees house."),
+        ("Mbwa umona njibo.", "Dog sees house."),
+        ("Ombwa omono egumbo.", "Dog sees house."),
+        ("Ombwa taiwete eumbo.", "Dog sees house."),
+        ("Qimmiq iglu qiniqtuq.", "Dog sees house."),
+        ("Nora te bata te kamea.", "The dog sees the house."),
+        ("Sisia ruma itaia.", "Dog sees house."),
+        ("Inja ibona ikhaya.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn although_while_and_wave26_260_world_languages() {
+    // 1. Concessive `although` and temporal `while` across EN, RU, DE, ES, EO
+    //    (including German V2 main-clause inversion and Hiri Motu nominal copulars).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "Although the house is big, the child reads the book.",
+            "Ребёнок читает книгу, хотя дом большой.",
+        ),
+        (
+            "de",
+            "Although the house is big, the child reads the book.",
+            "Das Kind liest das Buch, obwohl das Haus groß ist.",
+        ),
+        (
+            "es",
+            "Although the house is big, the child reads the book.",
+            "El niño lee el libro aunque la casa es grande.",
+        ),
+        (
+            "eo",
+            "Although the house is big, the child reads the book.",
+            "La infano legas la libron kvankam la domo estas granda.",
+        ),
+        (
+            "en",
+            "Obwohl das Haus groß ist, liest das Kind das Buch.",
+            "The child reads the book although the house is big.",
+        ),
+        (
+            "ru",
+            "Mientras el perro ve la casa, el niño lee el libro.",
+            "Ребёнок читает книгу, пока собака видит дом.",
+        ),
+        (
+            "de",
+            "Mientras el perro ve la casa, el niño lee el libro.",
+            "Das Kind liest das Buch, während der Hund das Haus sieht.",
+        ),
+        (
+            "en",
+            "Mientras el perro ve la casa, el niño lee el libro.",
+            "The child reads the book while the dog sees the house.",
+        ),
+        (
+            "eo",
+            "Mientras el perro ve la casa, el niño lee el libro.",
+            "La infano legas la libron dum la hundo vidas la domon.",
+        ),
+        (
+            "de",
+            "Whereas the house is big, the child reads the book.",
+            "Das Kind liest das Buch, während das Haus groß ist.",
+        ),
+        ("ho", "The man is a big child.", "Tau be natuna bada."),
+        (
+            "kjh",
+            "The dog does not see the house.",
+            "Адай ибні кӧрбинче.",
+        ),
+        ("smn", "The house was not big.", "Táálu ij lam styeres."),
+        ("vep", "The house was not big.", "Pertʼ ei olend surʼ."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-26 world languages (260 built-ins, 39th & 40th scripts Tai Tham & Mandaic!):
+    //    nod, mid, bal, brh, zza, ady, kjh, vep, smn, lzz.
+    for (lang, input, expected) in [
+        ("nod", "The house is not big.", "ᩉᩮᩨᩬᨶ ᨷᩴ᩵ ᩉᩖᩅᨦ."),
+        ("nod", "The dog sees the house.", "ᩉ᩠ᨾᩣ ᩉᩢᨶ ᩉᩮᩨᩬᨶ."),
+        ("mid", "The house is not big.", "ࡁࡀࡉࡕࡀ ࡋࡀ ࡓࡀࡁࡀ."),
+        ("mid", "The dog sees the house.", "ࡊࡀࡋࡁࡀ ࡄࡀࡆࡀ ࡁࡀࡉࡕࡀ."),
+        ("bal", "The house is not big.", "لوگ مزن نہ انت."),
+        ("brh", "The house is not big.", "اورا بھلا اف."),
+        ("zza", "The house is not big.", "Keye pîl nîyo."),
+        ("ady", "The house is not big.", "Унэ инэп."),
+        ("kjh", "The house is not big.", "Иб улуғ нимес."),
+        ("vep", "The house is not big.", "Pertʼ ei ole surʼ."),
+        ("smn", "The house is not big.", "Táálu ij lah styeres."),
+        ("lzz", "The house is not big.", "Oxori didi va ren."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-26 languages (including Tai Tham & Mandaic!).
+    for (input, expected) in [
+        ("ᩉ᩠ᨾᩣ ᩉᩢᨶ ᩉᩮᩨᩬᨶ.", "Dog sees house."),
+        ("ࡊࡀࡋࡁࡀ ࡄࡀࡆࡀ ࡁࡀࡉࡕࡀ.", "Dog sees house."),
+        ("بنگ لوگ گندیت.", "Dog sees house."),
+        ("کچک اورا خنک.", "Dog sees house."),
+        ("Kutik keye vîneno.", "Dog sees house."),
+        ("Хьэ унэ елъэгъу.", "Dog sees house."),
+        ("Адай ибні кӧрче.", "Dog sees house."),
+        ("Koir nägeb pertin.", "Dog sees house."),
+        ("Penu uáiná táálu.", "Dog sees house."),
+        ("Coğori oxori dzirams.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn equatives_and_wave27_270_world_languages() {
+    // 1. 6-language equative comparisons (`as ... as` across EN, RU, DE, FR, ES, EO).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog is as big as the house.",
+            "Собака такая же большая, как дом.",
+        ),
+        (
+            "ru",
+            "The house is as big as the dog.",
+            "Дом такой же большой, как собака.",
+        ),
+        (
+            "de",
+            "The dog is as big as the house.",
+            "Der Hund ist so groß wie das Haus.",
+        ),
+        (
+            "de",
+            "The house is as big as the dog.",
+            "Das Haus ist so groß wie der Hund.",
+        ),
+        (
+            "fr",
+            "The dog is as big as the house.",
+            "Le chien est aussi grand que la maison.",
+        ),
+        (
+            "es",
+            "The dog is as big as the house.",
+            "El perro es tan grande como la casa.",
+        ),
+        (
+            "eo",
+            "The dog is as big as the house.",
+            "La hundo estas tiel granda kiel la domo.",
+        ),
+        (
+            "ru",
+            "The dog is not as big as the house.",
+            "Собака не такая же большая, как дом.",
+        ),
+        (
+            "en",
+            "Собака такая же большая, как дом.",
+            "Dog is as big as house.",
+        ),
+        (
+            "en",
+            "Das Kind weiß, dass der Hund so groß wie das Haus ist.",
+            "The child knows that the dog is as big as the house.",
+        ),
+        (
+            "en",
+            "Das Kind weiß, dass der Hund so groß ist wie das Haus.",
+            "The child knows that the dog is as big as the house.",
+        ),
+        (
+            "en",
+            "Собака была такой же большой, как дом.",
+            "Dog was as big as house.",
+        ),
+        (
+            "en",
+            "Le chien est aussi plus grand que l'enfant.",
+            "The dog is also bigger than the child.",
+        ),
+        ("en", "Le chien est aussi grand.", "The dog is also big."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-27 world languages (270 built-ins, 41st & 42nd scripts Samaritan & Mongolian!):
+    //    smp, sjo, crh, cjs, kca, mns, sma, smj, sms, liv.
+    for (lang, input, expected) in [
+        ("smp", "The house is not big.", "ࠁࠉࠕ ࠋࠀ ࠂࠃࠅࠋ."),
+        ("smp", "The dog sees the house.", "ࠊࠋࠁ ࠓࠀࠄ ࠁࠉࠕ."),
+        ("sjo", "The house is not big.", "ᠪᠣᠣ ᠠᠮᠪᠠ ᠸᠠᡴᠠ."),
+        (
+            "sjo",
+            "The dog does not see the house.",
+            "ᡳᠨᡩᠠᡥᡡᠨ ᠪᠣᠣ ᠰᠠᠪᡠᡵᠠᡴᡡ.",
+        ),
+        (
+            "crh",
+            "The dog does not see the house.",
+            "Копек эвни кёрмей.",
+        ),
+        (
+            "cjs",
+            "The dog does not see the house.",
+            "Адай эмни кӧрбинча.",
+        ),
+        ("kca", "The house is not big.", "Хот ант ўн."),
+        ("mns", "The house is not big.", "Кол ат яныг."),
+        ("sma", "The house was not big.", "Gåetie ij lam stoerre."),
+        ("smj", "The house was not big.", "Goahte ij lam stuorra."),
+        ("sms", "The house was not big.", "Põrtt ij leämma jõnn."),
+        ("liv", "The house was not big.", "Kuodā äb ūond sūr."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-27 languages (including Samaritan & Mongolian!).
+    for (input, expected) in [
+        ("ࠊࠋࠁ ࠓࠀࠄ ࠁࠉࠕ.", "Dog sees house."),
+        ("ᡳᠨᡩᠠᡥᡡᠨ ᠪᠣᠣ ᠰᠠᠪᡠᠮᠪᡳ.", "Dog sees house."),
+        ("Копек эвни кёре.", "Dog sees house."),
+        ("Адай эмни кӧрча.", "Dog sees house."),
+        ("Амп хот вуӆ.", "Dog sees house."),
+        ("Амп кол ваги.", "Dog sees house."),
+        ("Bïenje vuajna gåetiem.", "Dog sees house."),
+        ("Bena vuajnná goadev.", "Dog sees house."),
+        ("Piânnai vuäinn põõrt.", "Dog sees house."),
+        ("Piņ nǟb kuodā.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}

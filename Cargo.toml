@@ -12,14 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #489 (Milestone 34, stacked on #488: 6-language
-# predicate adjectives with infinitival `Xcomp` (`uast:ready`/`uast:happy`,
-# Russian short-form `готов`/`рад`, German extraposed `zu`-infinitives, French
-# `prêt à`/`content de`, Spanish `estar listo para`/`contento de`, Esperanto
-# `preta`/`feliĉa`), plus 10 Wave-24 profiles: lif, tdd, ty, ss, nd, kg, kr,
-# hz, mh, oj — 240 built-in languages across 36 world scripts, adding Limbu &
-# Tai Le) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "c59712f", default-features = false, features = [
+# Pinned to rexlunae/uast#507 (f15e8b91 on v0.1.5: 6-language equative
+# comparisons `as ... as` / `такой же ... , как` / `so ... wie` / `aussi ... que`
+# / `tan ... como` / `tiel ... kiel`, plus 10 Wave-27 profiles: smp, sjo, crh,
+# cjs, kca, mns, sma, smj, sms, liv — 270 built-in languages across 42 world
+# scripts, adding Samaritan & Mongolian) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "f15e8b91", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
