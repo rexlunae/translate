@@ -5337,3 +5337,140 @@ fn although_while_and_wave26_260_world_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn equatives_and_wave27_270_world_languages() {
+    // 1. 6-language equative comparisons (`as ... as` across EN, RU, DE, FR, ES, EO).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog is as big as the house.",
+            "Собака такая же большая, как дом.",
+        ),
+        (
+            "ru",
+            "The house is as big as the dog.",
+            "Дом такой же большой, как собака.",
+        ),
+        (
+            "de",
+            "The dog is as big as the house.",
+            "Der Hund ist so groß wie das Haus.",
+        ),
+        (
+            "de",
+            "The house is as big as the dog.",
+            "Das Haus ist so groß wie der Hund.",
+        ),
+        (
+            "fr",
+            "The dog is as big as the house.",
+            "Le chien est aussi grand que la maison.",
+        ),
+        (
+            "es",
+            "The dog is as big as the house.",
+            "El perro es tan grande como la casa.",
+        ),
+        (
+            "eo",
+            "The dog is as big as the house.",
+            "La hundo estas tiel granda kiel la domo.",
+        ),
+        (
+            "ru",
+            "The dog is not as big as the house.",
+            "Собака не такая же большая, как дом.",
+        ),
+        (
+            "en",
+            "Собака такая же большая, как дом.",
+            "Dog is as big as house.",
+        ),
+        (
+            "en",
+            "Das Kind weiß, dass der Hund so groß wie das Haus ist.",
+            "The child knows that the dog is as big as the house.",
+        ),
+        (
+            "en",
+            "Das Kind weiß, dass der Hund so groß ist wie das Haus.",
+            "The child knows that the dog is as big as the house.",
+        ),
+        (
+            "en",
+            "Собака была такой же большой, как дом.",
+            "Dog was as big as house.",
+        ),
+        (
+            "en",
+            "Le chien est aussi plus grand que l'enfant.",
+            "The dog is also bigger than the child.",
+        ),
+        ("en", "Le chien est aussi grand.", "The dog is also big."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-27 world languages (270 built-ins, 41st & 42nd scripts Samaritan & Mongolian!):
+    //    smp, sjo, crh, cjs, kca, mns, sma, smj, sms, liv.
+    for (lang, input, expected) in [
+        ("smp", "The house is not big.", "ࠁࠉࠕ ࠋࠀ ࠂࠃࠅࠋ."),
+        ("smp", "The dog sees the house.", "ࠊࠋࠁ ࠓࠀࠄ ࠁࠉࠕ."),
+        ("sjo", "The house is not big.", "ᠪᠣᠣ ᠠᠮᠪᠠ ᠸᠠᡴᠠ."),
+        (
+            "sjo",
+            "The dog does not see the house.",
+            "ᡳᠨᡩᠠᡥᡡᠨ ᠪᠣᠣ ᠰᠠᠪᡠᡵᠠᡴᡡ.",
+        ),
+        (
+            "crh",
+            "The dog does not see the house.",
+            "Копек эвни кёрмей.",
+        ),
+        (
+            "cjs",
+            "The dog does not see the house.",
+            "Адай эмни кӧрбинча.",
+        ),
+        ("kca", "The house is not big.", "Хот ант ўн."),
+        ("mns", "The house is not big.", "Кол ат яныг."),
+        ("sma", "The house was not big.", "Gåetie ij lam stoerre."),
+        ("smj", "The house was not big.", "Goahte ij lam stuorra."),
+        ("sms", "The house was not big.", "Põrtt ij leämma jõnn."),
+        ("liv", "The house was not big.", "Kuodā äb ūond sūr."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across Wave-27 languages (including Samaritan & Mongolian!).
+    for (input, expected) in [
+        ("ࠊࠋࠁ ࠓࠀࠄ ࠁࠉࠕ.", "Dog sees house."),
+        ("ᡳᠨᡩᠠᡥᡡᠨ ᠪᠣᠣ ᠰᠠᠪᡠᠮᠪᡳ.", "Dog sees house."),
+        ("Копек эвни кёре.", "Dog sees house."),
+        ("Адай эмни кӧрча.", "Dog sees house."),
+        ("Амп хот вуӆ.", "Dog sees house."),
+        ("Амп кол ваги.", "Dog sees house."),
+        ("Bïenje vuajna gåetiem.", "Dog sees house."),
+        ("Bena vuajnná goadev.", "Dog sees house."),
+        ("Piânnai vuäinn põõrt.", "Dog sees house."),
+        ("Piņ nǟb kuodā.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}

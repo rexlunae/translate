@@ -12,13 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#506 (b38e2a15 on v0.1.5: concessive `although`,
-# temporal `while` vs contrastive `whereas` across EN/RU/DE/ES/EO with Russian
-# `пока не` guard, Hiri Motu/Zaza modified nominal copulars, plus 10 Wave-26
-# profiles: nod, mid, bal, brh, zza, ady, kjh, vep, smn, lzz — 260 built-in
-# languages across 40 world scripts, adding Tai Tham & Mandaic) until merged
-# and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "b38e2a15", default-features = false, features = [
+# Pinned to rexlunae/uast#507 (f15e8b91 on v0.1.5: 6-language equative
+# comparisons `as ... as` / `такой же ... , как` / `so ... wie` / `aussi ... que`
+# / `tan ... como` / `tiel ... kiel`, plus 10 Wave-27 profiles: smp, sjo, crh,
+# cjs, kca, mns, sma, smj, sms, liv — 270 built-in languages across 42 world
+# scripts, adding Samaritan & Mongolian) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "f15e8b91", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
