@@ -56,7 +56,7 @@ mod tests {
 
     #[test]
     fn uast_profiles_builtin_languages_for_this_translator() {
-        assert_eq!(languages().len(), 450);
+        assert_eq!(languages().len(), 470);
         for code in [
             "ru", "fr", "ca", "pt", "ro", "nl", "af", "sv", "nb", "da", "is", "cy", "ga", "eu",
             "pl", "cs", "sk", "sl", "hr", "sr", "bg", "mk", "uk", "be", "lt", "lv", "sq", "el",
@@ -92,7 +92,9 @@ mod tests {
             "mwr", "koi", "ohu", "pmh", "psu", "xnr", "anp", "syc", "oar", "tmr", "sbn", "ecy",
             "aae", "tcy", "mdr", "omy", "xbc", "xme", "onw", "lzh", "ved", "bfq", "enm", "yol",
             "aln", "bap", "gvr", "suz", "wof", "kfq", "kfa", "frm", "fil", "xh", "lb", "nn", "tpi",
-            "ckb", "awa", "hne", "bgc", "shn", "mnw", "aa", "eo",
+            "ckb", "awa", "hne", "bgc", "shn", "mnw", "aa", "yue", "nan", "bar", "luy", "kam",
+            "nyn", "ach", "kfy", "gbm", "sdh", "wuu", "hak", "tzm", "quz", "frr", "ewo", "cgg",
+            "mer", "teo", "gcf", "eo",
         ] {
             assert!(of(&language(code)).is_some(), "missing profile for {code}");
         }
