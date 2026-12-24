@@ -11741,3 +11741,309 @@ fn quantity_determiners_sometimes_and_wave79_790_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn temporal_prepositions_and_wave80_800_languages() {
+    // 1. Temporal case-governing prepositions `during`, `before`, `after` across
+    //    EN/RU/DE/FR/ES/EO (Russian `во время`/`до`/`после` + Gen, German
+    //    `während` + Gen and `vor`/`nach` + Dat, Spanish `antes del`/`después de`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child reads the book during the night.",
+            "Ребёнок читает книгу во время ночи.",
+        ),
+        (
+            "de",
+            "The child reads the book during the night.",
+            "Das Kind liest das Buch während der Nacht.",
+        ),
+        (
+            "fr",
+            "The child reads the book during the night.",
+            "L'enfant lit le livre pendant la nuit.",
+        ),
+        (
+            "es",
+            "The child reads the book during the night.",
+            "El niño lee el libro durante la noche.",
+        ),
+        (
+            "eo",
+            "The child reads the book during the night.",
+            "La infano legas la libron dum la nokto.",
+        ),
+        (
+            "ru",
+            "The child reads the book before the winter.",
+            "Ребёнок читает книгу до зимы.",
+        ),
+        (
+            "de",
+            "The child reads the book before the winter.",
+            "Das Kind liest das Buch vor dem Winter.",
+        ),
+        (
+            "fr",
+            "The child reads the book before the winter.",
+            "L'enfant lit le livre avant l'hiver.",
+        ),
+        (
+            "es",
+            "The child reads the book before the winter.",
+            "El niño lee el libro antes del invierno.",
+        ),
+        (
+            "ru",
+            "The dog runs after the rain.",
+            "Собака бежит после дождя.",
+        ),
+        (
+            "de",
+            "The dog runs after the rain.",
+            "Der Hund läuft nach dem Regen.",
+        ),
+        (
+            "fr",
+            "The dog runs after the rain.",
+            "Le chien court après la pluie.",
+        ),
+        (
+            "es",
+            "The dog runs after the rain.",
+            "El perro corre después de la lluvia.",
+        ),
+        (
+            "eo",
+            "The dog runs after the rain.",
+            "La hundo kuras post la pluvo.",
+        ),
+        (
+            "en",
+            "Ребёнок читает книгу во время ночи.",
+            "Child reads book during night.",
+        ),
+        (
+            "en",
+            "El niño lee el libro antes del invierno.",
+            "The child reads the book before the winter.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-80 living Austroasiatic & Papuan languages (800 built-ins!):
+    //    bru, brv, pac, sed, cma, kew, yss, kpr, nco, kcb.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Konbru dokbru sacbru.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Konbrv dokbrv sacbrv.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Aconpac dokpac sacpac.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kuansed dorsed hlased.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Koncma dokcma sraccma.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Naakew bukkew ritkew.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Tamyss bukyss rityss.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Sandkpr bukkpr ritkpr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Tonnco buknco ritnco.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Nakcb bukkcb ritkcb.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
+
+#[test]
+fn relational_prepositions_and_wave81_810_languages() {
+    // 1. Relational & spatial case-governing prepositions `instead of`, `except`, `near`:
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog runs near the house.",
+            "Собака бежит около дома.",
+        ),
+        (
+            "de",
+            "The dog runs near the house.",
+            "Der Hund läuft neben dem Haus.",
+        ),
+        (
+            "fr",
+            "The dog runs near the book.",
+            "Le chien court près du livre.",
+        ),
+        (
+            "fr",
+            "The dog runs near the child.",
+            "Le chien court près de l'enfant.",
+        ),
+        (
+            "es",
+            "The dog runs near the book.",
+            "El perro corre cerca del libro.",
+        ),
+        (
+            "eo",
+            "The dog runs near the house.",
+            "La hundo kuras apud la domo.",
+        ),
+        (
+            "de",
+            "The child reads the letter instead of the book.",
+            "Das Kind liest den Brief statt des Buches.",
+        ),
+        (
+            "fr",
+            "The child reads the letter instead of the book.",
+            "L'enfant lit la lettre au lieu du livre.",
+        ),
+        (
+            "es",
+            "The child reads the letter instead of the book.",
+            "El niño lee la carta en lugar del libro.",
+        ),
+        (
+            "ru",
+            "Everyone sleeps except the dog.",
+            "Все спят кроме собаки.",
+        ),
+        (
+            "de",
+            "Everyone sleeps except the dog.",
+            "Jeder schläft außer dem Hund.",
+        ),
+        (
+            "en",
+            "L'enfant lit la lettre au lieu du livre.",
+            "The child reads the letter instead of the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-81 living South Asian Indo-Aryan, Dravidian & Munda languages (810 built-ins!):
+    //    sck, hoj, gbl, vas, dub, bfz, kfc, kfb, pci, pcj.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Chhawsck kitsck padhsck.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Chhorhoj kithoj padhhoj.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pohgbl chopgbl vancgbl.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pohvas chopvas vancvas.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Chokdub chopdub vancdub.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Chotbfz kitbfz padhbfz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Korokfc puskfc sadkfc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Balakfb puskfb vackfb.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pilpci puspci padpci.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Onpcj bahpcj padpcj.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}

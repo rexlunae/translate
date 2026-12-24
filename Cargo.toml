@@ -12,13 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#561 (ce161c47 on v0.1.5: plural quantity determiners
-# `many <PluralNoun>` (`uast:many_det`) & `few <PluralNoun>` (`uast:few_det`),
-# frequency adverb `sometimes` (`uast:sometimes`), and general French `... de`
-# -> `... d'` elision across all 7 core languages, plus 10 Wave-79 Sino-Tibetan
-# / Himalayan languages: mjw, njz, adi, apt, taj, tdg, sip, bft, lbj, tsj — 790
-# built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "ce161c47", default-features = false, features = [
+# Pinned to rexlunae/uast#563 (2bb189bb on v0.1.5: relational & spatial
+# case-governing prepositions `instead of` (`uast:instead_of`), `except`
+# (`uast:except`), and `near` (`uast:near`) across EN/RU/DE/FR/ES/EO with
+# bidirectional French multiword `... du`/`... des` contraction/splitting, plus
+# 10 Wave-81 South Asian Indo-Aryan, Dravidian & Munda languages: sck, hoj, gbl,
+# vas, dub, bfz, kfc, kfb, pci, pcj — 810 built-in languages!) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "2bb189bb", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
