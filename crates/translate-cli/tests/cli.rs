@@ -12336,3 +12336,145 @@ fn spatial_concessive_prepositions_and_wave83_830_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn control_verbs_plan_intend_epistemic_and_wave84_840_languages() {
+    // 1. Subject-control infinitive verbs `plan` & `intend` + epistemic adverbs `probably` & `certainly`:
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child plans to read the book.",
+            "Ребёнок планирует читать книгу.",
+        ),
+        (
+            "de",
+            "The child plans to read the book.",
+            "Das Kind plant, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child plans to read the book.",
+            "L'enfant prévoit de lire le livre.",
+        ),
+        (
+            "es",
+            "The child plans to read the book.",
+            "El niño planea leer el libro.",
+        ),
+        (
+            "eo",
+            "The child plans to read the book.",
+            "La infano planas legi la libron.",
+        ),
+        (
+            "ru",
+            "The child intends to read the book.",
+            "Ребёнок намеревается читать книгу.",
+        ),
+        (
+            "de",
+            "The child intends to read the book.",
+            "Das Kind beabsichtigt, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child intends to read the book.",
+            "L'enfant compte lire le livre.",
+        ),
+        (
+            "es",
+            "The child intends to read the book.",
+            "El niño pretende leer el libro.",
+        ),
+        (
+            "de",
+            "The child probably reads the book.",
+            "Wahrscheinlich liest das Kind das Buch.",
+        ),
+        (
+            "ru",
+            "The child certainly reads the book.",
+            "Ребёнок наверняка читает книгу.",
+        ),
+        (
+            "en",
+            "L'enfant compte lire le livre.",
+            "The child intends to read the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-84 living Dogon, Adamawa, Central Sudanic, Ubangi, Kru & Chadic languages (840 built-ins!):
+    //    djm, dts, mdd, tui, mua, krs, gbg, bjo, krw, bta.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Idjm kitdjm kardjm.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Idts kitdts kardts.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Njumdd janmdd defmdd.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Weetui jantui deftui.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Weemua janmua defmua.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ngakrs karkrs bukkrs.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Molgbg dikgbg bukgbg.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anbjo dikbjo bukbjo.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Jukrw cakrw cinkrw.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Nzebta janbta defbta.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
