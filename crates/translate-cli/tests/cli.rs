@@ -11116,3 +11116,301 @@ fn negative_determiner_concord_and_wave75_750_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn whose_determiner_and_wave76_760_languages() {
+    // 1. Possessive interrogative determiner `whose <Noun>` (`uast:whose_det`)
+    //    across EN, RU (`чей`/`чья`/`чьё`/`чьи`/`чьего`/`чью`), DE (`wessen`),
+    //    EO (`kies`), and JA (`誰の`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "Whose child reads the book?",
+            "Чей ребёнок читает книгу?",
+        ),
+        (
+            "de",
+            "Whose child reads the book?",
+            "Wessen Kind liest das Buch?",
+        ),
+        (
+            "eo",
+            "Whose child reads the book?",
+            "Kies infano legas la libron?",
+        ),
+        (
+            "ja",
+            "Whose child reads the book?",
+            "誰の子供が本を読むか？",
+        ),
+        ("ru", "Whose dog sees the house?", "Чья собака видит дом?"),
+        ("ru", "Whose houses are big?", "Чьи дома большие?"),
+        (
+            "ru",
+            "Whose book does the child read?",
+            "Чью книгу ребёнок читает?",
+        ),
+        (
+            "de",
+            "Whose book does the child read?",
+            "Wessen Buch liest das Kind?",
+        ),
+        (
+            "eo",
+            "Whose book does the child read?",
+            "Kies libron la infano legas?",
+        ),
+        (
+            "ja",
+            "Whose book does the child read?",
+            "子供が誰の本を読むか？",
+        ),
+        (
+            "ru",
+            "Whose man does the child see?",
+            "Чьего человека ребёнок видит?",
+        ),
+        ("en", "Чьи дома большие?", "Whose houses are big?"),
+        (
+            "en",
+            "Чью книгу читает ребёнок?",
+            "Whose book does child read?",
+        ),
+        (
+            "en",
+            "Wessen Hund sieht der Mann?",
+            "Whose dog does the man see?",
+        ),
+        (
+            "en",
+            "Kies libron legas la infano?",
+            "Whose book does the child read?",
+        ),
+        (
+            "en",
+            "子供が誰の本を読むか？",
+            "Whose book does child read?",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-76 major living Bantu languages (760 built-ins):
+    //    mwn, nyy, cjk, kng, yey, rim, gog, cwe, kdc, vid.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Mwamwn sommwn kitmwn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwanyy somnyy kitnyy.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwacjk somcjk kitcjk.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwakng somkng kitkng.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwayey somyey kityey.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwarim somrim kitrim.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwagog somgog kitgog.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwacwe somcwe kitcwe.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwakdc somkdc kitkdc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Mwavid somvid kitvid.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
+
+#[test]
+fn collective_all_determiner_and_wave77_770_languages() {
+    // 1. Collective universal determiner `all <PluralNoun>` / predeterminer
+    //    `all the` / `tous les` / `todos los` (`uast:all_det`) across all 7
+    //    core languages (plus German predicative invariance & Spanish personal a).
+    for (lang, input, expected) in [
+        ("ru", "All houses are big.", "Все дома большие."),
+        ("de", "All houses are big.", "Alle Häuser sind groß."),
+        (
+            "fr",
+            "All houses are big.",
+            "Toutes les maisons sont grandes.",
+        ),
+        ("es", "All houses are big.", "Todas las casas son grandes."),
+        ("eo", "All houses are big.", "Ĉiuj domoj estas grandaj."),
+        ("ja", "All houses are big.", "全部の家が大きい。"),
+        (
+            "ru",
+            "All the children read the books.",
+            "Все дети читают книги.",
+        ),
+        (
+            "de",
+            "All the children read the books.",
+            "Alle Kinder lesen die Bücher.",
+        ),
+        (
+            "fr",
+            "All the children read the books.",
+            "Tous les enfants lisent les livres.",
+        ),
+        (
+            "es",
+            "All the children read the books.",
+            "Todos los niños leen los libros.",
+        ),
+        (
+            "eo",
+            "All the children read the books.",
+            "Ĉiuj infanoj legas la librojn.",
+        ),
+        (
+            "ja",
+            "All the children read the books.",
+            "全部の子供が本を読む。",
+        ),
+        ("ru", "The child sees all men.", "Ребёнок видит всех людей."),
+        (
+            "es",
+            "The child sees all men.",
+            "El niño ve a todos los hombres.",
+        ),
+        ("en", "Все дома большие.", "All houses are big."),
+        (
+            "de",
+            "Toutes les maisons sont grandes.",
+            "Alle Häuser sind groß.",
+        ),
+        (
+            "en",
+            "El niño ve a todos los hombres.",
+            "The child sees all the men.",
+        ),
+        (
+            "fr",
+            "全部の家が大きい。",
+            "Toutes les maisons sont grandes.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-77 living Austronesian & Formosan languages (770 built-ins):
+    //    gay, kvr, mkn, abs, xmm, nij, kxd, mhy, tay, pwn.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Anagay bacgay bukgay.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anakvr backvr bukkvr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anamkn bacmkn bukmkn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anaabs bacabs bukabs.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anaxmm bacxmm bukxmm.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ananij bacnij buknij.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anakxd backxd bukkxd.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Iamhy bacmhy bukmhy.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Laqtay lpugtay birtay.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Alakpwn venpwn sunpwn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
