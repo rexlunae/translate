@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#546 (f7a5a2db on v0.1.5: subject-attached
-# prepositional Nmod across 7 languages including Japanese での/からの/との,
-# anatomy core, and 10 Wave-64 Sino-Tibetan living languages: kjp, blk, rki,
-# cfm, tcz, njm, njo, nsm, nmf, njh — 640 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "f7a5a2db", default-features = false, features = [
+# Pinned to rexlunae/uast#547 (15193de1 on v0.1.5: Russian short-form
+# predicate adjectives Variant=Short, unified Spanish ser/estar state
+# predicates, and 10 Wave-65 Austronesian living languages: ljp, mui, btd,
+# bts, btm, sda, krj, msb, sgd, ami — 650 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "15193de1", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

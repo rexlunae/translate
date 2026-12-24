@@ -9588,3 +9588,110 @@ fn prepositional_nmod_and_wave64_640_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn russian_short_adj_spanish_estar_and_wave65_650_languages() {
+    // 1. Russian short-form predicate adjectives (Variant=Short) and unified
+    //    Spanish ser vs estar state predicates across all 7 core languages.
+    for (lang, input, expected) in [
+        ("en", "Дом велик.", "House is big."),
+        ("de", "Дом велик.", "Haus ist groß."),
+        ("fr", "Дом велик.", "Maison est grande."),
+        ("es", "Дом велик.", "Casa es grande."),
+        ("eo", "Дом велик.", "Domo estas granda."),
+        ("ja", "Дом велик.", "家が大きい。"),
+        ("ja", "Зима холодна.", "冬が冷たい。"),
+        ("de", "Нож остёр.", "Messer ist scharf."),
+        ("en", "Мёд сладок.", "Honey is sweet."),
+        (
+            "en",
+            "Тишина в лесу сильна.",
+            "Silence in forest is strong.",
+        ),
+        ("es", "Комната пуста.", "Cuarto está vacío."),
+        ("es", "Комната была пуста.", "Cuarto estaba vacío."),
+        ("es", "Ребёнок болен.", "Niño está enfermo."),
+        ("es", "Дети больны.", "Niños están enfermos."),
+        ("es", "The cup is full.", "La taza está llena."),
+        ("es", "The room is empty.", "El cuarto está vacío."),
+        ("es", "The child is tired.", "El niño está cansado."),
+        ("es", "The shirt is clean.", "La camisa está limpia."),
+        ("es", "The table is dirty.", "La mesa está sucia."),
+        ("es", "The baker is busy.", "El panadero está ocupado."),
+        ("es", "The honey is sweet.", "La miel es dulce."),
+        ("en", "El niño está cansado.", "The child is tired."),
+        ("ru", "El niño está cansado.", "Ребёнок усталый."),
+        ("de", "El niño está cansado.", "Das Kind ist müde."),
+        ("fr", "El niño está cansado.", "L'enfant est fatigué."),
+        ("eo", "El niño está cansado.", "La infano estas laca."),
+        ("ja", "The cup is full.", "茶碗がいっぱいだ。"),
+        ("ja", "The room is empty.", "部屋が空っぽだ。"),
+        ("ja", "The child is sick.", "子供が病気だ。"),
+        ("ja", "The shirt is clean.", "シャツがきれいだ。"),
+        ("ja", "The table isn't dirty.", "机が汚くない。"),
+        ("ja", "The baker was busy.", "パン屋が忙しかった。"),
+        ("ja", "The child is healthy.", "子供が元気だ。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-65 Austronesian living languages (650 built-ins):
+    //    ljp, mui, btd, bts, btm, sda, krj, msb, sgd, ami.
+    for (lang, input, expected) in [
+        ("ljp", "The house is not big.", "Lambanljp makljp balakljp."),
+        ("mui", "The house is not big.", "Umahmui idakmui besakmui."),
+        ("btd", "The house is not big.", "Sapobtd odabtd mbalangbtd."),
+        (
+            "bts",
+            "The house is not big.",
+            "Rumahbts langbts banggalbts.",
+        ),
+        (
+            "btm",
+            "The house is not big.",
+            "Bagasbtm indabtm godangbtm.",
+        ),
+        ("sda", "The house is not big.", "Banuasda taesda kapuasda."),
+        (
+            "krj",
+            "The house is not big.",
+            "Balaykrj bukonkrj bahulkrj.",
+        ),
+        ("msb", "The house is not big.", "Balaymsb dilimsb dakomsb."),
+        ("sgd", "The house is not big.", "Baysgd dilisgd dakosgd."),
+        ("ami", "The house is not big.", "Lumaami caayami tataakmi."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-65 Austronesian languages.
+    for (input, expected) in [
+        ("Kuyukljp liyakljp lambanljp.", "Dog sees house."),
+        ("Kuyukmui jingokmui umahmui.", "Dog sees house."),
+        ("Biangbtd idahbtd sapobtd.", "Dog sees house."),
+        ("Baliangbts idahbts rumahbts.", "Dog sees house."),
+        ("Biangbtm idabtm bagasbtm.", "Dog sees house."),
+        ("Asusda tirasda banuasda.", "Dog sees house."),
+        ("Ayamkrj kitakrj balaykrj.", "Dog sees house."),
+        ("Idomsb kitamsb balaymsb.", "Dog sees house."),
+        ("Idosgd kitasgd baysgd.", "Dog sees house."),
+        ("Wacoami nengami lumaami.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
