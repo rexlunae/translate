@@ -7532,3 +7532,192 @@ fn japanese_adpositions_and_wave47_470_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn japanese_locative_exist_and_wave48_480_languages() {
+    // 1. Japanese locative existence `いる` (animate) & `ある` (inanimate) + `に`
+    //    unified across all 7 core languages + society/world core.
+    for (lang, input, expected) in [
+        ("ja", "The dog is in the house.", "犬が家にいる。"),
+        ("ja", "The dog was in the house.", "犬が家にいた。"),
+        ("ja", "The dog is not in the house.", "犬が家にいない。"),
+        ("ja", "The book is in the room.", "本が部屋にある。"),
+        ("ja", "The book was in the room.", "本が部屋にあった。"),
+        ("ja", "The book is not in the room.", "本が部屋にない。"),
+        ("ja", "Собака в доме.", "犬が家にいる。"),
+        ("ja", "Книга в комнате.", "本が部屋にある。"),
+        ("en", "犬が家にいる。", "Dog is in house."),
+        ("ru", "犬が家にいる。", "Собака в доме."),
+        ("de", "犬が家にいる。", "Hund ist in Haus."),
+        ("fr", "犬が家にいる。", "Chien est dans maison."),
+        ("es", "犬が家にいる。", "Perro está en casa."),
+        ("eo", "犬が家にいる。", "Hundo estas en domo."),
+        ("ru", "本が部屋にあった。", "Книга была в комнате."),
+        (
+            "fr",
+            "The school is in the village.",
+            "L'école est dans le village.",
+        ),
+        ("de", "The villages are small.", "Die Dörfer sind klein."),
+        ("ru", "The child sees the father.", "Ребёнок видит отца."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-48 major living world languages (480 built-in languages):
+    //    shi, rif, gan, cdo, cjy, mnp, dhd, mtr, bfy, bns.
+    for (lang, input, expected) in [
+        ("shi", "The house is not big.", "Tigmmi urd imqqurn."),
+        ("rif", "The house is not big.", "Taddarth war amqran."),
+        ("gan", "The house is not big.", "Ukli put thoi."),
+        ("cdo", "The house is not big.", "Chuo ngai duai."),
+        ("cjy", "The house is not big.", "Fangz peq daa."),
+        ("mnp", "The house is not big.", "Chio mbo dwo."),
+        ("dhd", "The house is not big.", "हवेली कोनै मोटो."),
+        ("mtr", "The house is not big.", "मेड़ी नीं बड्डो."),
+        ("bfy", "The house is not big.", "बखरी नाय बड़."),
+        ("bns", "The house is not big.", "अटारी नइयाँ बड़ो."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-48 living languages.
+    for (input, expected) in [
+        ("Aydiyi iẓra tigmmi.", "Dog sees house."),
+        ("Aqzin itwala taddarth.", "Dog sees house."),
+        ("Keutsi khonzi ukli.", "Dog sees house."),
+        ("Keng kang chuo.", "Dog sees house."),
+        ("Gouer kanje fangz.", "Dog sees house."),
+        ("Geuzi khong chio.", "Dog sees house."),
+        ("गंडक हवेली देखैछै.", "Dog sees house."),
+        ("कुतरो मेड़ी जोवै.", "Dog sees house."),
+        ("कुकर बखरी देखथेय.", "Dog sees house."),
+        ("कुकराउ अटारी देखतै.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn spatial_prepositions_and_wave49_490_languages() {
+    // 1. Spatial prepositions (`under`, `behind`, `between`) & colors/materials
+    //    core across EN/RU/DE/FR/ES/EO/JA.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog sleeps under the tree.",
+            "Собака спит под деревом.",
+        ),
+        (
+            "de",
+            "The dog sleeps under the tree.",
+            "Der Hund schläft unter dem Baum.",
+        ),
+        (
+            "fr",
+            "The dog sleeps under the tree.",
+            "Le chien dort sous l'arbre.",
+        ),
+        (
+            "es",
+            "The dog sleeps under the tree.",
+            "El perro duerme bajo el árbol.",
+        ),
+        (
+            "eo",
+            "The dog sleeps under the tree.",
+            "La hundo dormas sub la arbo.",
+        ),
+        ("ru", "The dog is behind the house.", "Собака за домом."),
+        (
+            "de",
+            "The dog is behind the house.",
+            "Der Hund ist hinter dem Haus.",
+        ),
+        (
+            "es",
+            "The dog is behind the house.",
+            "El perro está tras la casa.",
+        ),
+        (
+            "ru",
+            "The tree is between the houses.",
+            "Дерево между домами.",
+        ),
+        (
+            "de",
+            "The tree is between the houses.",
+            "Der Baum ist zwischen den Häusern.",
+        ),
+        ("de", "The house is red.", "Das Haus ist rot."),
+        ("ru", "The sky is blue.", "Небо синее."),
+        ("ja", "The sky was blue.", "空が青かった。"),
+        ("fr", "The gold is bright.", "L'or est clair."),
+        ("ja", "The paper is in the room.", "紙が部屋にある。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-49 major living world languages (490 built-in languages):
+    //    tw, fuv, bci, lua, vmw, yao, kln, bgq, mup, bhb.
+    for (lang, input, expected) in [
+        ("tw", "The house is not big.", "Efie nnye kese."),
+        ("fuv", "The house is not big.", "Saare walaa mawdo."),
+        ("bci", "The house is not big.", "Sua nman kpli."),
+        ("lua", "The house is not big.", "Nzubu ki bunene."),
+        ("vmw", "The house is not big.", "Enupa khivo ulupale."),
+        ("yao", "The house is not big.", "Nyuumba ngana jikulungwa."),
+        ("kln", "The house is not big.", "Koot mat neoo."),
+        ("bgq", "The house is not big.", "घरो कोनीं मोट्टो."),
+        ("mup", "The house is not big.", "घरां नींहे मोठो."),
+        ("bhb", "The house is not big.", "घोर नथीं मोटु."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-49 living languages.
+    for (input, expected) in [
+        ("Kraman hunu efie.", "Dog sees house."),
+        ("Rawandu yiyi saare.", "Dog sees house."),
+        ("Alua wun sua.", "Dog sees house."),
+        ("Mbua umona nzubu.", "Dog sees house."),
+        ("Mwalapwa onoona enupa.", "Dog sees house."),
+        ("Mbwaa akuyiwona nyuumba.", "Dog sees house."),
+        ("Sese keere koot.", "Dog sees house."),
+        ("कुकड़ो घरो देखैसै.", "Dog sees house."),
+        ("कुतरियो घरां देखैहे.", "Dog sees house."),
+        ("कुतरु घोर देखैछे.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
