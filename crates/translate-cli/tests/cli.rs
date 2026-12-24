@@ -6078,3 +6078,98 @@ fn core_verbs_russian_short_passives_and_wave32_320_languages_52_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn core_verbs_open_close_buy_and_wave33_330_languages_59_scripts() {
+    // 1. Seven-language `open`/`close`/`buy`/`door`/`window` + Russian neuter
+    //    passives, perfective imperatives/infinitives, `вчера` simple past, and
+    //    Japanese ichidan/godan-u morphology.
+    for (lang, input, expected) in [
+        ("ru", "The man opens the door.", "Человек открывает дверь."),
+        ("de", "The man opens the door.", "Der Mann öffnet die Tür."),
+        ("fr", "The man opens the door.", "L'homme ouvre la porte."),
+        ("es", "The man opens the door.", "El hombre abre la puerta."),
+        (
+            "eo",
+            "The man opens the door.",
+            "La viro malfermas la pordon.",
+        ),
+        ("ja", "The man opens the door.", "男が戸を開ける。"),
+        ("ja", "The child closed the window.", "子供が窓を閉めた。"),
+        ("ja", "The child bought the book.", "子供が本を買った。"),
+        ("en", "男は戸を開けた。", "Man opened door."),
+        ("en", "子供は本を買わなかった。", "Child did not buy book."),
+        (
+            "ru",
+            "The window was opened by the man.",
+            "Окно было открыто человеком.",
+        ),
+        (
+            "ru",
+            "The door is closed by the child.",
+            "Дверь закрыта ребёнком.",
+        ),
+        ("en", "Напиши книгу!", "Write book!"),
+        (
+            "en",
+            "Человек хочет написать книгу.",
+            "Man wants to write book.",
+        ),
+        (
+            "en",
+            "Человек написал книгу вчера.",
+            "Man wrote book yesterday.",
+        ),
+        ("en", "Ребенок нашел книгу.", "Child has found book."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-33 world languages (330 built-ins across ALL 59 NAMED WORLD SCRIPTS —
+    //    Javanese, Balinese, Buginese, Batak, Sundanese, Kaithi, Modi + chk, lld, tab!).
+    for (lang, input, expected) in [
+        ("kaw", "The house is not big.", "ꦈꦩꦃ ꦠꦤ꧀ ꦄꦒꦼꦁ."),
+        ("sas", "The house is not big.", "ᬩᬮᬾ ᬦ᭄ᬤᬾᬓ᭄ ᬩᬾᬮᬾᬓ᭄."),
+        ("mak", "The house is not big.", "ᨅᨒ ᨈᨙᨊ ᨒᨚᨄᨚ."),
+        ("btx", "The house is not big.", "ᯒᯮᯔᯂ᯳ ᯞ ᯅᯞᯪᯊ᯳."),
+        ("osn", "The house is not big.", "ᮄᮙᮂ ᮠᮔ᮪ᮒᮩ ᮌᮨᮓᮦ."),
+        ("mag", "The house is not big.", "𑂐𑂩 𑂢 𑂥𑂚 𑂯𑂉."),
+        ("omr", "The house is not big.", "𑘑𑘨 𑘡 𑘦𑘻𑘙 𑘁𑘮𑘹."),
+        ("chk", "The house is not big.", "Imw ese watten."),
+        ("lld", "The house is not big.", "Ćiasa ne é gran."),
+        ("tab", "The house is not big.", "Хул аьхю дар."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-33 languages & 7 new world scripts.
+    for (input, expected) in [
+        ("ꦄꦱꦸ ꦠꦸꦩꦶꦔꦭ꧀ ꦈꦩꦃ.", "Dog sees house."),
+        ("ᬳᬘᭀᬂ ᬕᬶᬢᬓ᭄ ᬩᬮᬾ.", "Dog sees house."),
+        ("ᨀᨚᨀᨚ ᨌᨗᨊᨗ ᨅᨒ.", "Dog sees house."),
+        ("ᯅᯪᯀᯂ᯳ ᯀᯪᯑᯂ᯳ ᯒᯮᯔᯂ᯳.", "Dog sees house."),
+        ("ᮃᮔ᮪ᮏᮤᮀ ᮔᮨᮔ᮪ᮏᮧ ᮄᮙᮂ.", "Dog sees house."),
+        ("𑂍𑂳𑂍𑂳𑂩 𑂐𑂩 𑂠𑂵𑂎𑂯𑂱.", "Dog sees house."),
+        ("𑘎𑘳𑘝𑘿𑘨𑘰 𑘑𑘨 𑘢𑘰𑘮𑘝𑘻.", "Dog sees house."),
+        ("Konak kúna imw.", "Dog sees house."),
+        ("Ćian vëiga ćiasa.", "Dog sees house."),
+        ("Ху хул рябкъюра.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
