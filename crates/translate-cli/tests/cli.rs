@@ -12189,3 +12189,292 @@ fn subordinators_as_soon_as_since_and_wave82_820_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn spatial_concessive_prepositions_and_wave83_830_languages() {
+    // 1. Full 6-language case-governing prepositions `outside`, `despite`, `through`, `around`:
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog sleeps outside the house.",
+            "Собака спит вне дома.",
+        ),
+        (
+            "de",
+            "The dog sleeps outside the house.",
+            "Der Hund schläft außerhalb des Hauses.",
+        ),
+        (
+            "fr",
+            "The dog sleeps outside the houses.",
+            "Le chien dort hors des maisons.",
+        ),
+        (
+            "es",
+            "The dog sleeps outside the house.",
+            "El perro duerme fuera de la casa.",
+        ),
+        (
+            "eo",
+            "The dog sleeps outside the house.",
+            "La hundo dormas ekster la domo.",
+        ),
+        (
+            "ru",
+            "The dog runs despite the winter.",
+            "Собака бежит вопреки зиме.",
+        ),
+        (
+            "de",
+            "The dog runs despite the winter.",
+            "Der Hund läuft trotz des Winters.",
+        ),
+        (
+            "es",
+            "The dog runs despite the winter.",
+            "El perro corre a pesar del invierno.",
+        ),
+        (
+            "fr",
+            "The dog runs through the house.",
+            "Le chien court à travers la maison.",
+        ),
+        (
+            "es",
+            "The dog runs through the house.",
+            "El perro corre a través de la casa.",
+        ),
+        (
+            "fr",
+            "The dog runs around the book.",
+            "Le chien court autour du livre.",
+        ),
+        (
+            "es",
+            "The dog runs around the book.",
+            "El perro corre alrededor del libro.",
+        ),
+        (
+            "en",
+            "Der Hund läuft um das Haus.",
+            "The dog runs around the house.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-83 living Chadic, Gur & Mande West African languages (830 built-ins!):
+    //    ngi, anc, mfi, moz, maf, xsm, kus, bim, bud, bqc.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Marngi karangi kitngi.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Laanc karanc takanc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Zremfi janmfi defmfi.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ulmoz karmoz kitmoz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kraimaf janmaf defmaf.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Buxsm karxsm tonxsm.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Biikus karkus gbakus.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bikbim karbim gbabim.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bibud karbud gbabud.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Nebqc takbqc karbqc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
+
+#[test]
+fn control_verbs_plan_intend_epistemic_and_wave84_840_languages() {
+    // 1. Subject-control infinitive verbs `plan` & `intend` + epistemic adverbs `probably` & `certainly`:
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child plans to read the book.",
+            "Ребёнок планирует читать книгу.",
+        ),
+        (
+            "de",
+            "The child plans to read the book.",
+            "Das Kind plant, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child plans to read the book.",
+            "L'enfant prévoit de lire le livre.",
+        ),
+        (
+            "es",
+            "The child plans to read the book.",
+            "El niño planea leer el libro.",
+        ),
+        (
+            "eo",
+            "The child plans to read the book.",
+            "La infano planas legi la libron.",
+        ),
+        (
+            "ru",
+            "The child intends to read the book.",
+            "Ребёнок намеревается читать книгу.",
+        ),
+        (
+            "de",
+            "The child intends to read the book.",
+            "Das Kind beabsichtigt, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child intends to read the book.",
+            "L'enfant compte lire le livre.",
+        ),
+        (
+            "es",
+            "The child intends to read the book.",
+            "El niño pretende leer el libro.",
+        ),
+        (
+            "de",
+            "The child probably reads the book.",
+            "Wahrscheinlich liest das Kind das Buch.",
+        ),
+        (
+            "ru",
+            "The child certainly reads the book.",
+            "Ребёнок наверняка читает книгу.",
+        ),
+        (
+            "en",
+            "L'enfant compte lire le livre.",
+            "The child intends to read the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-84 living Dogon, Adamawa, Central Sudanic, Ubangi, Kru & Chadic languages (840 built-ins!):
+    //    djm, dts, mdd, tui, mua, krs, gbg, bjo, krw, bta.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Idjm kitdjm kardjm.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Idts kitdts kardts.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Njumdd janmdd defmdd.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Weetui jantui deftui.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Weemua janmua defmua.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Ngakrs karkrs bukkrs.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Molgbg dikgbg bukgbg.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anbjo dikbjo bukbjo.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Jukrw cakrw cinkrw.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Nzebta janbta defbta.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
