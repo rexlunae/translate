@@ -11414,3 +11414,330 @@ fn collective_all_determiner_and_wave77_770_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn control_verbs_learn_forget_promise_and_wave78_780_languages() {
+    // 1. Subject-control infinitive verbs `learn`, `forget`, and `promise`
+    //    with 6-way asymmetric infinitive markers across EN/RU/DE/FR/ES/EO.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child learns to read the book.",
+            "Ребёнок учится читать книгу.",
+        ),
+        (
+            "de",
+            "The child learns to read the book.",
+            "Das Kind lernt, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child learns to read the book.",
+            "L'enfant apprend à lire le livre.",
+        ),
+        (
+            "es",
+            "The child learns to read the book.",
+            "El niño aprende a leer el libro.",
+        ),
+        (
+            "eo",
+            "The child learns to read the book.",
+            "La infano lernas legi la libron.",
+        ),
+        (
+            "ru",
+            "The child forgets to read the book.",
+            "Ребёнок забывает читать книгу.",
+        ),
+        (
+            "de",
+            "The child forgets to read the book.",
+            "Das Kind vergisst, das Buch zu lesen.",
+        ),
+        (
+            "fr",
+            "The child forgets to read the book.",
+            "L'enfant oublie de lire le livre.",
+        ),
+        (
+            "es",
+            "The child forgets to read the book.",
+            "El niño olvida leer el libro.",
+        ),
+        (
+            "ru",
+            "The child promises to read the book.",
+            "Ребёнок обещает читать книгу.",
+        ),
+        (
+            "de",
+            "The child promised to see the house.",
+            "Das Kind versprach, das Haus zu sehen.",
+        ),
+        (
+            "fr",
+            "The child promises to read the book.",
+            "L'enfant promet de lire le livre.",
+        ),
+        (
+            "es",
+            "The child promised to see the house.",
+            "El niño prometió ver la casa.",
+        ),
+        (
+            "es",
+            "L'enfant apprend à lire le livre.",
+            "El niño aprende a leer el libro.",
+        ),
+        (
+            "fr",
+            "El niño promete leer el libro.",
+            "L'enfant promet de lire le livre.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-78 living Formosan, Philippine & Oceanic Austronesian languages
+    //    (780 built-ins): trv, pyu, bnn, szy, tao, bcl, mrn, ivb, kqe, dob.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Laqtrv smpttrv pattrv.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Walpyu tempyu tilpyu.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Uvabnn masbnn patbnn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Wawszy miaszy cudszy.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anatao manatao vaztao.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Akibcl basbcl libbcl.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Tunmrn ridmrn bukmrn.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Anaivb basivb libivb.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Isakqe baskqe libkqe.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Gwadob sawdob bukdob.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
+
+#[test]
+fn quantity_determiners_sometimes_and_wave79_790_languages() {
+    // 1. Plural quantity determiners `many` (`uast:many_det`) & `few`
+    //    (`uast:few_det`) with French `... de` -> `... d'` elision, plus
+    //    `sometimes` (`uast:sometimes`) across all 7 core languages.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "Many children read the books.",
+            "Многие дети читают книги.",
+        ),
+        (
+            "de",
+            "Many children read the books.",
+            "Viele Kinder lesen die Bücher.",
+        ),
+        (
+            "fr",
+            "Many children read the books.",
+            "Beaucoup d'enfants lisent les livres.",
+        ),
+        (
+            "es",
+            "Many children read the books.",
+            "Muchos niños leen los libros.",
+        ),
+        (
+            "eo",
+            "Many children read the books.",
+            "Multaj infanoj legas la librojn.",
+        ),
+        (
+            "ja",
+            "Many children read the books.",
+            "たくさんの子供が本を読む。",
+        ),
+        ("ru", "Few houses are big.", "Немногие дома большие."),
+        ("de", "Few houses are big.", "Wenige Häuser sind groß."),
+        ("fr", "Few houses are big.", "Peu de maisons sont grandes."),
+        ("es", "Few houses are big.", "Pocas casas son grandes."),
+        (
+            "eo",
+            "Few houses are big.",
+            "Malmultaj domoj estas grandaj.",
+        ),
+        ("ja", "Few houses are big.", "少しの家が大きい。"),
+        (
+            "ru",
+            "The child sees many men.",
+            "Ребёнок видит многих людей.",
+        ),
+        (
+            "fr",
+            "The child sees many men.",
+            "L'enfant voit beaucoup d'hommes.",
+        ),
+        (
+            "en",
+            "Beaucoup d'enfants lisent les livres.",
+            "Many children read the books.",
+        ),
+        (
+            "ru",
+            "The child sometimes reads the book.",
+            "Ребёнок иногда читает книгу.",
+        ),
+        (
+            "de",
+            "The child sometimes reads the book.",
+            "Manchmal liest das Kind das Buch.",
+        ),
+        (
+            "fr",
+            "The child sometimes reads the book.",
+            "L'enfant lit le livre parfois.",
+        ),
+        (
+            "es",
+            "The child sometimes reads the book.",
+            "El niño lee el libro a veces.",
+        ),
+        (
+            "eo",
+            "The child sometimes reads the book.",
+            "La infano legas la libron foje.",
+        ),
+        (
+            "ja",
+            "The child sometimes reads the book.",
+            "子供が本を時々読む。",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-79 living Sino-Tibetan / Himalayan languages (790 built-ins):
+    //    mjw, njz, adi, apt, taj, tdg, sip, bft, lbj, tsj.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Osomjw kitmjw pormjw.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Konjz potnjz pornjz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Koadi potadi poradi.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Himapt potapt porapt.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kolataj kittaj portaj.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Koltdg kittdg portdg.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Alogsip depsip lhaksip.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Phrubft kitbft silbft.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Phrulbj deblbj sillbj.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Zaktsj deptsj lhaktsj.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
