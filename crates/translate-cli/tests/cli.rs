@@ -7068,3 +7068,100 @@ fn dimensions_landscape_and_wave42_420_languages_145_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn elements_actions_and_wave43_430_languages_155_scripts() {
+    // 1. Seven-language `carry`/`hold`/`forget`/`name`/`question`/`fire`/`snow`/
+    //    `wind` + German orthographic noun/verb capitalization disambiguation.
+    for (lang, input, expected) in [
+        ("ru", "The man forgets the name.", "Человек забывает имя."),
+        (
+            "de",
+            "The man forgets the name.",
+            "Der Mann vergisst den Namen.",
+        ),
+        ("fr", "The man forgets the name.", "L'homme oublie le nom."),
+        (
+            "es",
+            "The man forgets the name.",
+            "El hombre olvida el nombre.",
+        ),
+        (
+            "eo",
+            "The man forgets the name.",
+            "La viro forgesas la nomon.",
+        ),
+        ("ja", "The man forgets the name.", "男が名前を忘れる。"),
+        ("ru", "The child carries the key.", "Ребёнок несёт ключ."),
+        (
+            "de",
+            "The child carries the key.",
+            "Das Kind trägt den Schlüssel.",
+        ),
+        (
+            "de",
+            "The friend holds the book.",
+            "Der Freund hält das Buch.",
+        ),
+        ("fr", "The friend holds the book.", "L'ami tient le livre."),
+        ("ru", "The dog runs in the snow.", "Собака бежит в снегу."),
+        ("ru", "The names are new.", "Имена новые."),
+        (
+            "en",
+            "Вопрос забыт человеком.",
+            "Question is forgotten by man.",
+        ),
+        ("en", "火は雪より暖かい。", "Fire is warmer than snow."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-43 world languages (430 built-ins across 155 distinct world scripts —
+    //    Makasar, Kawi, Psalter Pahlavi, Old Sogdian, Meroitic Hieroglyphs,
+    //    Bopomofo, Dives Akuru, Nandinagari, Deseret, Shavian).
+    for (lang, input, expected) in [
+        ("mdr", "The house is not big.", "𑻠𑻡 𑻲𑻠 𑻢𑻣."),
+        ("omy", "The house is not big.", "𑼄𑼅𑼆 𑼠𑼡 𑼇𑼈𑼉."),
+        ("xbc", "The house is not big.", "𐮀𐮁 𐮀𐮂 𐮂𐮃."),
+        ("xme", "The house is not big.", "𐼀𐼁𐼂 𐼛𐼜 𐼃𐼄𐼅."),
+        ("onw", "The house is not big.", "𐦀𐦁𐦂 𐦃𐦄𐦅 𐦛𐦜."),
+        ("lzh", "The house is not big.", "ㄅㄆㄇ ㄠㄡ ㄈㄉㄊ."),
+        ("ved", "The house is not big.", "𑤀𑤁𑤂 𑤡𑤢 𑤃𑤄𑤅."),
+        ("bfq", "The house is not big.", "𑦠𑦡𑦢 𑦽𑦾 𑦣𑦤𑦥."),
+        ("enm", "The house is not big.", "𐐀𐐩𐐪 𐑃𐑄 𐐫𐐬𐐭."),
+        ("yol", "The house is not big.", "𐑐𐑑𐑒 𐑫𐑬 𐑓𐑔𐑕."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-43 languages & 10 new Unicode scripts.
+    for (input, expected) in [
+        ("𑻦𑻧 𑻮𑻯 𑻠𑻡.", "Dog sees house."),
+        ("𑼍𑼎𑼏 𑼚𑼛𑼜 𑼄𑼅𑼆.", "Dog sees house."),
+        ("𐮆𐮇 𐮀𐮁 𐮎𐮏.", "Dog sees house."),
+        ("𐼉𐼊𐼋 𐼀𐼁𐼂 𐼕𐼖𐼗.", "Dog sees house."),
+        ("𐦉𐦊𐦋 𐦀𐦁𐦂 𐦕𐦖𐦗.", "Dog sees house."),
+        ("ㄎㄏㄐ ㄚㄛㄜ ㄅㄆㄇ.", "Dog sees house."),
+        ("𑤍𑤎𑤏 𑤀𑤁𑤂 𑤛𑤜𑤝.", "Dog sees house."),
+        ("𑦫𑦬𑦭 𑦠𑦡𑦢 𑦷𑦸𑦹.", "Dog sees house."),
+        ("𐐉𐐲𐐳 𐐽𐐾𐐿 𐐨𐐩𐐪.", "Dog sees house."),
+        ("𐑙𐑚𐑛 𐑥𐑦𐑧 𐑐𐑑𐑒.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
