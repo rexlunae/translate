@@ -9832,3 +9832,226 @@ fn should_modal_and_wave66_660_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn after_subordinator_7lang_and_wave67_670_languages() {
+    // 1. Complete 7-language temporal subordinator uast:after + food/kitchen core.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child reads the book after the dog sees the house.",
+            "Ребёнок читает книгу, после того как собака видит дом.",
+        ),
+        (
+            "de",
+            "The child reads the book after the dog sees the house.",
+            "Das Kind liest das Buch, nachdem der Hund das Haus sieht.",
+        ),
+        (
+            "fr",
+            "The child reads the book after the dog sees the house.",
+            "L'enfant lit le livre après que le chien voit la maison.",
+        ),
+        (
+            "es",
+            "The child reads the book after the dog sees the house.",
+            "El niño lee el libro después de que el perro ve la casa.",
+        ),
+        (
+            "eo",
+            "The child reads the book after the dog sees the house.",
+            "La infano legas la libron post kiam la hundo vidas la domon.",
+        ),
+        (
+            "ja",
+            "The child reads the book after the dog sees the house.",
+            "犬が家を見てから子供が本を読む。",
+        ),
+        (
+            "fr",
+            "The child reads the book after a dog sees the house.",
+            "L'enfant lit le livre après qu'un chien voit la maison.",
+        ),
+        (
+            "en",
+            "После того, как собака видит дом, ребёнок читает книгу.",
+            "Child reads book after dog sees house.",
+        ),
+        (
+            "ru",
+            "犬が家を見てから子供が本を読む。",
+            "Ребёнок читает книгу, после того как собака видит дом.",
+        ),
+        (
+            "ru",
+            "The soup without salt is warm.",
+            "Суп без соли тёплый.",
+        ),
+        (
+            "fr",
+            "The baker cooks the soup.",
+            "Le boulanger cuisine la soupe.",
+        ),
+        (
+            "ja",
+            "The baker cooks the soup.",
+            "パン屋がスープを料理する。",
+        ),
+        ("de", "The cake is sweet.", "Der Kuchen ist süß."),
+        ("es", "The bowl is full.", "El cuenco está lleno."),
+        ("eo", "The pot is empty.", "La poto estas malplena."),
+        ("ja", "The fruit is sweet.", "果物が甘い。"),
+        ("ru", "The rice is in the bowl.", "Рис в миске."),
+        ("de", "The bread is in the oven.", "Das Brot ist im Ofen."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-67 Dravidian & Austroasiatic living languages (670 built-ins):
+    //    kxu, kxv, mjt, yeu, khr, mtq, kjg, kdt, bdq, pbv.
+    for (lang, input, expected) in [
+        ("kxu", "The house is not big.", "Idukxu aakxu negikxu."),
+        ("kxv", "The house is not big.", "Ilukxv aakxv kajjakxv."),
+        ("mjt", "The house is not big.", "Adamjt malmjt bedomjt."),
+        ("yeu", "The house is not big.", "Ooduyeu illeyeu periyeu."),
+        ("khr", "The house is not big.", "Okhr umkhr mahakhr."),
+        ("mtq", "The house is not big.", "Nhamtq chamtq lonmtq."),
+        ("kjg", "The house is not big.", "Gaangkjg amkjg namkjg."),
+        ("kdt", "The house is not big.", "Dongkdt baukdt kiitkdt."),
+        ("bdq", "The house is not big.", "Hnambdq uhbdq tihbdq."),
+        ("pbv", "The house is not big.", "Yungpbv ympbv hehpbv."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-67 languages.
+    for (input, expected) in [
+        ("Nahurikxu idukxu mehpkxu.", "Dog sees house."),
+        ("Nehorikxv ilukxv mehkxv.", "Dog sees house."),
+        ("Allamjt adamjt tunmjt.", "Dog sees house."),
+        ("Naayeu ooduyeu paaryeu.", "Dog sees house."),
+        ("Solokhr okhr yokhr.", "Dog sees house."),
+        ("Chomtq ngomtq nhamtq.", "Dog sees house."),
+        ("Sokjg mankjg gaangkjg.", "Dog sees house."),
+        ("Acokdt bohkdt dongkdt.", "Dog sees house."),
+        ("Kobdq bobdq hnambdq.", "Dog sees house."),
+        ("Ksawpbv yohpbv yungpbv.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn indefinite_universal_pronouns_and_wave68_680_languages() {
+    // 1. Indefinite & universal pronouns (someone, something, everyone,
+    //    everything) across all 7 core languages with number/case/personal-a.
+    for (lang, input, expected) in [
+        ("ru", "Everyone sees the house.", "Все видят дом."),
+        ("de", "Everyone sees the house.", "Jeder sieht das Haus."),
+        (
+            "fr",
+            "Everyone sees the house.",
+            "Tout le monde voit la maison.",
+        ),
+        ("es", "Everyone sees the house.", "Todos ven la casa."),
+        ("eo", "Everyone sees the house.", "Ĉiu vidas la domon."),
+        ("ja", "Everyone sees the house.", "みんなが家を見る。"),
+        ("ru", "Everyone is tired.", "Все усталые."),
+        ("es", "Everyone is tired.", "Todos están cansados."),
+        ("fr", "Everyone is tired.", "Tout le monde est fatigué."),
+        ("en", "Все видят дом.", "Everyone sees house."),
+        ("ru", "Someone sees the house.", "Кто-то видит дом."),
+        ("de", "Someone sees the house.", "Jemand sieht das Haus."),
+        ("fr", "Someone sees the house.", "Quelqu'un voit la maison."),
+        ("es", "Someone sees the house.", "Alguien ve la casa."),
+        ("ja", "Someone sees the house.", "誰かが家を見る。"),
+        ("ru", "The child sees someone.", "Ребёнок видит кого-то."),
+        ("de", "The child sees someone.", "Das Kind sieht jemanden."),
+        ("es", "The child sees someone.", "El niño ve a alguien."),
+        ("es", "The child sees everyone.", "El niño ve a todos."),
+        ("en", "Кто-то помогает другу.", "Someone helps friend."),
+        ("ru", "The child sees something.", "Ребёнок видит что-то."),
+        (
+            "fr",
+            "The child sees something.",
+            "L'enfant voit quelque chose.",
+        ),
+        (
+            "en",
+            "L'enfant voit quelque chose.",
+            "The child sees something.",
+        ),
+        ("ja", "The child sees something.", "子供が何かを見る。"),
+        ("ru", "Everything is big.", "Всё большое."),
+        ("de", "Everything is big.", "Alles ist groß."),
+        ("fr", "Everything is big.", "Tout est grand."),
+        ("es", "Everything is big.", "Todo es grande."),
+        ("eo", "Everything is big.", "Ĉio estas granda."),
+        ("ja", "Everything is big.", "すべてが大きい。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-68 Tai-Kadai living languages (680 built-ins):
+    //    tts, sou, za, pcc, kmc, swi, nut, tyz, lic, twh.
+    for (lang, input, expected) in [
+        ("tts", "The house is not big.", "Huantts botts nyaitts."),
+        ("sou", "The house is not big.", "Baansou maisou yaisou."),
+        ("za", "The house is not big.", "Ranzza mboujza hungza."),
+        ("pcc", "The house is not big.", "Ranzpc mipcc laopcc."),
+        ("kmc", "The house is not big.", "Yaankmc kwikmc laokmc."),
+        ("swi", "The house is not big.", "Raanswi meswi laoswi."),
+        ("nut", "The house is not big.", "Slonnut mbounut hungnut."),
+        ("tyz", "The house is not big.", "Slontyz mbotyz hungtyz."),
+        ("lic", "The house is not big.", "Plonglic taolic lunglic."),
+        ("twh", "The house is not big.", "Huantwh botwh nyaitwh."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-68 Tai-Kadai languages.
+    for (input, expected) in [
+        ("Matts hentts huantts.", "Dog sees house."),
+        ("Masou hensou baansou.", "Dog sees house."),
+        ("Maza henza ranzza.", "Dog sees house."),
+        ("Mapcc hanpcc ranzpc.", "Dog sees house."),
+        ("Ngwakmc naikmc yaankmc.", "Dog sees house."),
+        ("Maswi hanswi raanswi.", "Dog sees house."),
+        ("Manut hanhnut slonnut.", "Dog sees house."),
+        ("Matyz hanhtyz slontyz.", "Dog sees house."),
+        ("Palic daolic plonglic.", "Dog sees house."),
+        ("Matwh hentwh huantwh.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}

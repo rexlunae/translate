@@ -12,11 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#548 (7633711d on v0.1.5: deontic should modal across
-# 6 languages with Russian dative следует, 7-language everyday verbs, and 10
-# Wave-66 Indo-Aryan living languages: bra, bjj, wbr, lmn, sjp, rkt, ctg, gju,
-# hno, dty — 660 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7633711d", default-features = false, features = [
+# Pinned to rexlunae/uast#550 (3eeac317 on v0.1.5: indefinite & universal
+# pronouns someone/something/everyone/everything across all 7 core languages
+# with cross-linguistic number agreement, hyphenated lexicon recombination,
+# and 10 Wave-68 Tai-Kadai living languages: tts, sou, za, pcc, kmc, swi,
+# nut, tyz, lic, twh — 680 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "3eeac317", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
