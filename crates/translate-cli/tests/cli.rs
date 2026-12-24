@@ -2947,3 +2947,154 @@ fn comparatives_demonstratives_possessives_clitics_and_wave6_languages_translate
             .stdout(expected);
     }
 }
+
+#[test]
+fn perfect_aspect_superlatives_and_wave7_languages_translate_end_to_end() {
+    // 1. Perfect aspect (`Aspect=Perf`: EN/DE/FR/ES analytic <-> RU synthetic perfective past),
+    //    pluperfect, and honest Russian pluperfect refusal.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog has seen the house.")
+        .assert()
+        .success()
+        .stdout("Собака увидела дом.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The dog has not seen the house.")
+        .assert()
+        .success()
+        .stdout("Le chien n'a pas vu la maison.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The dog had seen the house.")
+        .assert()
+        .success()
+        .stdout("Der Hund hatte das Haus gesehen.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog had seen the house.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("The dog had seen the house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака увидела дом.")
+        .assert()
+        .success()
+        .stdout("Dog has seen house.");
+
+    // 2. Synthetic <-> analytic superlatives (`Degree=Sup`) & honest unsupported refusal.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees the biggest house.")
+        .assert()
+        .success()
+        .stdout("Собака видит самый большой дом.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The dog sees the biggest house.")
+        .assert()
+        .success()
+        .stdout("Der Hund sieht das größte Haus.");
+
+    translate()
+        .args(["--lang", "fr"])
+        .write_stdin("The dog sees the biggest house.")
+        .assert()
+        .success()
+        .stdout("Le chien voit la maison la plus grande.");
+
+    translate()
+        .args(["--lang", "es"])
+        .write_stdin("The dog sees the biggest house.")
+        .assert()
+        .success()
+        .stdout("El perro ve la casa más grande.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("El perro ve la casa más grande.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("El perro ve la casa más grande.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("El perro ve la casa más grande que el libro.")
+        .assert()
+        .success()
+        .stdout("The dog sees the house bigger than the book.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Le chien voit la maison la plus grande.")
+        .assert()
+        .success()
+        .stdout("The dog sees the biggest house.");
+
+    translate()
+        .args(["--lang", "eo"])
+        .write_stdin("子供は本を読んじゃう。")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("子供は本を読んじゃう。");
+
+    translate()
+        .args(["--lang", "eo"])
+        .write_stdin("The dog sees the biggest house.")
+        .assert()
+        .success()
+        .stdout("La hundo vidas la plej grandan domon.");
+
+    translate()
+        .args(["--lang", "az"])
+        .write_stdin("The dog sees the biggest house.")
+        .assert()
+        .failure()
+        .code(3)
+        .stdout("The dog sees the biggest house.");
+
+    // 3. Wave-7 world languages (70 built-ins total): gu, pa, ml, kn, ne, si, my, km, lo, ha.
+    for (lang, input, expected) in [
+        ("gu", "The house is not big.", "ઘર મોટું નથી."),
+        ("pa", "The house is not big.", "ਘਰ ਵੱਡਾ ਨਹੀਂ ਹੈ।"),
+        ("ml", "The dog sees the house.", "നായ വീടിനെ കാണുന്നു."),
+        ("kn", "The dog sees the house.", "ನಾಯಿ ಮನೆಯನ್ನು ನೋಡುತ್ತದೆ."),
+        ("ne", "The dog saw the house.", "कुकुरले घर देख्यो।"),
+        ("si", "The dog sees the house.", "බල්ලා ගෙදර දකිනවා."),
+        ("my", "The dog sees the house.", "ခွေးအိမ်မြင်တယ်။"),
+        ("km", "The dog will see the house.", "ឆ្កែនឹងឃើញផ្ទះ។"),
+        ("lo", "The dog will see the house.", "ໝາຈະເຫັນເຮືອນ."),
+        ("ha", "The house is big.", "Gida babba ne."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 4. Reverse auto-detection & realization across Devanagari (`ne`) and Hausa (`ha`).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("कुकुरले घर देख्यो।")
+        .assert()
+        .success()
+        .stdout("Dog saw house.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Gida babba ne.")
+        .assert()
+        .success()
+        .stdout("House is big.");
+}
