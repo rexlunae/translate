@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#522 (70fe12ac on v0.1.5: JA subordinators けれど/前に/
-# まで/間に, 7-language small/work/play/wait/room/garden/bridge, and 10 Wave-41
-# profiles: kmr, nwc, als, hsn, khk, elx, mwr, koi, ohu, pmh — 410 built-in
-# languages across 135 world scripts) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "70fe12ac", default-features = false, features = [
+# Pinned to rexlunae/uast#523 (7b7060a2 on v0.1.5: 7-language dimensions/
+# landscape/run core, syncretic adverb guard, and 10 Wave-42 profiles: psu, xnr,
+# anp, syc, oar, tmr, sbn, ecy, aae, tcy — 420 built-in languages across 145
+# world scripts) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7b7060a2", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
