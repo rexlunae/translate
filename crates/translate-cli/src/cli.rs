@@ -10,6 +10,7 @@ use translate::Language;
 ///
 /// With no PATH, standard input is read and standard output written.
 #[derive(Debug, Parser)]
+#[allow(clippy::struct_excessive_bools)]
 #[command(name = "translate", version, about, long_about = None)]
 pub struct Arguments {
     /// Language to translate into. Defaults to the configured language for the
@@ -24,9 +25,15 @@ pub struct Arguments {
     pub source: Option<Language>,
 
     /// External JSON language pack file or directory of `*.json` packs to load
-    /// (may be repeated).
+    /// (may be repeated). Explicit packs take precedence over packs discovered
+    /// via `TRANSLATE_PACK_DIR` or default user pack directories.
     #[arg(long = "pack", value_name = "PATH")]
     pub packs: Vec<PathBuf>,
+
+    /// Disable automatic discovery of language packs from `TRANSLATE_PACK_DIR`
+    /// and the user's default pack directories.
+    #[arg(long)]
+    pub no_default_packs: bool,
 
     /// Write the result here instead of beside the input. Only for one PATH
     /// that is a file.
