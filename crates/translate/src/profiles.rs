@@ -56,9 +56,10 @@ mod tests {
 
     #[test]
     fn uast_profiles_builtin_languages_for_this_translator() {
-        assert_eq!(languages().len(), 23);
+        assert_eq!(languages().len(), 31);
         for code in [
-            "ru", "fr", "pt", "nl", "sv", "pl", "cs", "uk", "el", "fi", "tr", "hi", "fa", "vi",
+            "ru", "fr", "pt", "ro", "nl", "sv", "nb", "da", "pl", "cs", "uk", "el", "fi", "hu",
+            "tr", "hi", "bn", "ta", "fa", "he", "th", "vi",
         ] {
             assert!(of(&language(code)).is_some(), "missing profile for {code}");
         }

@@ -2082,7 +2082,7 @@ fn korean_morphology_and_six_new_world_languages_translate_end_to_end() {
         .write_stdin("Köpek kitap okuyor.")
         .assert()
         .success()
-        .stdout("Dog reads book.");
+        .stdout("Dog reads a book.");
 
     translate()
         .args(["--lang", "ko"])
@@ -2266,4 +2266,160 @@ fn future_tense_possessives_and_wave2_world_languages_translate_end_to_end() {
         .assert()
         .success()
         .stdout("Tôi sẽ không đọc sách.");
+}
+
+#[test]
+fn indefinites_russian_datives_plurals_and_wave3_languages_translate_end_to_end() {
+    // 1. Cross-lingual indefinite articles + Dutch neuter `een groot huis` + Turkish DOM.
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("A man sees a dog.")
+        .assert()
+        .success()
+        .stdout("Ein Mann sieht einen Hund.");
+
+    translate()
+        .args(["--lang", "nl"])
+        .write_stdin("A big house is big.")
+        .assert()
+        .success()
+        .stdout("Een groot huis is groot.");
+
+    translate()
+        .args(["--lang", "tr"])
+        .write_stdin("A dog sees a house.")
+        .assert()
+        .success()
+        .stdout("Köpek ev görüyor.");
+
+    // 2. Russian double-object dative ditransitives, plurals, and 6-case prepositions.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The man gives the child the book.")
+        .assert()
+        .success()
+        .stdout("Человек даёт ребёнку книгу.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("The man gives the child the book.")
+        .assert()
+        .success()
+        .stdout("Der Mann gibt dem Kind das Buch.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The big dogs see the houses.")
+        .assert()
+        .success()
+        .stdout("Большие собаки видят дома.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The child reads the book in the house.")
+        .assert()
+        .success()
+        .stdout("Ребёнок читает книгу в доме.");
+
+    // 3. Wave-3 world languages (Bengali, Tamil, unspaced Thai, proclitic Hebrew,
+    //    Romanian, Hungarian, Norwegian Bokmål, Danish — 31 built-ins).
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("কুকুর বাড়ি দেখবে।")
+        .assert()
+        .success()
+        .stdout("Dog will see house.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("நாய் வீட்டை பார்க்கிறது.")
+        .assert()
+        .success()
+        .stdout("Собака видит дом.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("หมาจะไม่เห็นบ้าน")
+        .assert()
+        .success()
+        .stdout("Собака не будет видеть дом");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("הבית לא גדול.")
+        .assert()
+        .success()
+        .stdout("The house is not big.");
+
+    translate()
+        .args(["--lang", "de"])
+        .write_stdin("Câinele va vedea casa.")
+        .assert()
+        .success()
+        .stdout("Der Hund wird das Haus sehen.");
+
+    translate()
+        .args(["--lang", "hu"])
+        .write_stdin("The man sees the house.")
+        .assert()
+        .success()
+        .stdout("Az ember látja a házat.");
+
+    translate()
+        .args(["--lang", "nb"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("Hunden skal se huset.");
+
+    translate()
+        .args(["--lang", "da"])
+        .write_stdin("The dog will see the house.")
+        .assert()
+        .success()
+        .stdout("Hunden vil se huset.");
+
+    // 4. Pass-2 regressions: Hungarian indefinite conjugation, Russian Obj+Iobj,
+    //    Russian animate accusative, English `children`, Hebrew `את` and definite `Amod`.
+    translate()
+        .args(["--lang", "hu"])
+        .write_stdin("A dog sees a house.")
+        .assert()
+        .success()
+        .stdout("Egy kutya lát egy házat.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Человек даёт книгу ребёнку.")
+        .assert()
+        .success()
+        .stdout("Man gives child book.");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("The dog sees the big child.")
+        .assert()
+        .success()
+        .stdout("Собака видит большого ребёнка.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Дети читают книги.")
+        .assert()
+        .success()
+        .stdout("Children read books.");
+
+    translate()
+        .args(["--lang", "he"])
+        .write_stdin("The dog sees the house.")
+        .assert()
+        .success()
+        .stdout("הכלב רואה את הבית.");
+
+    translate()
+        .args(["--lang", "he"])
+        .write_stdin("The big house is big.")
+        .assert()
+        .success()
+        .stdout("הבית הגדול גדול.");
 }

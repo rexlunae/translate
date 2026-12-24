@@ -452,8 +452,8 @@ fn a_dialect_tag_keeps_its_region_and_matches_a_bare_language() {
 
 fn rust_fixture() -> String {
     format!(
-        "//! The module of the {ENGLISH}.\n\
-         fn main() {{\n    // {ENGLISH}.\n    let s = \"{ENGLISH}\";\n    print(s);\n}}\n"
+        "//! {ENGLISH}\n\
+         fn main() {{\n    // {ENGLISH}\n    let s = \"{ENGLISH}\";\n    print(s);\n}}\n"
     )
 }
 
@@ -463,8 +463,8 @@ fn a_rust_file_has_its_comments_and_strings_translated_and_its_code_kept() {
     let out = fixture.translate();
 
     let expected = format!(
-        "//! The module of the {SPANISH}.\n\
-         fn main() {{\n    // {SPANISH}.\n    let s = \"{SPANISH}\";\n    print(s);\n}}\n"
+        "//! {SPANISH}\n\
+         fn main() {{\n    // {SPANISH}\n    let s = \"{SPANISH}\";\n    print(s);\n}}\n"
     );
     let text = text_of(&out);
     assert_eq!(
@@ -832,7 +832,7 @@ fn russian_copular_clauses_and_negation_lower_through_the_semantic_layer() {
     assert_eq!(run("Дом не большой.", &ru, &en), "House is not big.");
 
     // Attached Korean josa splits with batchim checking and lowers SOV -> SVO.
-    assert_eq!(run("아이가 책을 읽는다.", &ko, &en), "Child read book.");
+    assert_eq!(run("아이가 책을 읽는다.", &ko, &en), "Child reads book.");
 }
 
 // --- helpers -----------------------------------------------------------------

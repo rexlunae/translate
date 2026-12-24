@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #465 (Milestone 12, stacked on #464: cross-lingual
-# future tense, agreeing possessive determiners, bidirectional morphological
-# definiteness, and 6 Wave-2 profiles: sv, vi, el, cs, fi, fa) until merged and
-# published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "4c1d3b9", default-features = false, features = [
+# Pinned to rexlunae/uast PR #466 (Milestone 13, stacked on #465: cross-lingual
+# indefinite articles, Russian datives/plurals/6-case prepositions, and 8 Wave-3
+# profiles: bn, ta, th, he, ro, hu, nb, da — 31 built-in languages) until merged
+# and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "c3d10d1", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
