@@ -12,11 +12,11 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#545 (61e3a106 on v0.1.5: unambiguous English
-# contractions as UD MultiwordTokens, sensory & dimension adjectives, and 10
-# Wave-63 African living languages: wlc, saq, vun, rwk, mgo, agq, nnh, jgo,
-# ybb, bbj — 630 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "61e3a106", default-features = false, features = [
+# Pinned to rexlunae/uast#547 (15193de1 on v0.1.5: Russian short-form
+# predicate adjectives Variant=Short, unified Spanish ser/estar state
+# predicates, and 10 Wave-65 Austronesian living languages: ljp, mui, btd,
+# bts, btm, sda, krj, msb, sgd, ami — 650 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "15193de1", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",

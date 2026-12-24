@@ -9460,3 +9460,238 @@ fn english_contractions_and_wave63_630_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn prepositional_nmod_and_wave64_640_languages() {
+    // 1. Subject-attached prepositional Nmod across all 7 core languages
+    //    (including Japanese での/からの/との and Russian bare locative predicate
+    //    preservation), plus 7-language anatomy core.
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The silence in the forest is strong.",
+            "Тишина в лесу сильная.",
+        ),
+        (
+            "de",
+            "The silence in the forest is strong.",
+            "Die Stille im Wald ist stark.",
+        ),
+        (
+            "fr",
+            "The silence in the forest is strong.",
+            "Le silence dans la forêt est fort.",
+        ),
+        (
+            "es",
+            "The silence in the forest is strong.",
+            "El silencio en el bosque es fuerte.",
+        ),
+        (
+            "eo",
+            "The silence in the forest is strong.",
+            "La silento en la arbaro estas forta.",
+        ),
+        (
+            "ja",
+            "The silence in the forest is strong.",
+            "森での静けさが強い。",
+        ),
+        ("en", "Книга на столе красная.", "Book on table is red."),
+        ("en", "Книга на столе.", "Book is on table."),
+        (
+            "ru",
+            "Das Buch auf dem Tisch ist rot.",
+            "Книга на столе красная.",
+        ),
+        ("ja", "Le chien dans le jardin court.", "庭での犬が走る。"),
+        (
+            "ru",
+            "El café sin azúcar es amargo.",
+            "Кофе без сахара горький.",
+        ),
+        (
+            "ru",
+            "La pano por la infano estas varma.",
+            "Хлеб для ребёнка тёплый.",
+        ),
+        ("ru", "森での静けさが強い。", "Тишина в лесу сильная."),
+        ("ru", "森からの蜂蜜が甘い。", "Мёд из леса сладкий."),
+        ("ja", "The child with the dog runs.", "犬との子供が走る。"),
+        ("en", "犬との子供が走る。", "Child with dog runs."),
+        ("ru", "The dog's tail is long.", "Хвост собаки длинный."),
+        ("ja", "The dog's tail is long.", "犬の尻尾が長い。"),
+        (
+            "de",
+            "The wolf's tooth is sharp.",
+            "Der Zahn von dem Wolf ist scharf.",
+        ),
+        (
+            "fr",
+            "The child's ear is small.",
+            "L'oreille de l'enfant est petite.",
+        ),
+        ("es", "The finger is thin.", "El dedo es delgado."),
+        ("eo", "The shoulder is strong.", "La ŝultro estas forta."),
+        ("ru", "The foot is cold.", "Стопа холодная."),
+        ("ja", "The mouth is small.", "口が小さい。"),
+        ("de", "The neck is long.", "Der Hals ist lang."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-64 Sino-Tibetan living languages (640 built-ins):
+    //    kjp, blk, rki, cfm, tcz, njm, njo, nsm, nmf, njh.
+    for (lang, input, expected) in [
+        ("kjp", "The house is not big.", "Yingkjp lekjp duakjp."),
+        ("blk", "The house is not big.", "Lamblk tablk tanblk."),
+        ("rki", "The house is not big.", "Aingrki marki krirki."),
+        ("cfm", "The house is not big.", "Inncfm locfm tumcfm."),
+        ("tcz", "The house is not big.", "Intcz potcz lentcz."),
+        ("njm", "The house is not big.", "Kinjm monjm zhanjm."),
+        ("njo", "The house is not big.", "Kinjo manjo tulenjo."),
+        ("nsm", "The house is not big.", "Akinsm monsm kizhansm."),
+        ("nmf", "The house is not big.", "Shimnmf manmf khakanmf."),
+        ("njh", "The house is not big.", "Okinjh monjh ezhonjh."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-64 Sino-Tibetan languages.
+    for (input, expected) in [
+        ("Twikjp dangkjp yingkjp.", "Dog sees house."),
+        ("Twiblk htiblk lamblk.", "Dog sees house."),
+        ("Khwirki aingrki mrangrki.", "Dog sees house."),
+        ("Uicocfm inncfm hmucfm.", "Dog sees house."),
+        ("Uitcz intcz mutcz.", "Dog sees house."),
+        ("Tefunjm kinjm ngunjm.", "Dog sees house."),
+        ("Azunjo kinjo ngunjo.", "Dog sees house."),
+        ("Atsunsm akinsm itunsm.", "Dog sees house."),
+        ("Fanmf shimnmf theinmf.", "Dog sees house."),
+        ("Furronjh okinjh hmunjh.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn russian_short_adj_spanish_estar_and_wave65_650_languages() {
+    // 1. Russian short-form predicate adjectives (Variant=Short) and unified
+    //    Spanish ser vs estar state predicates across all 7 core languages.
+    for (lang, input, expected) in [
+        ("en", "Дом велик.", "House is big."),
+        ("de", "Дом велик.", "Haus ist groß."),
+        ("fr", "Дом велик.", "Maison est grande."),
+        ("es", "Дом велик.", "Casa es grande."),
+        ("eo", "Дом велик.", "Domo estas granda."),
+        ("ja", "Дом велик.", "家が大きい。"),
+        ("ja", "Зима холодна.", "冬が冷たい。"),
+        ("de", "Нож остёр.", "Messer ist scharf."),
+        ("en", "Мёд сладок.", "Honey is sweet."),
+        (
+            "en",
+            "Тишина в лесу сильна.",
+            "Silence in forest is strong.",
+        ),
+        ("es", "Комната пуста.", "Cuarto está vacío."),
+        ("es", "Комната была пуста.", "Cuarto estaba vacío."),
+        ("es", "Ребёнок болен.", "Niño está enfermo."),
+        ("es", "Дети больны.", "Niños están enfermos."),
+        ("es", "The cup is full.", "La taza está llena."),
+        ("es", "The room is empty.", "El cuarto está vacío."),
+        ("es", "The child is tired.", "El niño está cansado."),
+        ("es", "The shirt is clean.", "La camisa está limpia."),
+        ("es", "The table is dirty.", "La mesa está sucia."),
+        ("es", "The baker is busy.", "El panadero está ocupado."),
+        ("es", "The honey is sweet.", "La miel es dulce."),
+        ("en", "El niño está cansado.", "The child is tired."),
+        ("ru", "El niño está cansado.", "Ребёнок усталый."),
+        ("de", "El niño está cansado.", "Das Kind ist müde."),
+        ("fr", "El niño está cansado.", "L'enfant est fatigué."),
+        ("eo", "El niño está cansado.", "La infano estas laca."),
+        ("ja", "The cup is full.", "茶碗がいっぱいだ。"),
+        ("ja", "The room is empty.", "部屋が空っぽだ。"),
+        ("ja", "The child is sick.", "子供が病気だ。"),
+        ("ja", "The shirt is clean.", "シャツがきれいだ。"),
+        ("ja", "The table isn't dirty.", "机が汚くない。"),
+        ("ja", "The baker was busy.", "パン屋が忙しかった。"),
+        ("ja", "The child is healthy.", "子供が元気だ。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-65 Austronesian living languages (650 built-ins):
+    //    ljp, mui, btd, bts, btm, sda, krj, msb, sgd, ami.
+    for (lang, input, expected) in [
+        ("ljp", "The house is not big.", "Lambanljp makljp balakljp."),
+        ("mui", "The house is not big.", "Umahmui idakmui besakmui."),
+        ("btd", "The house is not big.", "Sapobtd odabtd mbalangbtd."),
+        (
+            "bts",
+            "The house is not big.",
+            "Rumahbts langbts banggalbts.",
+        ),
+        (
+            "btm",
+            "The house is not big.",
+            "Bagasbtm indabtm godangbtm.",
+        ),
+        ("sda", "The house is not big.", "Banuasda taesda kapuasda."),
+        (
+            "krj",
+            "The house is not big.",
+            "Balaykrj bukonkrj bahulkrj.",
+        ),
+        ("msb", "The house is not big.", "Balaymsb dilimsb dakomsb."),
+        ("sgd", "The house is not big.", "Baysgd dilisgd dakosgd."),
+        ("ami", "The house is not big.", "Lumaami caayami tataakmi."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-65 Austronesian languages.
+    for (input, expected) in [
+        ("Kuyukljp liyakljp lambanljp.", "Dog sees house."),
+        ("Kuyukmui jingokmui umahmui.", "Dog sees house."),
+        ("Biangbtd idahbtd sapobtd.", "Dog sees house."),
+        ("Baliangbts idahbts rumahbts.", "Dog sees house."),
+        ("Biangbtm idabtm bagasbtm.", "Dog sees house."),
+        ("Asusda tirasda banuasda.", "Dog sees house."),
+        ("Ayamkrj kitakrj balaykrj.", "Dog sees house."),
+        ("Idomsb kitamsb balaymsb.", "Dog sees house."),
+        ("Idosgd kitasgd baysgd.", "Dog sees house."),
+        ("Wacoami nengami lumaami.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
