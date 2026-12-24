@@ -12,12 +12,12 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#555 (7fc6a858 on v0.1.5: subject-control phasal &
-# conative verbs begin/try/decide with 6-way asymmetric infinitive markers
-# across EN/RU/DE/FR/ES/EO, plus 10 Wave-73 Indigenous Americas, Bantu &
-# Central Sudanic languages: kpc, bwi, cot, kaq, cbr, guq, quv, mhc, bqm,
-# mxh — 730 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "7fc6a858", default-features = false, features = [
+# Pinned to rexlunae/uast#556 (be12c14f on v0.1.5: interrogative determiner
+# `which <Noun>` (`uast:which_det`) across all 7 core languages (EN/RU/DE/FR/ES/
+# EO/JA) for subject and fronted-object questions, plus 10 Wave-74 Niger-Congo
+# Bantu, Grassfields & Kwa languages: cko, kpo, mbu, ksf, baf, ngn, nwe, eko,
+# nnb, nym — 740 built-in languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "be12c14f", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
