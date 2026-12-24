@@ -12,12 +12,14 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#556 (be12c14f on v0.1.5: interrogative determiner
-# `which <Noun>` (`uast:which_det`) across all 7 core languages (EN/RU/DE/FR/ES/
-# EO/JA) for subject and fronted-object questions, plus 10 Wave-74 Niger-Congo
-# Bantu, Grassfields & Kwa languages: cko, kpo, mbu, ksf, baf, ngn, nwe, eko,
-# nnb, nym — 740 built-in languages) until merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "be12c14f", default-features = false, features = [
+# Pinned to rexlunae/uast#559 (5ca624ab on v0.1.5: collective universal
+# determiner `all <PluralNoun>` / predeterminer `all the`/`tous les`/`todos los`
+# (`uast:all_det`) across all 7 core languages with FR/ES obligatory article
+# insertion, Spanish personal `a` on `a todos los hombres`, and German/Dutch
+# predicative adjective invariance, plus 10 Wave-77 Austronesian & Formosan
+# languages: gay, kvr, mkn, abs, xmm, nij, kxd, mhy, tay, pwn — 770 built-in
+# languages) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "5ca624ab", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
