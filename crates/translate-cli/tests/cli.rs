@@ -11905,3 +11905,145 @@ fn temporal_prepositions_and_wave80_800_languages() {
             .stdout(expected_ru);
     }
 }
+
+#[test]
+fn relational_prepositions_and_wave81_810_languages() {
+    // 1. Relational & spatial case-governing prepositions `instead of`, `except`, `near`:
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The dog runs near the house.",
+            "Собака бежит около дома.",
+        ),
+        (
+            "de",
+            "The dog runs near the house.",
+            "Der Hund läuft neben dem Haus.",
+        ),
+        (
+            "fr",
+            "The dog runs near the book.",
+            "Le chien court près du livre.",
+        ),
+        (
+            "fr",
+            "The dog runs near the child.",
+            "Le chien court près de l'enfant.",
+        ),
+        (
+            "es",
+            "The dog runs near the book.",
+            "El perro corre cerca del libro.",
+        ),
+        (
+            "eo",
+            "The dog runs near the house.",
+            "La hundo kuras apud la domo.",
+        ),
+        (
+            "de",
+            "The child reads the letter instead of the book.",
+            "Das Kind liest den Brief statt des Buches.",
+        ),
+        (
+            "fr",
+            "The child reads the letter instead of the book.",
+            "L'enfant lit la lettre au lieu du livre.",
+        ),
+        (
+            "es",
+            "The child reads the letter instead of the book.",
+            "El niño lee la carta en lugar del libro.",
+        ),
+        (
+            "ru",
+            "Everyone sleeps except the dog.",
+            "Все спят кроме собаки.",
+        ),
+        (
+            "de",
+            "Everyone sleeps except the dog.",
+            "Jeder schläft außer dem Hund.",
+        ),
+        (
+            "en",
+            "L'enfant lit la lettre au lieu du livre.",
+            "The child reads the letter instead of the book.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-81 living South Asian Indo-Aryan, Dravidian & Munda languages (810 built-ins!):
+    //    sck, hoj, gbl, vas, dub, bfz, kfc, kfb, pci, pcj.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Chhawsck kitsck padhsck.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Chhorhoj kithoj padhhoj.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pohgbl chopgbl vancgbl.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pohvas chopvas vancvas.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Chokdub chopdub vancdub.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Chotbfz kitbfz padhbfz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Korokfc puskfc sadkfc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Balakfb puskfb vackfb.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pilpci puspci padpci.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Onpcj bahpcj padpcj.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}

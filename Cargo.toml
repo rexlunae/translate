@@ -12,14 +12,13 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast#562 (d097f891 on v0.1.5: temporal case-governing
-# prepositions `before <NP>` (`uast:before_adp`), `after <NP>` (`uast:after_adp`),
-# and `during <NP>` (`uast:during` + Russian multiword `во время + Gen`) across
-# EN/RU/DE/FR/ES/EO with bidirectional Spanish `antes del`/`después del`
-# contraction/splitting, plus 10 Wave-80 Austroasiatic & Papuan languages: bru,
-# brv, pac, sed, cma, kew, yss, kpr, nco, kcb — 800 built-in languages!) until
-# merged.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "d097f891", default-features = false, features = [
+# Pinned to rexlunae/uast#563 (2bb189bb on v0.1.5: relational & spatial
+# case-governing prepositions `instead of` (`uast:instead_of`), `except`
+# (`uast:except`), and `near` (`uast:near`) across EN/RU/DE/FR/ES/EO with
+# bidirectional French multiword `... du`/`... des` contraction/splitting, plus
+# 10 Wave-81 South Asian Indo-Aryan, Dravidian & Munda languages: sck, hoj, gbl,
+# vas, dub, bfz, kfc, kfb, pci, pcj — 810 built-in languages!) until merged.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "2bb189bb", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
