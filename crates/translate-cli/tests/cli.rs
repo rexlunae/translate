@@ -10055,3 +10055,251 @@ fn indefinite_universal_pronouns_and_wave68_680_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn negative_indefinites_concord_and_wave69_690_languages() {
+    // 1. Negative indefinite pronouns & 4-way negative concord across all 7
+    //    core languages: strict Russian concord (`никто ... не`), French `ne`
+    //    concord without `pas` (`personne ne`, `rien n'est`), Spanish
+    //    asymmetric concord (`Nadie ve` vs `no ve a nadie`), and Japanese
+    //    `誰も`/`何も` + concordant `ない`.
+    for (lang, input, expected) in [
+        ("ru", "Nobody sees the house.", "Никто не видит дом."),
+        ("de", "Nobody sees the house.", "Niemand sieht das Haus."),
+        (
+            "fr",
+            "Nobody sees the house.",
+            "Personne ne voit la maison.",
+        ),
+        ("es", "Nobody sees the house.", "Nadie ve la casa."),
+        ("eo", "Nobody sees the house.", "Neniu vidas la domon."),
+        ("ja", "Nobody sees the house.", "誰も家を見ない。"),
+        ("ru", "The child sees nobody.", "Ребёнок не видит никого."),
+        ("es", "The child sees nobody.", "El niño no ve a nadie."),
+        ("fr", "The child sees nothing.", "L'enfant ne voit rien."),
+        ("ru", "Nothing is big.", "Ничто не большое."),
+        ("fr", "Nothing is big.", "Rien n'est grand."),
+        ("ja", "Nothing is big.", "何も大きくない。"),
+        ("en", "Никто не видит дом.", "Nobody sees house."),
+        ("es", "Ребёнок не видит ничего.", "Niño no ve nada."),
+        ("en", "El niño no ve a nadie.", "The child sees nobody."),
+        ("ru", "誰も家を見ない。", "Никто не видит дом."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-69 living Iranian, Turkic & Mongolic SOV languages (690 built-ins):
+    //    lrc, bqi, luz, tly, haz, qxq, slr, sce, mjg, dta.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Baclrc kitlrc xanlrc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bacbqi kitbqi xanbqi.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bacluz kitluz xanluz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Hyrdtly kitobtly handtly.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Bacahaz kitobhaz xonhaz.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Usaqqxq kitabqxq oxuqxq.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Balaslr suuslr oxuslr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kewunsce bicigsce unshisce.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kuumjg bicigmjg unshimjg.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kukdta bitigdta ungshidta.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
+
+#[test]
+fn locative_indefinites_nowhere_and_wave70_700_languages() {
+    // 1. Deictic, indefinite, universal & negative-concord place adverbs
+    //    (`here`, `somewhere`, `everywhere`, `nowhere`) across all 7 core
+    //    languages, including multiword Adv recombination and 4-way negative
+    //    concord (`нигде ... не`, `ne ... nulle part`, `no ... en ninguna parte`,
+    //    `どこにも ... ない`).
+    for (lang, input, expected) in [
+        ("ru", "The dog sleeps here.", "Собака здесь спит."),
+        ("de", "The dog sleeps here.", "Der Hund schläft hier."),
+        ("eo", "The dog sleeps here.", "La hundo dormas ĉi tie."),
+        ("ja", "The dog sleeps here.", "犬がここに寝る。"),
+        ("ru", "The dog sleeps somewhere.", "Собака где-то спит."),
+        (
+            "fr",
+            "The dog sleeps somewhere.",
+            "Le chien dort quelque part.",
+        ),
+        (
+            "es",
+            "The dog sleeps somewhere.",
+            "El perro duerme en alguna parte.",
+        ),
+        (
+            "de",
+            "The child sees the dog everywhere.",
+            "Das Kind sieht den Hund überall.",
+        ),
+        (
+            "es",
+            "The child sees the dog everywhere.",
+            "El niño ve el perro en todas partes.",
+        ),
+        (
+            "ja",
+            "The child sees the dog everywhere.",
+            "子供が犬をどこでも見る。",
+        ),
+        ("ru", "The dog sleeps nowhere.", "Собака нигде не спит."),
+        (
+            "de",
+            "The dog sleeps nowhere.",
+            "Der Hund schläft nirgendwo.",
+        ),
+        (
+            "fr",
+            "The dog sleeps nowhere.",
+            "Le chien ne dort nulle part.",
+        ),
+        (
+            "es",
+            "The dog sleeps nowhere.",
+            "El perro no duerme en ninguna parte.",
+        ),
+        ("eo", "The dog sleeps nowhere.", "La hundo dormas nenie."),
+        ("ja", "The dog sleeps nowhere.", "犬がどこにも寝ない。"),
+        ("en", "Собака нигде не спит.", "Dog sleeps nowhere."),
+        (
+            "en",
+            "El perro no duerme en ninguna parte.",
+            "The dog sleeps nowhere.",
+        ),
+        ("ru", "犬がどこにも寝ない。", "Собака нигде не спит."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-70 living Caucasian, Uralic, Chukotko-Kamchatkan & Tungusic
+    //    languages (**700 built-in languages!**):
+    //    kbd, rut, tkr, vro, sjd, sje, kpv, itl, gld, ulc.
+    for (input, expected_en, expected_ru) in [
+        (
+            "Sabikbd txilkbd jedzekbd.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Duxrut kitabrut xalxrut.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Usagtkr kitabtkr oxutkr.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Latsvro lugvro raamatvro.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Parrnsjd lokksjd knigasjd.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Manasje lohkosje girjesje.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Kagakpv lydkpv nebkpv.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pecitl kalitl xalitl.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Piktegld bitxegld xolagld.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+        (
+            "Pikteulc bitxeulc xolaulc.",
+            "Child reads book.",
+            "Ребёнок читает книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_en);
+        translate()
+            .args(["--lang", "ru"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected_ru);
+    }
+}
