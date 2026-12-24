@@ -12,10 +12,10 @@ authors = ["Erica Stith"]
 
 [workspace.dependencies]
 translate = { path = "crates/translate", version = "0.1.0" }
-# Pinned to rexlunae/uast PR #460 (Milestone 7, stacked on #459: subordinate
-# clauses, Japanese na-adj predicates, additive focus, bidirectional quotes,
-# Japanese progressive aspect) until merged and published to crates.io.
-uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "2ddf967", default-features = false, features = [
+# Pinned to rexlunae/uast PR #461 (Milestone 8, stacked on #460: reverse suffix
+# analysis, bidirectional progressive, temporal after, comitative with, without
+# V-ing, and change-of-state become) until merged and published to crates.io.
+uast-grammar = { git = "https://github.com/rexlunae/uast", rev = "3754b83", default-features = false, features = [
     "natural-language",
     "treesitter",
     "json",
