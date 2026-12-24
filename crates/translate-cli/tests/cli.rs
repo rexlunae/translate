@@ -7458,3 +7458,77 @@ fn japanese_passive_and_wave46_460_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn japanese_adpositions_and_wave47_470_languages() {
+    // 1. Japanese action-location `で` (`uast:in`) & ablative `から` (`uast:from`)
+    //    unified across all 7 core languages + household/nature core.
+    for (lang, input, expected) in [
+        ("ja", "The child plays in the garden.", "子供が庭で遊ぶ。"),
+        ("ja", "The dog comes from the house.", "犬が家から来る。"),
+        ("en", "子供が庭で遊ぶ。", "Child plays in garden."),
+        ("ru", "子供が庭で遊ぶ。", "Ребёнок играет в саду."),
+        ("de", "子供が庭で遊ぶ。", "Kind spielt in Garten."),
+        ("fr", "子供が庭で遊ぶ。", "Enfant joue dans jardin."),
+        ("es", "子供が庭で遊ぶ。", "Niño juega en jardín."),
+        ("eo", "子供が庭で遊ぶ。", "Infano ludas en ĝardeno."),
+        ("en", "犬が家から来る。", "Dog comes from house."),
+        ("ru", "犬が家から来る。", "Собака приходит из дома."),
+        ("fr", "The bird flies.", "L'oiseau vole."),
+        ("fr", "The grass is warm.", "L'herbe est chaude."),
+        ("ru", "The leaves are small.", "Листья маленькие."),
+        ("de", "The leaves are small.", "Die Blätter sind klein."),
+        ("de", "The walls are high.", "Die Wände sind hoch."),
+        ("en", "雲は高い。", "Cloud is high."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-47 major living world languages (470 built-in languages):
+    //    wuu, hak, tzm, quz, frr, ewo, cgg, mer, teo, gcf.
+    for (lang, input, expected) in [
+        ("wuu", "The house is not big.", "Vaungzy veq doo."),
+        ("hak", "The house is not big.", "Vuk m̀ thai."),
+        ("tzm", "The house is not big.", "Taddart ur ameqqran."),
+        ("quz", "The house is not big.", "Wasicha manan hatuchaq."),
+        ("frr", "The house is not big.", "Hüs ei grat."),
+        ("ewo", "The house is not big.", "Ndá kig anen."),
+        ("cgg", "The house is not big.", "Enjubo tindii nkuru."),
+        ("mer", "The house is not big.", "Nyomba tii munene."),
+        ("teo", "The house is not big.", "Etogo mam epol."),
+        ("gcf", "The house is not big.", "Kaz poko gwan."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-47 living languages.
+    for (input, expected) in [
+        ("Keu khoe vaungzy.", "Dog sees house."),
+        ("Kiéu khon vuk.", "Dog sees house."),
+        ("Aydi izra taddart.", "Dog sees house."),
+        ("Alqo wasicha qhawan.", "Dog sees house."),
+        ("Hünj sjocht hüs.", "Dog sees house."),
+        ("Mvu ayen ndá.", "Dog sees house."),
+        ("Ekibwa areeba enjubo.", "Dog sees house."),
+        ("Gui akuona nyomba.", "Dog sees house."),
+        ("Ekingok eanyuni etogo.", "Dog sees house."),
+        ("Chyen vwè kaz.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
