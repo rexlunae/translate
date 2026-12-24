@@ -1979,4 +1979,150 @@ fn wrapped_multiline_sentences_and_mixed_verse_translate_losslessly() {
         .assert()
         .success()
         .stdout("Я могу читать книгу?");
+
+    // 7. Standalone symbol dividers (`***`) are never folded into an
+    //    unpunctuated preceding line.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Собака видит дом\n***\n")
+        .assert()
+        .success()
+        .stdout("Dog sees house\n***\n");
+}
+
+#[test]
+fn korean_morphology_and_six_new_world_languages_translate_end_to_end() {
+    // 1. Korean Hangul conjugation/de-inflection, pre-verbal `안`, wh-questions,
+    //    and batchim-aware particle insertion.
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("왜 아이가 책을 안 읽느냐?")
+        .assert()
+        .success()
+        .stdout("Почему ребёнок не читает книгу?");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("개가 집을 봤다.")
+        .assert()
+        .success()
+        .stdout("Dog saw house.");
+
+    translate()
+        .args(["--lang", "ko"])
+        .write_stdin("The dog saw the house.")
+        .assert()
+        .success()
+        .stdout("개 가 집 을 봤다.");
+
+    // 2. Portuguese, Dutch (V2), Polish, and Ukrainian cross-translate cleanly.
+    translate()
+        .args(["--lang", "nl"])
+        .write_stdin("O cão não pode ver a casa.")
+        .assert()
+        .success()
+        .stdout("De hond kan het huis niet zien.");
+
+    translate()
+        .args(["--lang", "uk"])
+        .write_stdin("Waarom kan de hond de man niet zien?")
+        .assert()
+        .success()
+        .stdout("Чому собака не може бачити чоловіка?");
+
+    translate()
+        .args(["--lang", "pl"])
+        .write_stdin("Дім не великий.")
+        .assert()
+        .success()
+        .stdout("Dom nie jest duży.");
+
+    translate()
+        .args(["--lang", "uk"])
+        .write_stdin("The book was not big.")
+        .assert()
+        .success()
+        .stdout("Книга не була велика.");
+
+    // 3. Turkish & Hindi SOV (including Devanagari danda `।`).
+    translate()
+        .args(["--lang", "hi"])
+        .write_stdin("Ev büyük değil.")
+        .assert()
+        .success()
+        .stdout("घर बड़ा नहीं है।");
+
+    translate()
+        .args(["--lang", "ru"])
+        .write_stdin("Neden köpek evi görmüyor?")
+        .assert()
+        .success()
+        .stdout("Почему собака не видит дом?");
+
+    translate()
+        .args(["--lang", "tr"])
+        .write_stdin("घर बड़ा नहीं है।")
+        .assert()
+        .success()
+        .stdout("Ev büyük değil.");
+
+    translate()
+        .args(["--lang", "hi"])
+        .write_stdin("The book was big.")
+        .assert()
+        .success()
+        .stdout("किताब बड़ी थी।");
+
+    // 4. Pass-2 regressions: Turkish bare indefinite objects, Japanese -> Korean
+    //    batchim-aware particles, Korean adjective predicates, Hindi habitual
+    //    auxiliaries, Dutch copular negation/attributive `grote`, and Polish
+    //    genitive of negation.
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("Köpek kitap okuyor.")
+        .assert()
+        .success()
+        .stdout("Dog reads book.");
+
+    translate()
+        .args(["--lang", "ko"])
+        .write_stdin("子供が本を読む。")
+        .assert()
+        .success()
+        .stdout("아이 가 책 을 읽는다.");
+
+    translate()
+        .args(["--lang", "en"])
+        .write_stdin("집이 컸다.")
+        .assert()
+        .success()
+        .stdout("House was big.");
+
+    translate()
+        .args(["--lang", "hi"])
+        .write_stdin("The child reads the book.")
+        .assert()
+        .success()
+        .stdout("बच्चा किताब पढ़ता है।");
+
+    translate()
+        .args(["--lang", "nl"])
+        .write_stdin("The house is not big.")
+        .assert()
+        .success()
+        .stdout("Het huis is niet groot.");
+
+    translate()
+        .args(["--lang", "nl"])
+        .write_stdin("The big dog sees the house.")
+        .assert()
+        .success()
+        .stdout("De grote hond ziet het huis.");
+
+    translate()
+        .args(["--lang", "pl"])
+        .write_stdin("The dog does not see the house.")
+        .assert()
+        .success()
+        .stdout("Pies nie widzi domu.");
 }
