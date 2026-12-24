@@ -7263,3 +7263,93 @@ fn cosmos_qualities_and_wave44_440_languages_165_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn arts_body_and_wave45_450_languages() {
+    // 1. Seven-language `sing`/`laugh`/`cry`/`song`/`story`/`hand`/`eye`/`heart`
+    //    + French h-muet elision (`L'histoire est longue.`) + Japanese `目`.
+    for (lang, input, expected) in [
+        ("ru", "The child sings the song.", "Ребёнок поёт песню."),
+        (
+            "de",
+            "The child sings the song.",
+            "Das Kind singt das Lied.",
+        ),
+        (
+            "fr",
+            "The child sings the song.",
+            "L'enfant chante la chanson.",
+        ),
+        (
+            "es",
+            "The child sings the song.",
+            "El niño canta la canción.",
+        ),
+        (
+            "eo",
+            "The child sings the song.",
+            "La infano kantas la kanton.",
+        ),
+        ("ja", "The child sings the song.", "子供が歌を歌う。"),
+        ("fr", "The story is long.", "L'histoire est longue."),
+        ("en", "L'histoire est longue.", "The story is long."),
+        ("ru", "The eyes are bright.", "Глаза светлые."),
+        ("fr", "The eyes are bright.", "Les yeux sont clairs."),
+        ("es", "The hand is warm.", "La mano es cálida."),
+        ("de", "The hands are cold.", "Die Hände sind kalt."),
+        ("en", "Песня спета ребёнком.", "Song is sung by child."),
+        ("en", "目は明るい。", "Eye is bright."),
+        ("en", "心は強い。", "Heart is strong."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-45 major living world languages (450 built-in languages):
+    //    lb, nn, tpi, ckb, awa, hne, bgc, shn, mnw, aa.
+    for (lang, input, expected) in [
+        ("lb", "The house is not big.", "Heem net grouss."),
+        ("nn", "The house is not big.", "Heim ikkje svær."),
+        ("tpi", "The house is not big.", "Ples no bikpela."),
+        ("ckb", "The house is not big.", "ماڵ نا گەورە."),
+        ("awa", "The house is not big.", "घरवा नाहीं बड़का."),
+        ("hne", "The house is not big.", "कुरिया नइ बड़हर."),
+        ("bgc", "The house is not big.", "घेर कोनी घणा."),
+        ("shn", "The house is not big.", "ႁိူၼ်းဢမ်ႇယႂ်ႇ."),
+        ("mnw", "The house is not big.", "သ္ၚိဟွံဇၞော်."),
+        ("aa", "The house is not big.", "Buxa ma naba."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-45 living languages (including
+    //    unspaced Myanmar-script Shan and Mon).
+    for (input, expected) in [
+        ("Hond gesäit heem.", "Dog sees house."),
+        ("Bikkje ser heim.", "Dog sees house."),
+        ("Dok lukim ples.", "Dog sees house."),
+        ("سەگ ماڵ دەبینێت.", "Dog sees house."),
+        ("कुकुरवा घरवा देखत.", "Dog sees house."),
+        ("कुकरा कुरिया देखथे.", "Dog sees house."),
+        ("कुत्तड़ा घेर देखै.", "Dog sees house."),
+        ("မႃႁၼ်ႁိူၼ်း.", "Dog sees house."),
+        ("ကၠဵုညာတ်သ္ၚိ.", "Dog sees house."),
+        ("Kuta buxa yable.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
