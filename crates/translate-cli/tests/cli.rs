@@ -9955,3 +9955,103 @@ fn after_subordinator_7lang_and_wave67_670_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn indefinite_universal_pronouns_and_wave68_680_languages() {
+    // 1. Indefinite & universal pronouns (someone, something, everyone,
+    //    everything) across all 7 core languages with number/case/personal-a.
+    for (lang, input, expected) in [
+        ("ru", "Everyone sees the house.", "Все видят дом."),
+        ("de", "Everyone sees the house.", "Jeder sieht das Haus."),
+        (
+            "fr",
+            "Everyone sees the house.",
+            "Tout le monde voit la maison.",
+        ),
+        ("es", "Everyone sees the house.", "Todos ven la casa."),
+        ("eo", "Everyone sees the house.", "Ĉiu vidas la domon."),
+        ("ja", "Everyone sees the house.", "みんなが家を見る。"),
+        ("ru", "Everyone is tired.", "Все усталые."),
+        ("es", "Everyone is tired.", "Todos están cansados."),
+        ("fr", "Everyone is tired.", "Tout le monde est fatigué."),
+        ("en", "Все видят дом.", "Everyone sees house."),
+        ("ru", "Someone sees the house.", "Кто-то видит дом."),
+        ("de", "Someone sees the house.", "Jemand sieht das Haus."),
+        ("fr", "Someone sees the house.", "Quelqu'un voit la maison."),
+        ("es", "Someone sees the house.", "Alguien ve la casa."),
+        ("ja", "Someone sees the house.", "誰かが家を見る。"),
+        ("ru", "The child sees someone.", "Ребёнок видит кого-то."),
+        ("de", "The child sees someone.", "Das Kind sieht jemanden."),
+        ("es", "The child sees someone.", "El niño ve a alguien."),
+        ("es", "The child sees everyone.", "El niño ve a todos."),
+        ("en", "Кто-то помогает другу.", "Someone helps friend."),
+        ("ru", "The child sees something.", "Ребёнок видит что-то."),
+        (
+            "fr",
+            "The child sees something.",
+            "L'enfant voit quelque chose.",
+        ),
+        (
+            "en",
+            "L'enfant voit quelque chose.",
+            "The child sees something.",
+        ),
+        ("ja", "The child sees something.", "子供が何かを見る。"),
+        ("ru", "Everything is big.", "Всё большое."),
+        ("de", "Everything is big.", "Alles ist groß."),
+        ("fr", "Everything is big.", "Tout est grand."),
+        ("es", "Everything is big.", "Todo es grande."),
+        ("eo", "Everything is big.", "Ĉio estas granda."),
+        ("ja", "Everything is big.", "すべてが大きい。"),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-68 Tai-Kadai living languages (680 built-ins):
+    //    tts, sou, za, pcc, kmc, swi, nut, tyz, lic, twh.
+    for (lang, input, expected) in [
+        ("tts", "The house is not big.", "Huantts botts nyaitts."),
+        ("sou", "The house is not big.", "Baansou maisou yaisou."),
+        ("za", "The house is not big.", "Ranzza mboujza hungza."),
+        ("pcc", "The house is not big.", "Ranzpc mipcc laopcc."),
+        ("kmc", "The house is not big.", "Yaankmc kwikmc laokmc."),
+        ("swi", "The house is not big.", "Raanswi meswi laoswi."),
+        ("nut", "The house is not big.", "Slonnut mbounut hungnut."),
+        ("tyz", "The house is not big.", "Slontyz mbotyz hungtyz."),
+        ("lic", "The house is not big.", "Plonglic taolic lunglic."),
+        ("twh", "The house is not big.", "Huantwh botwh nyaitwh."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-68 Tai-Kadai languages.
+    for (input, expected) in [
+        ("Matts hentts huantts.", "Dog sees house."),
+        ("Masou hensou baansou.", "Dog sees house."),
+        ("Maza henza ranzza.", "Dog sees house."),
+        ("Mapcc hanpcc ranzpc.", "Dog sees house."),
+        ("Ngwakmc naikmc yaankmc.", "Dog sees house."),
+        ("Maswi hanswi raanswi.", "Dog sees house."),
+        ("Manut hanhnut slonnut.", "Dog sees house."),
+        ("Matyz hanhtyz slontyz.", "Dog sees house."),
+        ("Palic daolic plonglic.", "Dog sees house."),
+        ("Matwh hentwh huantwh.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
