@@ -8244,3 +8244,139 @@ fn imperative_7lang_and_wave54_540_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn negative_concord_never_and_wave55_550_languages() {
+    // 1. Full 7-language negative-concord `uast:never` (`never` / `никогда не` /
+    //    `nie` / `ne ... jamais` / `nunca` / `neniam` / `決して ... ない`) and
+    //    temporal/aspectual adverbs (`already`, `soon`, `still`, `finally`, `daily`, `suddenly`).
+    for (lang, input, expected) in [
+        (
+            "ru",
+            "The child never reads the book.",
+            "Ребёнок никогда не читает книгу.",
+        ),
+        (
+            "de",
+            "The child never reads the book.",
+            "Das Kind liest das Buch nie.",
+        ),
+        (
+            "fr",
+            "The child never reads the book.",
+            "L'enfant ne lit jamais le livre.",
+        ),
+        (
+            "es",
+            "The child never reads the book.",
+            "El niño nunca lee el libro.",
+        ),
+        (
+            "eo",
+            "The child never reads the book.",
+            "La infano neniam legas la libron.",
+        ),
+        (
+            "ja",
+            "The child never reads the book.",
+            "子供が本を決して読まない。",
+        ),
+        (
+            "en",
+            "Ребёнок никогда не читает книгу.",
+            "Child never reads book.",
+        ),
+        (
+            "ja",
+            "Ребёнок никогда не читает книгу.",
+            "子供が本を決して読まない。",
+        ),
+        (
+            "en",
+            "L'enfant ne lit jamais le livre.",
+            "The child never reads the book.",
+        ),
+        (
+            "ru",
+            "L'enfant ne lit jamais le livre.",
+            "Ребёнок никогда не читает книгу.",
+        ),
+        (
+            "en",
+            "子供が本を決して読まない。",
+            "Child never reads book.",
+        ),
+        (
+            "ru",
+            "子供が本を決して読まない。",
+            "Ребёнок никогда не читает книгу.",
+        ),
+        (
+            "fr",
+            "子供が本を決して読まない。",
+            "Enfant ne lit jamais livre.",
+        ),
+        (
+            "ru",
+            "The child reads the book daily.",
+            "Ребёнок ежедневно читает книгу.",
+        ),
+        ("de", "The dog runs suddenly.", "Plötzlich läuft der Hund."),
+        ("es", "The dog runs soon.", "El perro corre pronto."),
+        (
+            "ja",
+            "The child read the book finally.",
+            "子供が本をついに読んだ。",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-55 major living languages (550 built-in languages!):
+    //    akl, kjb, ixl, poh, jac, bew, quy, qvi, bzd, jiv.
+    for (lang, input, expected) in [
+        ("akl", "The house is not big.", "Baeay bukon bahoe."),
+        ("kjb", "The house is not big.", "Naakjb majkjb mimankjb."),
+        ("ixl", "The house is not big.", "Kabixl yeixl nimixl."),
+        ("poh", "The house is not big.", "Paat maqpo nimpoh."),
+        ("jac", "The house is not big.", "Nha machja niqan."),
+        ("bew", "The house is not big.", "Rume kagak gedebew."),
+        ("quy", "The house is not big.", "Wasiquy manaquy hatunlla."),
+        ("qvi", "The house is not big.", "Wasiku manaqvi hatunpacha."),
+        ("bzd", "The house is not big.", "Ùbzd kèbzd táĩ."),
+        ("jiv", "The house is not big.", "Jeajiv atsajiv uunt."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-55 living languages.
+    for (input, expected) in [
+        ("Idoakl hikit baeay.", "Dog sees house."),
+        ("Txiik chila naakjb.", "Dog sees house."),
+        ("Txiixl ilixl kabixl.", "Dog sees house."),
+        ("Tziiq rilow paat.", "Dog sees house."),
+        ("Txijac chilo nha.", "Dog sees house."),
+        ("Anjeng liatbew rume.", "Dog sees house."),
+        ("Allqo rikuyku wasiquy.", "Dog sees house."),
+        ("Allku rikunmi wasiku.", "Dog sees house."),
+        ("Tsìtsì suwé ùbzd.", "Dog sees house."),
+        ("Yawajiv iistaj jeajiv.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
