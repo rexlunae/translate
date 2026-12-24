@@ -6350,3 +6350,202 @@ fn purpose_clauses_and_wave35_350_languages_76_scripts() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn hear_purpose_ja_and_wave36_360_languages_85_scripts() {
+    // 1. Japanese purpose clauses (`ために`), valency-aware Russian `учить` vs.
+    //    `учиться`, and 7-language `hear`/`language`/`word`/`voice`.
+    for (lang, input, expected) in [
+        ("ru", "The child hears the voice.", "Ребёнок слышит голос."),
+        (
+            "de",
+            "The child hears the voice.",
+            "Das Kind hört die Stimme.",
+        ),
+        (
+            "fr",
+            "The child hears the voice.",
+            "L'enfant entend la voix.",
+        ),
+        ("es", "The child hears the voice.", "El niño oye la voz."),
+        (
+            "eo",
+            "The child hears the voice.",
+            "La infano aŭdas la voĉon.",
+        ),
+        ("ja", "The child hears the voice.", "子供が声を聞く。"),
+        ("ru", "The man learns the language.", "Человек учит язык."),
+        ("ru", "I learn.", "Я учусь."),
+        (
+            "es",
+            "The man learns the language.",
+            "El hombre aprende el idioma.",
+        ),
+        ("ja", "The man learns the language.", "男が言語を学ぶ。"),
+        ("en", "子供は声を聞いた。", "Child heard voice."),
+        ("en", "男は言語を学んだ。", "Man learned language."),
+        ("en", "Слово услышано ребёнком.", "Word is heard by child."),
+        (
+            "ja",
+            "The child opens the door in order to read the book.",
+            "本を読むために子供が戸を開ける。",
+        ),
+        (
+            "en",
+            "本を読むために、子供は戸を開ける。",
+            "Child opens door in order to read book.",
+        ),
+        (
+            "ru",
+            "本を読むために、子供は戸を開ける。",
+            "Ребёнок открывает дверь, чтобы читать книгу.",
+        ),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-36 world languages (360 built-ins across 85 distinct world scripts —
+    //    Sora Sompeng, Bassa Vah, Syloti Nagri, Kayah Li, Inscriptional Pahlavi,
+    //    Sogdian, Warang Citi, Mende Kikakui, Lycian + Khoekhoe).
+    for (lang, input, expected) in [
+        ("srb", "The house is not big.", "𑃒𑃝𑃐 𑃐𑃓 𑃓𑃛𑃚."),
+        ("bsq", "The house is not big.", "𖫕𖫧𖫧 𖫕𖫬 𖫡𖫪."),
+        ("syl", "The house is not big.", "ꠊꠞ ꠘꠣ ꠛꠠ."),
+        ("kyu", "The house is not big.", "ꤒꤟꤢ ꤒꤛꤢ ꤒꤤ."),
+        ("pal", "The house is not big.", "𐭧𐭠𐭭𐭪 𐭭𐭠 𐭥𐭦𐭥𐭪."),
+        ("sog", "The house is not big.", "𐼺𐼷𐽀𐼸 𐼽𐼰 𐼺𐼴𐽀𐼸."),
+        ("hoc", "The house is not big.", "𑣉𑣘𑣁 𑣌𑣁 𑣖𑣁𑣜𑣁𑣍."),
+        ("men", "The house is not big.", "𞠑𞠓 𞠖𞠘 𞠚𞠜."),
+        ("xlc", "The house is not big.", "𐊕𐊖𐊗 𐊏𐊁 𐊋𐊄𐊅."),
+        ("naq", "The house is not big.", "Oms kai tama."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-36 languages & 9 new Unicode scripts.
+    for (input, expected) in [
+        ("𑃕𑃣𑃒 𑃒𑃝𑃐 𑃙𑃧𑃖.", "Dog sees house."),
+        ("𖫓𖫨𖫨 𖫘𖫬 𖫕𖫧𖫧.", "Dog sees house."),
+        ("ꠇꠥꠔ꠆ꠔꠣ ꠊꠞ ꠖꠦꠈꠦ.", "Dog sees house."),
+        ("ꤔꤝꤤ ꤘꤢ ꤒꤟꤢ.", "Dog sees house."),
+        ("𐭮𐭪 𐭧𐭠𐭭𐭪 𐭥𐭩𐭭𐭩𐭲.", "Dog sees house."),
+        ("𐼸𐼴𐼶 𐼺𐼷𐽀𐼸 𐼴𐼷𐼽𐽂.", "Dog sees house."),
+        ("𑣚𑣁𑣚𑣁 𑣉𑣘𑣁 𑣐𑣇𑣚𑣁.", "Dog sees house."),
+        ("𞠒𞠔 𞠑𞠓 𞠡𞠣.", "Dog sees house."),
+        ("𐊋𐊌𐊍 𐊕𐊖𐊗 𐊗𐊘𐊙.", "Dog sees house."),
+        ("Arib oms mû.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
+
+#[test]
+fn core_adjectives_and_wave37_370_languages_95_scripts() {
+    // 1. Seven-language core adjectives (`good`/`bad`/`new`/`old`), irregular
+    //    comparatives (`better`/`лучше`/`besser`, `older`/`старше`/`älter`),
+    //    and `friend`/`city` (Russian animate `друга`, French `l'ami`, Japanese
+    //    past i-adjectives `新しかった`/`古かった`).
+    for (lang, input, expected) in [
+        ("ru", "The city is new.", "Город новый."),
+        ("de", "The city is new.", "Die Stadt ist neu."),
+        ("fr", "The city is new.", "La ville est nouvelle."),
+        ("es", "The city is new.", "La ciudad es nueva."),
+        ("eo", "The city is new.", "La urbo estas nova."),
+        ("ja", "The city is new.", "町が新しい。"),
+        ("ru", "The child sees the friend.", "Ребёнок видит друга."),
+        (
+            "de",
+            "The child sees the friend.",
+            "Das Kind sieht den Freund.",
+        ),
+        ("fr", "The child sees the friend.", "L'enfant voit l'ami."),
+        (
+            "ru",
+            "The book is better than the letter.",
+            "Книга лучше письма.",
+        ),
+        (
+            "de",
+            "The book is better than the letter.",
+            "Das Buch ist besser als der Brief.",
+        ),
+        (
+            "eo",
+            "The book is better than the letter.",
+            "La libro estas pli bona ol la letero.",
+        ),
+        ("en", "Книга лучше письма.", "Book is better than letter."),
+        (
+            "ru",
+            "The house is older than the book.",
+            "Дом старше книги.",
+        ),
+        ("en", "町は新しかった。", "City was new."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-37 world languages (370 built-ins across 95 distinct world scripts —
+    //    Brahmi, Kharoshthi, Saurashtra, Dogra, Masaram Gondi, Wancho, Tangut,
+    //    Buhid, Hanunoo, Tagbanwa).
+    for (lang, input, expected) in [
+        ("pi", "The house is not big.", "𑀕𑁂𑀳 𑀦 𑀫𑀳𑀦𑁆𑀢."),
+        ("pgd", "The house is not big.", "𐨒𐨱 𐨣 𐨨𐨱𐨟."),
+        ("saz", "The house is not big.", "ꢕꢬ ꢥꢶ ꢪꢸꢞꢸ."),
+        ("dgo", "The house is not big.", "𑠌𑠤 𑠝𑠩 𑠠𑠖𑠬."),
+        ("esg", "The house is not big.", "𑴤𑴮𑴦 𑴠𑴦𑴮 𑴜𑴤."),
+        ("nnp", "The house is not big.", "𞋄𞋁𞋆 𞋂𞋁𞋇 𞋈𞋁."),
+        ("txg", "The house is not big.", "𗡬 𗗙 𗊤."),
+        ("bku", "The house is not big.", "ᝈᝆ ᝇᝃ ᝊᝎ."),
+        ("hnn", "The house is not big.", "ᜨᜦ ᜧᜣ ᜪᜮ."),
+        ("tbw", "The house is not big.", "ᝨᝦ ᝧᝣ ᝪᝮ."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-37 languages & 10 new Unicode scripts.
+    for (input, expected) in [
+        ("𑀲𑀼𑀦𑀔 𑀕𑁂𑀳 𑀧𑀲𑁆𑀲𑀢𑀺.", "Dog sees house."),
+        ("𐨭𐨂𐨣𐨐 𐨒𐨱 𐨤𐨭𐨟𐨁.", "Dog sees house."),
+        ("ꢒꢸꢡꢬ ꢕꢬ ꢣꢼꢓ.", "Dog sees house."),
+        ("𑠊𑠯𑠙𑠬 𑠌𑠤 𑠛𑠳𑠋𑠛𑠬.", "Dog sees house."),
+        ("𑴝𑴱𑴥 𑴤𑴮𑴦 𑴘𑴶𑴟𑴱.", "Dog sees house."),
+        ("𞋅𞋋𞋌 𞋄𞋁𞋆 𞋖𞋗.", "Dog sees house."),
+        ("𗤆 𗡬 𗈉.", "Dog sees house."),
+        ("ᝃᝆ ᝀᝐ ᝊᝎ.", "Dog sees house."),
+        ("ᜣᜦ ᜠᜰ ᜪᜮ.", "Dog sees house."),
+        ("ᝣᝦ ᝠᝰ ᝪᝮ.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
