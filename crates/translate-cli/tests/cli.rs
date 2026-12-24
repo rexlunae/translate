@@ -8029,3 +8029,117 @@ fn japanese_desiderative_and_wave52_520_languages() {
             .stdout(expected);
     }
 }
+
+#[test]
+fn ditransitive_7lang_and_wave53_530_languages() {
+    // 1. Full 7-language ditransitives (`give` & `send` including Japanese
+    //    `あげる`/`送る` + `に` recipient `Iobj`) and nature/botany/bird core.
+    for (lang, input, expected) in [
+        (
+            "ja",
+            "The child gives the friend the book.",
+            "子供が友達に本をあげる。",
+        ),
+        (
+            "ja",
+            "The child gave the book to the friend.",
+            "子供が友達に本をあげた。",
+        ),
+        (
+            "ja",
+            "The child sends the friend the letter.",
+            "子供が友達に手紙を送る。",
+        ),
+        (
+            "ja",
+            "The child sent the letter to the friend.",
+            "子供が友達に手紙を送った。",
+        ),
+        ("en", "子供が友達に本をあげる。", "Child gives friend book."),
+        (
+            "ru",
+            "子供が友達に本をあげる。",
+            "Ребёнок даёт другу книгу.",
+        ),
+        ("de", "子供が友達に本をあげる。", "Kind gibt Freund Buch."),
+        (
+            "fr",
+            "子供が友達に本をあげる。",
+            "Enfant donne livre à ami.",
+        ),
+        ("es", "子供が友達に本をあげる。", "Niño da libro a amigo."),
+        (
+            "eo",
+            "子供が友達に本をあげる。",
+            "Infano donas libron al amiko.",
+        ),
+        ("ru", "The lake is cold.", "Озеро холодное."),
+        (
+            "de",
+            "The bird is on the branch.",
+            "Der Vogel ist auf dem Ast.",
+        ),
+        (
+            "fr",
+            "The house is on the hill.",
+            "La maison est sur la colline.",
+        ),
+        (
+            "es",
+            "The horse runs in the field.",
+            "El caballo corre en el campo.",
+        ),
+        ("eo", "The feather is white.", "La plumo estas blanka."),
+        ("ru", "The tree has roots.", "У дерева есть корни."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 2. Wave-53 major living Austronesian & Mayan languages (530 built-ins):
+    //    mdh, mrw, tsg, gor, nia, tzo, tzh, mam, kek, cak.
+    for (lang, input, expected) in [
+        ("mdh", "The house is not big.", "Walay dii masla."),
+        ("mrw", "The house is not big.", "Walai daam malaa."),
+        ("tsg", "The house is not big.", "Baay bukun dakul."),
+        ("gor", "The house is not big.", "Bele dila daagor."),
+        ("nia", "The house is not big.", "Omo loenia sebua."),
+        ("tzo", "The house is not big.", "Naatz muuk mukul."),
+        ("tzh", "The house is not big.", "Naaht maauk muk."),
+        ("mam", "The house is not big.", "Jaa miin nimam."),
+        ("kek", "The house is not big.", "Ochoch inkai nimla."),
+        ("cak", "The house is not big.", "Jay manak nimlaj."),
+    ] {
+        translate()
+            .args(["--lang", lang])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+
+    // 3. Reverse auto-detection across all 10 Wave-53 living languages.
+    for (input, expected) in [
+        ("Asum pedsuleng walay.", "Dog sees house."),
+        ("Asoo pkhailay walai.", "Dog sees house."),
+        ("Idu kakita baay.", "Dog sees house."),
+        ("Huo momilohe bele.", "Dog sees house."),
+        ("Asuu igiira omo.", "Dog sees house."),
+        ("Tzi xkil naatz.", "Dog sees house."),
+        ("Tziht yil naaht.", "Dog sees house."),
+        ("Txyan ilon jaa.", "Dog sees house."),
+        ("Tziq naxril ochoch.", "Dog sees house."),
+        ("Tzik nutzet jay.", "Dog sees house."),
+    ] {
+        translate()
+            .args(["--lang", "en"])
+            .write_stdin(input)
+            .assert()
+            .success()
+            .stdout(expected);
+    }
+}
